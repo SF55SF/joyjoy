@@ -1,0 +1,6 @@
+---
+const {lang='ru',section}=Astro.props;
+const base=lang==='ru'?'/':'/'+lang+'/';
+const names={ru:['Каталог','Аналитика','Полезные материалы'],en:['Catalog','Analytics','Property guides'],uz:['Katalog','Tahlil','Qo‘llanmalar']}[lang];
+---
+<nav class="joy265-nav" aria-label={lang==='ru'?'Разделы сайта':lang==='en'?'Site sections':'Sayt bo‘limlari'}>{['','analytics/','guides/'].map((p,i)=><a href={base+p} aria-current={section===p?'page':undefined}>{names[i]}</a>)}</nav>

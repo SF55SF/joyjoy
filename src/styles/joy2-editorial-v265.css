@@ -1,0 +1,33 @@
+/* JOY2 V265 — secondary pages, scoped to their own root. */
+main.joy265-page{min-height:65vh;color:#171717;padding:0 0 48px;font-family:inherit;}
+main.joy265-page .joy265-content{box-sizing:border-box;width:calc(100% - 48px);max-width:1600px;margin:0 auto;padding:18px 0 24px;min-width:0;}
+main.joy265-page h1{font-size:clamp(30px,3.8vw,60px);line-height:1.12;letter-spacing:-.035em;font-weight:600;max-width:1050px;margin:20px 0 14px;overflow-wrap:anywhere;}
+main.joy265-page h2{font-size:clamp(20px,2vw,28px);line-height:1.25;letter-spacing:-.02em;font-weight:600;margin:0 0 12px;}
+main.joy265-page .joy265-intro{font-size:18px;line-height:1.6;max-width:900px;color:#34383b;margin:0 0 20px;}
+main.joy265-page .joy265-nav{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 28px;align-items:center;}
+main.joy265-page .joy265-nav a,main.joy265-page .joy261-links a{display:inline-flex;align-items:center;min-height:42px;padding:9px 16px;border:1px solid #fff;border-radius:12px;background:#fff;color:#171717;text-decoration:none;font-weight:500;box-shadow:0 3px 14px #0000000d;}
+main.joy265-page .joy265-nav a[aria-current]{background:#b6ff00;border-color:#b6ff00;color:#111;}
+main.joy265-page .joy265-nav a:hover,main.joy265-page .joy261-links a:hover{border-color:#a0a0a0;}
+main.joy265-page .joy265-back{display:inline-block;font-size:14px;line-height:1.5;color:#34383b;text-decoration:none;}
+main.joy265-page .joy265-panel,main.joy265-page .guide-grid article,main.joy265-page .stats>div,main.joy265-page .table-wrap{background:#fff;border:1px solid #e5e7e8;border-radius:20px;padding:24px;box-shadow:0 8px 32px #1717170d;min-width:0;}
+main.joy265-page .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0 18px;}
+main.joy265-page .stats>div{display:grid;gap:8px;align-content:start;}
+main.joy265-page .stats strong{font-size:clamp(32px,4vw,54px);font-weight:600;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
+main.joy265-page .stats span{font-size:16px;color:#34383b;}
+main.joy265-page .stats>div:first-child{border-top:4px solid #b6ff00;}
+main.joy265-page .table-wrap{overflow-x:auto;padding:8px 20px;}
+main.joy265-page table{width:100%;min-width:760px;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;}
+main.joy265-page th,main.joy265-page td{padding:16px 12px;border-bottom:1px solid #e6e8e9;vertical-align:middle;white-space:nowrap;}
+main.joy265-page th:first-child{text-align:left;}main.joy265-page thead th{font-size:13px;color:#454a4d;font-weight:600;background:#f5f6f7;}main.joy265-page tbody tr:last-child>*{border-bottom:0;}
+main.joy265-page .joy263-analytics section{margin-top:22px;max-width:100%;line-height:1.65;}
+main.joy265-page .joy263-analytics section a,main.joy265-page tbody a,main.joy265-page .joy265-article a,main.joy265-page .joy-guides-v264 section a{text-decoration:underline;text-underline-offset:4px;}
+main.joy265-page .guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0;}
+main.joy265-page .guide-grid article{display:flex;flex-direction:column;gap:8px;}
+main.joy265-page .guide-grid article h2 a:hover{text-decoration:underline;}main.joy265-page .guide-grid article p{line-height:1.65;color:#34383b;margin:0;}
+main.joy265-page .joy265-article{max-width:960px;line-height:1.75;font-size:18px;padding:clamp(20px,3vw,40px);}
+main.joy265-page .joy265-article p:last-child{margin-bottom:0;}
+main.joy265-page .joy-guides-v264 section{margin-top:36px;max-width:960px;line-height:1.9;}
+main.joy265-page .joy265-note{font-size:14px;line-height:1.6;color:#41474a;margin:24px 0 0;}
+main.joy265-page #catalog-results .jj-workspace{min-height:0!important;display:block!important;}
+@media(max-width:1000px){main.joy265-page .guide-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:700px){main.joy265-page .joy265-content{width:calc(100% - 32px);padding-top:12px;}main.joy265-page .joy265-nav{gap:6px;margin-bottom:20px;}main.joy265-page .joy265-nav a,main.joy265-page .joy261-links a{padding:8px 11px;font-size:13px;}main.joy265-page .joy265-intro{font-size:16px;}main.joy265-page .guide-grid{grid-template-columns:1fr;gap:12px;}main.joy265-page .stats{gap:10px;}main.joy265-page .stats>div{padding:16px 12px;}main.joy265-page .stats span{font-size:14px;}main.joy265-page .table-wrap{padding:4px 10px;}main.joy265-page .joy265-article{font-size:16px;}}

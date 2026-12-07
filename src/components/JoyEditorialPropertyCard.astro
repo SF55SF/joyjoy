@@ -1,0 +1,48 @@
+---
+import {isPublishedProject,calculateInvestment,hasPublishedInvestment,hasPublishedUnitInvestment} from '../../public/js/joyjoy-investment-model.js';
+const {item,source,lang,copy,names}=Astro.props;
+const base=lang==='ru'?'/':'/'+lang+'/';
+const numberLocale=lang==='ru'?'ru-RU':lang==='uz'?'uz-UZ':'en-US';
+const joy2TgHref=(property:any):string=>{
+ const raw=String(property?.contacts?.telegram||property?.telegramUrl||property?.telegram||'').trim();
+ if(!raw)return '';
+ let name=raw.replace(/^@/,'');
+ if(/^https?:\/\//i.test(raw)){try{const u=new URL(raw);if(!['t.me','telegram.me','www.t.me','www.telegram.me'].includes(u.hostname.toLowerCase())||u.protocol!=='https:'||u.username||u.password)return '';return u.href;}catch{return ''}}
+ else name=name.replace(/^(?:t\.me|telegram\.me)\//i,'');
+ return /^[A-Za-z0-9_]{5,32}$/.test(name)?'https://t.me/'+name:'';
+};
+
+const cardMoney=(n)=>Number.isFinite(n)?Math.round(n).toLocaleString('en-US')+' $':'—';
+const cardIrr=(n)=>Number.isFinite(n)?n.toLocaleString(numberLocale,{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
+const cardArea=(p)=>{const arr=(p.units||[]).filter(u=>u.published!==false&&Number(u.area)>0).map(u=>Number(u.area));if(!arr.length)return Number(p.area).toLocaleString(numberLocale)+' м²';const min=Math.min(...arr),max=Math.max(...arr);return (min===max?min.toLocaleString(numberLocale):min.toLocaleString(numberLocale)+' – '+max.toLocaleString(numberLocale))+' м²';};
+
+const joy2V126CardPrice=(p)=>{
+ const published=(Array.isArray(p.units)?p.units:[]).filter(u=>u.published!==false);
+ const whole=Number(p.priceUsd);
+ if(published.length>1){
+  const rates=published.map(u=>Number(u.pricePerSqm)).filter(n=>Number.isFinite(n)&&n>0);
+  if(rates.length)return (lang==='ru'?'от ':lang==='uz'?'dan ':'from ')+Math.min(...rates).toLocaleString('en-US',{maximumFractionDigits:0})+' $/м²';
+ }
+ const unit=published.length===1?published[0]:null;
+ const computed=unit?Number(unit.area)*Number(unit.pricePerSqm):NaN;
+ const total=Number.isFinite(whole)&&whole>0?whole:computed;
+ return Number.isFinite(total)&&total>0?'$'+Math.round(total).toLocaleString('en-US'):copy.price;
+};
+const cardFinance=(p)=>{if(p.insestproject!==true)return null;const candidates=[];for(const u of p.units||[]){if(!hasPublishedUnitInvestment(u))continue;const r=calculateInvestment(u.investment);if(r.ok)candidates.push(r);}if(!candidates.length&&hasPublishedInvestment(p)){const r=calculateInvestment(p.investment);if(r.ok)candidates.push(r);}if(!candidates.length)return null;candidates.sort((a,b)=>(Number.isFinite(b.irrPercent)?b.irrPercent:-Infinity)-(Number.isFinite(a.irrPercent)?a.irrPercent:-Infinity)||(Number(b.netProfit)||0)-(Number(a.netProfit)||0));return candidates[0];};
+
+---
+<article class="jj-property-card" data-slug={item.slug} data-investment={isPublishedProject(source)?'true':'false'}>
+<a class="jj-property-card-image" href={base+'listing/'+encodeURIComponent(item.slug)+'/'}>{item.images?.[0]?<img src={item.images[0]} alt={item.title} width="800" height="560" loading="lazy" decoding="async" fetchpriority="low"/>:<span class="jj-image-placeholder">joyjoy.</span>}{isPublishedProject(source)&&<span class="jj-invest-ribbon">{lang==='ru'?'Инвестиционный расчёт':lang==='uz'?'Investitsiya hisobi bor':'Investment analysis'}</span>}{item.status&&<span class="jj-label-status">{copy[item.status]}</span>}{/* JOY2_TENANCY_RIBBON_V13 */}{(source.tenancyStatus==='leased'||source.units?.some(u=>u.tenancyStatus==='leased'&&u.investment?.published===true))?<span class="jj-tenancy-ribbon">{lang==='ru'?'С арендаторами':lang==='uz'?'Ijarachilar bilan':'Tenanted'}</span>:(source.tenancyStatus==='preliminary'||source.units?.some(u=>u.tenancyStatus==='preliminary'&&u.investment?.published===true))?<span class="jj-tenancy-ribbon is-preliminary">{lang==='ru'?'Предварительные условия':lang==='uz'?'Dastlabki shartlar':'Preliminary terms'}</span>:null}</a>
+    {/* JOY2_CONTACTS_TELEGRAM_V2: Telegram instead of favorites on property card. */}
+    {joy2TgHref(source)?<a class="jj-save jj-telegram-link" href={joy2TgHref(source)} target="_blank" rel="noopener noreferrer" aria-label={lang==='ru'?'Написать в Telegram':lang==='uz'?'Telegram orqali yozish':'Message on Telegram'} title="Telegram" onclick="event.stopPropagation()"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.4c-.3-.25-.75-.29-1.2-.1L2.6 10.1c-1.1.42-1.08 1.09-.2 1.36l4.55 1.42 1.76 5.42c.2.57.34.78.68.78.28 0 .45-.13.68-.35l2.17-2.11 4.52 3.34c.86.48 1.5.22 1.72-.8l3.06-14.32c.11-.56.02-1.06-.04-1.44ZM8 12.51l10.98-6.9-8.54 8.16-.33 3.52-2.11-4.78Z"/></svg></a>:<span class="jj-save jj-telegram-unavailable" title={lang==='ru'?'Telegram не указан':lang==='uz'?'Telegram ko‘rsatilmagan':'Telegram unavailable'} aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.4c-.3-.25-.75-.29-1.2-.1L2.6 10.1c-1.1.42-1.08 1.09-.2 1.36l4.55 1.42 1.76 5.42c.2.57.34.78.68.78.28 0 .45-.13.68-.35l2.17-2.11 4.52 3.34c.86.48 1.5.22 1.72-.8l3.06-14.32c.11-.56.02-1.06-.04-1.44ZM8 12.51l10.98-6.9-8.54 8.16-.33 3.52-2.11-4.78Z"/></svg></span>}
+    <div class="jj-property-card-main jj-canonical-main">
+     <div class="jj-card-overline">{names[item.type]||copy.other}<span>{item.city}</span></div>
+     <h3><a href={base+'listing/'+encodeURIComponent(item.slug)+'/'}>{item.title}</a></h3>
+     <div class="jj-property-summary jj-canonical-price-row">
+      <span class="jj-area-sign"><small>{lang==='ru'?'Площадь':lang==='uz'?'Maydon':'Area'}</small><b>{cardArea(item)}</b></span>
+      <span class="jj-card-price"><small>{lang==='ru'?'Цена':lang==='uz'?'Narx':'Price'}</small><b>{joy2V126CardPrice(item)}</b></span>
+     </div>
+     <div class="jj-canonical-address"><p class="jj-property-address">{[item.district,item.address].filter(Boolean).join(' · ')||item.city}</p></div>
+     {(()=>{const financial=cardFinance(source);return financial?<div class="jj-canonical-bottom jj-canonical-invest"><div><small>IRR</small><strong>{cardIrr(financial.irrPercent)}</strong></div><div><small>{lang==='ru'?'Прибыль на проект':lang==='uz'?'Loyiha foydasi':'Project profit'}</small><strong>{cardMoney(financial.netProfit)}</strong></div></div>:item.status?<div class="jj-canonical-bottom jj-canonical-status"><small>{lang==='ru'?'Статус проекта':lang==='uz'?'Loyiha holati':'Project status'}</small><strong>{copy[item.status]}</strong></div>:null;})()}
+    </div>
+</article>

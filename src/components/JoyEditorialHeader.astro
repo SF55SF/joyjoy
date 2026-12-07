@@ -1,0 +1,8 @@
+---
+const {lang='ru',pagePath=''}=Astro.props;
+const base=lang==='ru'?'/':'/'+lang+'/';
+---
+<header class="jj-sitebar jj-ref-header" data-joy2-final-header><div class="jj-shell jj-sitebar-in">
+<a href={base} class="jj-wordmark" aria-label="Joy squared"><img class="jj-brand-logo" src="/joy2-logo.svg" alt="Joy²" width="116" height="48" /></a>
+<div class="jj-sitebar-right"><div class="jj-lang" aria-label="Language">{['ru','uz','en'].map(l=><a href={(l==='ru'?'/':'/'+l+'/')+pagePath} lang={l} aria-current={l===lang?'page':undefined}>{l.toUpperCase()}</a>)}</div></div>
+</div></header>
