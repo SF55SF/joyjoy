@@ -1,0 +1,12 @@
+---
+import {categories} from '../lib/joy2-category-seo.js';
+const {lang='ru'}=Astro.props;
+const base=lang==='ru'?'/':`/${lang}/`;
+const names={ru:['Офисы','Ритейл','Склады','Земля','Инвестиционные объекты'],en:['Offices','Retail','Warehouses','Land','Investment properties'],uz:['Ofislar','Savdo maydonlari','Omborlar','Yer uchastkalari','Investitsiya obyektlari']}[lang];
+---
+<nav class="joy261-links" aria-label={lang==='ru'?'Категории недвижимости':lang==='uz'?'Mulk toifalari':'Property categories'}>
+{Object.keys(categories).map((key,i)=><a href={base+key+'/'}>{names[i]}</a>)}
+</nav>
+<style>
+.joy261-links{display:flex;flex-wrap:wrap;gap:12px 22px;padding:16px 0;font-size:14px;line-height:1.5}.joy261-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+</style>
