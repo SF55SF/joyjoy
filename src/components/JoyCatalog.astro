@@ -192,7 +192,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
  <div class="jj-catalog-toolbar">
   <div class="jj-listing-heading">
    <div class="jj-results-title"><p id="jj-count" aria-live="polite">{copy.found}: {listings.length}</p></div>
-   <div class="jj-listing-actions"><label><span class="jj-sort-label">{copy.sort}</span><select id="jj-sort" aria-label={copy.sort}><option value="default">{copy.default}</option><option value="priceAsc">{copy.priceAsc}</option><option value="priceDesc">{copy.priceDesc}</option><option value="areaDesc">{copy.areaDesc}</option><option value="areaAsc">{copy.areaAsc}</option></select></label><button type="button" id="jj-reset" hidden>{copy.reset}</button></div>
+   <div class="jj-listing-actions"><button type="button" id="jj-reset" class="joy2-sort-v228-trigger joy2-reset-v1" hidden>{copy.reset}</button><label><span class="jj-sort-label">{copy.sort}</span><select id="jj-sort" aria-label={copy.sort}><option value="default">{copy.default}</option><option value="priceAsc">{copy.priceAsc}</option><option value="priceDesc">{copy.priceDesc}</option><option value="areaDesc">{copy.areaDesc}</option><option value="areaAsc">{copy.areaAsc}</option></select></label></div>
   </div>
   <div class="jj-catalog-tools"><div class="jj-view-switch" role="group" aria-label={labels.catalog}><button type="button" data-jj-view="list" aria-pressed="true"><JoyIcon name="grid"/><span>{labels.list}</span></button><button type="button" data-jj-view="split" aria-pressed="false"><JoyIcon name="split"/><span>{labels.split}</span></button><button type="button" data-jj-view="map" aria-pressed="false"><JoyIcon name="map"/><span>{labels.map}</span></button></div></div>
  </div>
@@ -357,3 +357,13 @@ html body main.jj-ref-home #joy2-hero-invest-cta-v11 #joy2-invest-arrow-v11,html
 <script src="/js/joy2-mobile-heading-shadow-v190.js" defer></script>
 <script src="/js/joy2-mobile-desktop-controls-v191.js" defer></script>
 <script src="/js/joy2-hero-mobile-alignment-v196.js?v=249" defer></script>
+
+<style is:global>
+/* JOY2_RESET_BEFORE_SORT_V1 */
+html body #catalog-results .jj-listing-actions{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;min-width:0!important;}
+html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]){display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;order:-1!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:46px!important;padding:0 16px!important;background:#fff!important;color:#101112!important;border:1px solid #e3e6eb!important;border-radius:12px!important;box-shadow:0 2px 8px #10111208!important;text-decoration:none!important;white-space:nowrap!important;font:inherit!important;font-size:14px!important;font-weight:600!important;cursor:pointer!important;box-sizing:border-box!important;}
+html body #catalog-results .jj-listing-actions>#jj-reset[hidden]{display:none!important;}
+html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]):hover{border-color:#101112!important;}
+html body #catalog-results .jj-listing-actions>#jj-reset:focus-visible{outline:2px solid #101112!important;outline-offset:2px!important;}
+@media(max-width:700px){html body #catalog-results .jj-listing-actions{gap:6px!important;flex-wrap:wrap!important;justify-content:flex-end!important;}html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]){min-height:36px!important;padding:0 9px!important;font-size:12px!important;border-radius:10px!important;}}
+</style>
