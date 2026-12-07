@@ -1,0 +1,20 @@
+
+/* JOY2_FEATURED_LEAD_V1 */
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .jj-hero-rotator-v6{overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important;}
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .jj-hero-slide-v6:not([hidden]){position:relative!important;inset:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;}
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .jj-hero-controls-v249{display:none!important;}
+html body main.jj-ref-home .jj-hero-stage-v6 .joy2-featured-lead-card,html body main.jj-ref-home .jj-hero-stage-v6 .joy2-featured-lead-card .jj-property-card-main{height:auto!important;max-height:none!important;min-height:0!important;grid-auto-rows:auto!important;}
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-column:1/-1!important;gap:11px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:10px 0 2px!important;padding:0!important;background:transparent!important;position:relative!important;cursor:default!important;}
+html body main.jj-ref-home .joy2-lead-field{display:flex!important;align-items:center!important;gap:10px!important;min-height:43px!important;border:1px solid #d8dbe0!important;border-radius:12px!important;padding:0 12px!important;background:#fff!important;box-sizing:border-box!important;color:#46505d!important;}
+html body main.jj-ref-home .joy2-lead-field:focus-within{border-color:#8b929d!important;box-shadow:0 0 0 2px #dce0e5!important;}
+html body main.jj-ref-home .joy2-lead-field svg{width:19px!important;height:19px!important;flex:0 0 19px!important;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+html body main.jj-ref-home .joy2-lead-field input{font:inherit!important;font-size:16px!important;line-height:1.3!important;color:#1c2229!important;flex:1 1 0!important;width:0!important;min-width:0!important;min-height:40px!important;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;outline:none!important;}
+html body main.jj-ref-home .joy2-lead-field input::placeholder{color:#66707c!important;opacity:1!important;}
+html body main.jj-ref-home .joy2-lead-submit{font:inherit!important;font-weight:600!important;font-size:16px!important;line-height:1.25!important;min-height:46px!important;white-space:normal!important;width:100%!important;margin:2px 0 0!important;padding:12px 10px!important;border:0!important;border-radius:12px!important;background:#d7192d!important;color:#fff!important;cursor:pointer!important;box-shadow:none!important;}
+html body main.jj-ref-home .joy2-lead-submit:hover{background:#bd1425!important;}
+html body main.jj-ref-home .joy2-lead-submit:disabled{opacity:.65!important;cursor:wait!important;}
+html body main.jj-ref-home .joy2-lead-consent{font:inherit!important;font-size:11px!important;line-height:1.4!important;text-align:center!important;color:#606976!important;margin:0!important;padding:0 4px!important;white-space:normal!important;}
+html body main.jj-ref-home .joy2-lead-consent a{color:inherit!important;text-decoration:underline!important;}
+html body main.jj-ref-home .joy2-lead-status{font-size:13px!important;line-height:1.35!important;margin:0!important;text-align:center!important;color:#353d48!important;}
+.joy2-lead-status[hidden]{display:none!important;}.joy2-lead-trap{position:absolute!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;}
+.joy2-lead-privacy{max-width:960px;margin:12px auto;padding:0 20px;font-size:13px;line-height:1.5;color:inherit;}.joy2-lead-privacy summary{cursor:pointer;text-decoration:underline;}

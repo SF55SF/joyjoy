@@ -7,6 +7,7 @@ import { onRequestGet as getProperties, onRequestPost as saveProperties, onReque
 import { onRequestPost as uploadMedia } from '../functions/api/admin/property-media.js';
 import { onRequestPost as translate } from '../functions/api/admin/translate.js';
 import { onRequestGet as getFx } from '../functions/api/fx.js';
+import { onRequestPost as lead } from '../functions/api/lead.js';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const routes={
@@ -16,6 +17,7 @@ const routes={
  '/api/admin/property-media':{POST:uploadMedia},
  '/api/admin/translate':{POST:translate},
  '/api/fx':{GET:getFx},
+ '/api/lead':{POST:lead},
 };
 const isAdmin=(path)=>path==='/admin'||path.startsWith('/admin/');
 const isAdminApi=(path)=>path.startsWith('/api/admin/');

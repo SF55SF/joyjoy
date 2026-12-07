@@ -114,7 +114,11 @@
     const actions=hero.querySelector(':scope > .jj-ref-actions, :scope > .jj-hero-left-v2 > .jj-ref-actions');
     const heading=hero.querySelector(':scope > h1, :scope > .jj-hero-left-v2 > h1');
     if(!actions||!heading)return;
-    const originals=[...grid.querySelectorAll('.jj-property-card[data-investment="true"]')];
+    let ranks=[];try{ranks=JSON.parse(document.getElementById('joy2-unified-card-data-v1')?.textContent||'[]');}catch{}
+    const ranked=ranks.filter(x=>x.investment===true&&Number.isFinite(x.irr)&&Number.isFinite(x.profit)).sort((a,b)=>b.irr-a.irr||b.profit-a.profit);
+    const cards=[...grid.querySelectorAll('.jj-property-card')];
+    const winner=ranked.map(x=>cards.find(c=>c.dataset.slug===x.slug)).find(Boolean);
+    const originals=winner?[winner]:[];
     if(!originals.length)return;
     let left=hero.querySelector(':scope > .jj-hero-left-v2');
     if(!left){
@@ -127,7 +131,7 @@
     stage.setAttribute('aria-label',document.documentElement.lang==='en'?'Investment offers':document.documentElement.lang==='uz'?'Investitsiya takliflari':'Инвестиционные предложения');
     // Remove any previous carousel and its extra shells; keep a single stage.
     stage.replaceChildren();
-    stage.classList.add('jj-hero-stage-v6');
+    stage.classList.add('jj-hero-stage-v6');stage.dataset.joy2Lead='1';
     const viewport=document.createElement('div');viewport.className='jj-hero-rotator-v6';stage.appendChild(viewport);
     hero.classList.add('jj-hero-layout-v2');
     hero.dataset.joy2CarouselV2='1';hero.dataset.joy2CarouselV6='1';
@@ -264,6 +268,7 @@
       slide.replaceChildren(fresh);
     }
     slides.forEach((_,i)=>syncSlide(i));
+    for(const slide of slides)window.joy2EnhanceFeaturedLead?.(slide.querySelector('.jj-property-card'));
     let current=0,busy=false,timer,animationTimer;
     function next(){
       if(busy||document.hidden||mobileMedia.matches)return;
