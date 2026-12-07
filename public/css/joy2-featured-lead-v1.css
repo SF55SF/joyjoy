@@ -18,3 +18,10 @@ html body main.jj-ref-home .joy2-lead-consent a{color:inherit!important;text-dec
 html body main.jj-ref-home .joy2-lead-status{font-size:13px!important;line-height:1.35!important;margin:0!important;text-align:center!important;color:#353d48!important;}
 .joy2-lead-status[hidden]{display:none!important;}.joy2-lead-trap{position:absolute!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;}
 .joy2-lead-privacy{max-width:960px;margin:12px auto;padding:0 20px;font-size:13px;line-height:1.5;color:inherit;}.joy2-lead-privacy summary{cursor:pointer;text-decoration:underline;}
+
+/* JOY2_LEAD_DIAG_V2 — scoped to added form only */
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-consent,
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-status{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;position:static!important;}
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-consent a{display:inline!important;white-space:normal!important;overflow-wrap:anywhere!important;color:inherit!important;}
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-submit{color:#fff!important;-webkit-text-fill-color:#fff!important;}
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-status[hidden]{display:none!important;}
