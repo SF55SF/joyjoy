@@ -104,3 +104,38 @@
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',onReady,{once:true});else onReady();
 })();
+
+/* JOY2_FILTER_ACTIVE_OUTLINE_V1 */
+(()=>{
+ const init=()=>{
+  const form=document.getElementById('jj-filters');
+  if(!form||form.dataset.joy2ActiveOutline)return;
+  form.dataset.joy2ActiveOutline='1';
+  const style=document.createElement('style');
+  style.textContent='#jj-filters #jj-active-filters{display:none!important} #jj-filters .jj-rf-top [data-joy2-active-filter="1"]{outline:2px solid #151515!important;outline-offset:-2px!important} #jj-filters .jj-rf-caption{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+  document.head.append(style);
+  const get=id=>document.getElementById(id);
+  const lang=(document.documentElement.lang||'ru').slice(0,2);
+  const words=lang==='en'?{type:'Property type',price:'Price, $',area:'Area, m²',status:'Construction status',from:'From',to:'Up to'}:lang==='uz'?{type:'Mulk turi',price:'Narx, $',area:'Maydon, m²',status:'Qurilish holati',from:'Dan',to:'Gacha'}:{type:'Тип недвижимости',price:'Цена, $',area:'Площадь, м²',status:'Стадия строительства',from:'От',to:'До'};
+  const fmt=n=>Number(n).toLocaleString(lang==='en'?'en-US':'ru-RU');
+  function range(minId,maxId,unit){const a=get(minId)?.value||'',b=get(maxId)?.value||'';return a&&b?fmt(a)+'–'+fmt(b)+' '+unit:a?words.from+' '+fmt(a)+' '+unit:b?words.to+' '+fmt(b)+' '+unit:'';}
+  function mark(el,on){if(!el)return;const v=on?'1':'0';if(el.dataset.joy2ActiveFilter!==v)el.dataset.joy2ActiveFilter=v;}
+  function caption(wrap,value,fallback){const btn=wrap?.querySelector('.jj-rf-trigger'),label=btn?.querySelector('.jj-rf-caption');if(!label)return;const text=value||fallback;if(label.textContent!==text)label.textContent=text;mark(btn,!!value);}
+  function selected(id){const el=get(id);return el?.value?el.selectedOptions[0]?.textContent?.trim()||'':'';}
+  function refresh(){
+   const top=form.querySelector('.jj-rf-top');if(!top)return;
+   const wraps=[...top.querySelectorAll(':scope > .jj-rf-wrap:not(.joy2-v84-status-wrap)')];
+   const type=selected('jj-type'),price=range('jj-price-min','jj-price-max','$'),area=range('jj-area-min','jj-area-max','m²'),status=selected('jj-status');
+   caption(wraps[0],type,words.type);caption(wraps[1],price,words.price);caption(wraps[2],area,words.area);caption(top.querySelector('.joy2-v84-status-wrap'),status,words.status);
+   const inv=!!get('jj-investment-only')?.checked;mark(top.querySelector('.jj-rf-invest'),inv);
+   const reset=get('jj-reset');if(reset&&(type||price||area||status||inv))reset.hidden=false;
+  }
+  let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;refresh()})};
+  for(const event of ['input','change','reset','click'])form.addEventListener(event,schedule);
+  document.addEventListener('click',e=>{if(e.target.closest?.('#jj-reset,#jj-clear-empty,.jj-ref-cta'))schedule()});
+  window.addEventListener('joyjoy:filter-change',schedule);window.addEventListener('pageshow',schedule);
+  new MutationObserver(schedule).observe(form,{childList:true,subtree:true});
+  schedule();
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
