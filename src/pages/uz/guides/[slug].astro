@@ -1,0 +1,7 @@
+---
+import Guides from "../../../components/JoyGuidesV264.astro";
+import guides from "../../../data/joy2-guides-v264.json";
+export function getStaticPaths() {return guides.map(g=>({params:{slug:g.slug}}));}
+const {slug}=Astro.params;
+---
+<Guides lang="uz" slug={slug} />

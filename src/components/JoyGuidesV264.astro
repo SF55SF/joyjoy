@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import guides from '../data/joy2-guides-v264.json';
+const {lang='ru',slug}=Astro.props;
+const base=lang==='ru'?'/':'/'+lang+'/';
+const c={ru:{heading:'Гиды по коммерческой недвижимости',home:'Каталог',analytics:'Аналитика каталога',related:'Смотреть предложения',all:'Все материалы',note:'Материалы носят информационный характер.'},en:{heading:'Commercial real estate guides',home:'Catalog',analytics:'Catalog analytics',related:'Explore listings',all:'All guides',note:'Materials are for information only.'},uz:{heading:'Tijorat ko‘chmas mulki bo‘yicha qo‘llanmalar',home:'Katalog',analytics:'Katalog tahlili',related:'Takliflarni ko‘rish',all:'Barcha qo‘llanmalar',note:'Materiallar axborot maqsadida taqdim etiladi.'}}[lang];
+const guide=guides.find(g=>g.slug===slug);
+const article=guide?.copy[lang];
+const title=article?.title??c.heading;
+const path='guides/'+(guide?guide.slug+'/':'');
+const url='https://joyjoy.uz'+base+path;
+const description=article?.paragraphs[0]??guides.map(g=>g.copy[lang].title).join(' · ');
+const seo=article?{'@type':'Article',headline:title,description,inLanguage:lang,url,mainEntityOfPage:url,author:{'@id':'https://joyjoy.uz/#organization'},publisher:{'@id':'https://joyjoy.uz/#organization'}}:{'@type':'CollectionPage',name:title,url,inLanguage:lang,mainEntity:{'@type':'ItemList',itemListElement:guides.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.copy[lang].title,url:url+g.slug+'/'}))}};
+---
+<BaseLayout lang={lang} title={title+' — Joy²'} description={description} seoJsonLd={seo}>
+<main class="joy-guides-v264">
+<header><a href={base}><img src="/joy2-logo.svg" width="150" alt="Joy²" /></a><nav aria-label="Language">{['ru','uz','en'].map(l=><a href={(l==='ru'?'/':'/'+l+'/')+path} hreflang={l} aria-current={l===lang?'page':undefined}>{l.toUpperCase()}</a>)}</nav></header>
+<nav class="guide-nav"><a href={base}>{c.home}</a><a href={base+'analytics/'}>{c.analytics}</a><a href={base+'guides/'}>{c.all}</a></nav>
+<h1>{title}</h1>
+{article?<article>{article.paragraphs.map(p=><p>{p}</p>)}<p><a href={base+guide.category+'/'}>{guide.category==='analytics'?c.analytics:c.related}</a></p></article>:<div class="guide-grid">{guides.map(g=><article><h2><a href={base+'guides/'+g.slug+'/'}>{g.copy[lang].title}</a></h2><p>{g.copy[lang].paragraphs[0]}</p></article>)}</div>}
+{article&&<section><h2>{c.all}</h2><ul>{guides.filter(g=>g.slug!==slug).map(g=><li><a href={base+'guides/'+g.slug+'/'}>{g.copy[lang].title}</a></li>)}</ul></section>}
+<footer>{c.note}</footer>
+</main></BaseLayout>
+<style>
+.joy-guides-v264{max-width:1040px;margin:auto;padding:24px;line-height:1.65;color:#171717;background:#fff}.joy-guides-v264 header{display:flex;justify-content:space-between;align-items:center;gap:16px}.joy-guides-v264 nav{display:flex;flex-wrap:wrap;gap:18px}.guide-nav{margin:24px 0}.joy-guides-v264 h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:30px 0}.joy-guides-v264 h2{font-size:22px;line-height:1.3}.joy-guides-v264 article p{max-width:78ch;font-size:17px}.joy-guides-v264 a{color:inherit;text-decoration:underline;text-underline-offset:3px}.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}.guide-grid article{border:1px solid #ddd;border-radius:14px;padding:18px}.joy-guides-v264 footer{margin-top:40px;color:#555;font-size:14px}
+</style>

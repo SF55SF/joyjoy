@@ -1,0 +1,182 @@
+[
+  {
+    "slug": "choose-office",
+    "category": "offices",
+    "copy": {
+      "ru": {
+        "title": "Как выбрать офис в Ташкенте",
+        "paragraphs": [
+          "Сравнивайте не только цену за квадратный метр, но и полезную площадь, планировку, транспортную доступность и парковку. Проверьте, сколько рабочих мест реально помещается в офисе с учетом переговорных и вспомогательных зон.",
+          "Уточните состояние отделки, мощность электроснабжения, вентиляцию, часы доступа и эксплуатационные платежи. Помещение без отделки требует отдельного бюджета и времени до начала работы.",
+          "Перед сделкой запросите документы на помещение, уточните состав продаваемой площади и условия передачи. Сравнивайте полную стоимость покупки и подготовки нескольких вариантов."
+        ]
+      },
+      "en": {
+        "title": "How to choose an office in Tashkent",
+        "paragraphs": [
+          "Compare usable area, layout, transport access and parking as well as the asking price per square metre. Estimate realistic workstation capacity after meeting rooms and support areas are included.",
+          "Check fit-out condition, electrical capacity, ventilation, access hours and service charges. An unfinished office needs an additional budget and time before occupation.",
+          "Before signing, request property documents and clarify the area included in the sale and handover terms. Compare total acquisition and preparation costs across alternatives."
+        ]
+      },
+      "uz": {
+        "title": "Toshkentda ofisni qanday tanlash kerak",
+        "paragraphs": [
+          "Kvadrat metr narxi bilan birga foydali maydon, reja, transport va avtoturargoh imkoniyatlarini solishtiring. Muzokara xonalari va yordamchi joylarni hisobga olib, ish o‘rinlari sonini baholang.",
+          "Ta’mir holati, elektr quvvati, ventilyatsiya, kirish vaqti va ekspluatatsiya to‘lovlarini aniqlang. Ta’mirsiz ofis qo‘shimcha mablag‘ va vaqt talab qiladi.",
+          "Bitimdan oldin mulk hujjatlarini so‘rang, sotilayotgan maydon tarkibi va topshirish shartlarini aniqlang. Xarid va tayyorlashning umumiy xarajatlarini solishtiring."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "choose-retail",
+    "category": "retail",
+    "copy": {
+      "ru": {
+        "title": "Как выбрать торговое помещение",
+        "paragraphs": [
+          "Оцените видимость входа, пешеходный поток, доступ с улицы и соседние виды бизнеса. Наблюдения в разное время суток помогают отличить постоянный поток от случайного.",
+          "Проверьте мощность электричества, вентиляцию, возможность размещения вывески и разгрузки. Для общепита отдельно уточните технические требования и допустимое использование.",
+          "Сопоставьте стоимость покупки и ремонта с реалистичной выручкой или арендой. Высокий трафик сам по себе не гарантирует прибыль."
+        ]
+      },
+      "en": {
+        "title": "How to choose retail premises",
+        "paragraphs": [
+          "Assess entrance visibility, pedestrian traffic, street access and neighbouring businesses. Observations at different times help distinguish recurring footfall from occasional traffic.",
+          "Check electrical capacity, ventilation, signage and delivery access. For food service, verify technical requirements and permitted use separately.",
+          "Compare purchase and fit-out costs with realistic sales or rental income. High footfall alone does not guarantee profit."
+        ]
+      },
+      "uz": {
+        "title": "Savdo maydonini qanday tanlash kerak",
+        "paragraphs": [
+          "Kirish joyining ko‘rinishi, piyodalar oqimi, ko‘chadan kirish va qo‘shni bizneslarni baholang. Turli vaqtlardagi kuzatuvlar doimiy oqimni aniqlashga yordam beradi.",
+          "Elektr quvvati, ventilyatsiya, peshlavha va yuk tushirish imkoniyatlarini tekshiring. Umumiy ovqatlanish uchun texnik talablar va ruxsat etilgan foydalanishni alohida aniqlang.",
+          "Xarid va ta’mir xarajatlarini real tushum yoki ijara daromadi bilan solishtiring. Yuqori odam oqimi foydani kafolatlamaydi."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "choose-warehouse",
+    "category": "warehouses",
+    "copy": {
+      "ru": {
+        "title": "Как выбрать склад",
+        "paragraphs": [
+          "Начните с характеристик товара, требуемой высоты хранения и способа обработки грузов. Проверьте нагрузку на пол, ворота, подъезд грузового транспорта и площадку для маневрирования.",
+          "Уточните температурный режим, противопожарные системы, электроснабжение и состояние инженерных сетей. Потребность в холодильном оборудовании или специальных условиях хранения оценивается отдельно.",
+          "Сравните затраты на покупку, адаптацию и эксплуатацию. Учитывайте расстояние до клиентов и транспортных узлов: дешевый склад может увеличить логистические расходы."
+        ]
+      },
+      "en": {
+        "title": "How to choose a warehouse",
+        "paragraphs": [
+          "Start with the goods, required storage height and handling method. Check floor loading, loading doors, truck access and manoeuvring space.",
+          "Verify temperature conditions, fire protection, electricity and utility condition. Refrigeration or special storage requirements need separate assessment.",
+          "Compare acquisition, adaptation and operating costs. Distance to customers and transport hubs matters: a cheaper warehouse may increase logistics costs."
+        ]
+      },
+      "uz": {
+        "title": "Omborni qanday tanlash kerak",
+        "paragraphs": [
+          "Tovar xususiyatlari, saqlash balandligi va yuklarga ishlov berish usulidan boshlang. Pol yuklamasi, darvozalar, yuk mashinalari kirishi va manevr maydonini tekshiring.",
+          "Harorat rejimi, yong‘in himoyasi, elektr ta’minoti va muhandislik tarmoqlarini aniqlang. Sovutish yoki maxsus saqlash talablarini alohida baholang.",
+          "Xarid, moslashtirish va ekspluatatsiya xarajatlarini solishtiring. Mijozlar va transport tugunlarigacha masofa logistika xarajatlariga ta’sir qiladi."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "irr",
+    "category": "investment",
+    "copy": {
+      "ru": {
+        "title": "Как рассчитывается IRR недвижимости",
+        "paragraphs": [
+          "IRR — ставка дисконтирования, при которой чистая приведенная стоимость всех денежных потоков равна нулю. В расчет входят первоначальные вложения, последующие чистые поступления и чистая выручка от продажи.",
+          "Например, при вложении 100 000 долларов и единственном поступлении 110 000 долларов через год IRR равен 10%. При нескольких периодах ставка определяется по всему ряду потоков.",
+          "Сравнивайте модели с одинаковыми периодами и учетом расходов, налогов и продажи. IRR зависит от допущений и не гарантирует фактическую доходность; при неоднократной смене знака потоков возможны несколько решений."
+        ]
+      },
+      "en": {
+        "title": "How real estate IRR is calculated",
+        "paragraphs": [
+          "IRR is the discount rate at which the net present value of all cash flows equals zero. It includes initial investment, subsequent net receipts and net disposal proceeds.",
+          "For example, investing USD 100,000 and receiving USD 110,000 one year later gives an IRR of 10%. With several periods the rate is calculated from the entire cash flow series.",
+          "Compare models using consistent periods and treatment of costs, taxes and disposal. IRR depends on assumptions and does not guarantee actual returns; multiple sign changes can produce multiple solutions."
+        ]
+      },
+      "uz": {
+        "title": "Ko‘chmas mulk IRR ko‘rsatkichi qanday hisoblanadi",
+        "paragraphs": [
+          "IRR — barcha pul oqimlarining sof joriy qiymatini nolga tenglashtiruvchi diskont stavkasi. Hisobga boshlang‘ich investitsiya, keyingi sof tushumlar va sotishdan olinadigan sof mablag‘ kiradi.",
+          "Masalan, 100 000 dollar investitsiya qilib, bir yildan keyin 110 000 dollar olish IRR 10% bo‘lishini anglatadi. Bir necha davr uchun barcha pul oqimlari hisoblanadi.",
+          "Davrlar, xarajatlar, soliqlar va sotish shartlari bir xil asosda solishtirilishi kerak. IRR farazlarga bog‘liq va haqiqiy daromadni kafolatlamaydi; pul oqimi belgisi bir necha marta o‘zgarsa, bir nechta yechim bo‘lishi mumkin."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "payback",
+    "category": "investment",
+    "copy": {
+      "ru": {
+        "title": "Окупаемость коммерческой недвижимости",
+        "paragraphs": [
+          "Простая операционная окупаемость показывает, за сколько лет чистые арендные поступления покроют первоначальные вложения. При постоянном годовом чистом доходе это вложения, деленные на годовой доход.",
+          "Например, при вложениях 200 000 долларов и чистом доходе 20 000 долларов в год простая окупаемость составляет 10 лет. Это условный пример, не рыночный показатель.",
+          "Учитывайте вакантность, эксплуатационные расходы, ремонт и налоги. Простая окупаемость не отражает стоимость денег во времени и прибыль от последующей продажи; для этого полезна модель дисконтированных потоков."
+        ]
+      },
+      "en": {
+        "title": "Commercial property payback period",
+        "paragraphs": [
+          "Simple operating payback measures how long net rental receipts take to recover initial investment. With constant annual net income, divide investment by annual net income.",
+          "For example, USD 200,000 invested and USD 20,000 annual net income imply ten years of simple payback. This is an illustration, not a market benchmark.",
+          "Allow for vacancy, operating costs, repairs and taxes. Simple payback ignores the time value of money and resale gains; discounted cash flow analysis addresses these factors."
+        ]
+      },
+      "uz": {
+        "title": "Tijorat ko‘chmas mulkining o‘zini qoplash muddati",
+        "paragraphs": [
+          "Oddiy operatsion qoplash muddati sof ijara tushumlari boshlang‘ich investitsiyani qancha vaqtda qoplashini ko‘rsatadi. Yillik sof daromad doimiy bo‘lsa, investitsiya yillik daromadga bo‘linadi.",
+          "Masalan, 200 000 dollar investitsiya va yiliga 20 000 dollar sof daromad oddiy qoplash muddati 10 yil ekanini bildiradi. Bu shartli misol, bozor ko‘rsatkichi emas.",
+          "Bo‘sh turish, ekspluatatsiya, ta’mir va soliqlarni hisobga oling. Oddiy qoplash pulning vaqt qiymati va keyingi sotish foydasini aks ettirmaydi; buning uchun diskontlangan pul oqimlari tahlili qo‘llanadi."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "price-and-value",
+    "category": "analytics",
+    "copy": {
+      "ru": {
+        "title": "Цена за м² и инвестиционная стоимость",
+        "paragraphs": [
+          "Цена предложения за квадратный метр помогает сопоставить объекты, но не равна рыночной стоимости и не подтверждает цену сделки. Сравнивайте сопоставимые площади, назначение, состояние и местоположение.",
+          "Инвестиционная стоимость зависит от ожидаемых денежных потоков и требуемой инвестором доходности. Один объект может иметь разную инвестиционную стоимость для разных покупателей.",
+          "Используйте аналитику каталога JOY² как выборку цен предложения, а не оценку всего рынка. Для независимой оценки необходимы проверенные сопоставимые данные и анализ конкретного объекта."
+        ]
+      },
+      "en": {
+        "title": "Price per square metre and investment value",
+        "paragraphs": [
+          "Asking price per square metre helps compare properties but is not market value or evidence of a transaction price. Compare similar area definitions, uses, condition and locations.",
+          "Investment value depends on expected cash flows and an investor’s required return. The same property can have different investment values for different buyers.",
+          "Use JOY² catalog analytics as a sample of asking prices, not an estimate of the whole market. Independent valuation requires verified comparable evidence and property-specific analysis."
+        ]
+      },
+      "uz": {
+        "title": "Kvadrat metr narxi va investitsiya qiymati",
+        "paragraphs": [
+          "Kvadrat metr uchun taklif narxi obyektlarni solishtirishga yordam beradi, lekin bozor qiymati yoki bitim narxini tasdiqlamaydi. Maydon, foydalanish turi, holat va joylashuvni solishtiring.",
+          "Investitsiya qiymati kutilayotgan pul oqimlari va investor talab qiladigan daromadlilikka bog‘liq. Bir obyekt turli xaridorlar uchun turlicha investitsiya qiymatiga ega bo‘lishi mumkin.",
+          "JOY² katalog tahlilidan taklif narxlari namunasi sifatida foydalaning, butun bozor bahosi sifatida emas. Mustaqil baholash tasdiqlangan taqqoslama ma’lumotlar va obyekt tahlilini talab qiladi."
+        ]
+      }
+    }
+  }
+]
