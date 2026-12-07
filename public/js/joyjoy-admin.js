@@ -86,7 +86,7 @@ if(root){
   for(const key of ['usdUzs','uzsDevaluation'])p.investment[key]=nullable(key);
   if(field('unitsJson'))p.units=JSON.parse(field('unitsJson').value||'[]');
   // Computed designation. An empty or invalid model never makes the object investment-grade.
-  p.insestproject=Array.isArray(p.units)&&p.units.some(u=>u.published!==false&&u.investment?.published===true&&validateInvestment(u.investment).length===0&&String(u.investment.sourceNote||'').trim()&&String(u.investment.asOf||'').trim());
+  p.insestproject=Array.isArray(p.units)&&p.units.length?p.units.some(u=>u.published!==false&&u.investment?.published===true&&validateInvestment(u.investment).length===0&&String(u.investment.sourceNote||'').trim()&&String(u.investment.asOf||'').trim()):p.investment.published===true;
   if(Array.isArray(p.units)&&p.units.length)p.investment.published=false;
   return p;
  }
@@ -98,7 +98,7 @@ if(root){
   field('contactPhone').value=p.contacts?.phone||p.contactPhone||p.phone||'';
   field('contactTelegram').value=p.contacts?.telegram||p.telegramUrl||p.telegram||'';
   for(const key of ['slug','title','city','district','address','description','type','status','sourceUrl','area','priceUsd','lat','lng'])field(key).value=p[key]??'';
-  field('slug').readOnly=!creating;field('published').checked=p.published!==false;field('insestproject').checked=p.insestproject===true;
+  field('slug').readOnly=!creating;field('slug').closest('label')?.style.removeProperty('display');field('published').checked=p.published!==false;field('insestproject').checked=p.insestproject===true;
   for(const k of ['images','features','planImages'])field(k).value=(p[k]||[]).join('\n');
   for(const lang of ['uz','en'])for(const k of ['title','city','district','address','description','features']){const value=p.translations?.[lang]?.[k];field(lang+'_'+k).value=Array.isArray(value)?value.join('\n'):value??'';}
   if(field('unitsJson')){field('unitsJson').value=JSON.stringify(p.units||[]);window.dispatchEvent(new CustomEvent('joyjoy:units-loaded',{detail:{units:p.units||[]}}));}
@@ -111,7 +111,7 @@ if(root){
  async function load(slug){if(busy||!discard())return;const id=++loadId;setStatus('Загружаем актуальную версию…');try{const data=await api('/api/admin/properties?slug='+encodeURIComponent(slug));if(id!==loadId)return;render(data.property,data.sha);setStatus('Загружено из GitHub. Изменения пока не сохранены.');list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.slug===slug?'true':'false'));}catch(e){setStatus(e.message,true);}}
  async function loadList(){try{const data=await api('/api/admin/properties');list.replaceChildren();for(const item of data.items){const b=document.createElement('button');b.type='button';b.textContent=item.title||item.slug;b.dataset.slug=item.slug;b.addEventListener('click',()=>load(item.slug));list.append(b);}listStatus.textContent=data.items.length+' объектов';return data.items.map(item=>item.slug);}catch(e){listStatus.textContent=e.message;return [];}}
  form.addEventListener('input',()=>{dirty=true;preview();});form.addEventListener('change',e=>{if(e.target===field('insestproject'))showInvestment();dirty=true;preview();});
- form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const p=read(),errors=validateProperty(p);if(errors.length){setStatus(propertyErrorMessage(errors),true);return;}busy=true;save.disabled=true;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);setStatus('Сохраняем в GitHub…');try{const data=await api('/api/admin/properties',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:p.slug,sha,create:isNew,property:p})});current=p;sha=data.sha;isNew=false;dirty=false;field('slug').readOnly=true;setStatus(JOY2_DEV_ADMIN?'Сохранено локально в этой вкладке. Cloudflare/GitHub не затронуты.':(data.unchanged?'Изменений нет.':('Сохранено в GitHub · '+data.commit.slice(0,7)+'. На сайте изменения появятся после успешной сборки и публикации Cloudflare Pages.')));await loadList();}catch(e){setStatus(e.message,true);}finally{busy=false;save.disabled=false;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=false);}});
+ form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const p=read(),errors=validateProperty(p);if(errors.length){setStatus(propertyErrorMessage(errors),true);return;}busy=true;save.disabled=true;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);setStatus('Сохраняем в GitHub…');try{const data=await api('/api/admin/properties',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:p.slug,sha,create:isNew,property:p})});current=p;sha=data.sha;isNew=false;dirty=false;field('slug').readOnly=true;setStatus(JOY2_DEV_ADMIN?'Сохранено локально в этой вкладке. Cloudflare/GitHub не затронуты.':(data.unchanged?'Изменений нет.':('Сохранено в GitHub · '+data.commit.slice(0,7)+'. На сайте изменения появятся после успешной сборки и публикации Cloudflare Pages.')));await loadList();}catch(e){if(isNew)field('slug').closest('label')?.style.setProperty('display','block','important');setStatus(e.message,true);}finally{busy=false;save.disabled=false;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=false);}});
  root.querySelector('[data-delete-property]').addEventListener('click',async()=>{
   if(busy||isNew||!current?.slug||!sha)return;
   const name=current.title||current.slug;
@@ -126,7 +126,7 @@ if(root){
    const remaining=await loadList();busy=false;if(remaining.length)await load(remaining[0]);
   }catch(e){setStatus(e.message||'Ошибка удаления',true)}finally{busy=false;save.disabled=false;root.querySelector('[data-delete-property]').disabled=false;}
  });
- root.querySelector('[data-new-property]').addEventListener('click',()=>{if(busy||!discard())return;++loadId;render({slug:'',title:'',city:'',district:'',address:'',description:'',area:null,priceUsd:null,type:'office',status:'existing',images:[],features:[],units:[],published:false,showCatalog:true,insestproject:false,order:Date.now()},null,true);setStatus('Новый объект. Заполните данные и переводы. Публикация по умолчанию отключена.');dirty=true;field('slug').focus();});
+ root.querySelector('[data-new-property]').addEventListener('click',()=>{if(busy||!discard())return;++loadId;render({slug:'',title:'',city:'',district:'',address:'',description:'',area:null,priceUsd:null,type:'office',status:'existing',images:[],features:[],units:[],published:false,showCatalog:true,insestproject:false,order:Date.now()},null,true);setStatus('Новый объект. Заполните данные и переводы. Публикация по умолчанию отключена.');dirty=true;field('title').focus();});
  root.querySelector('[data-admin-logout]')?.addEventListener('click',async()=>{if(busy||!discard())return;try{await api('/api/admin/logout',{method:'POST'});dirty=false;location.assign('/admin-login/');}catch(e){setStatus(e.message,true);}});
  window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue='';}});
  const applyFx=d=>{if(!d)return;for(const key of ['usdUzs','uzsDevaluation'])field(key).value=d[key];root.querySelector('[data-fx-status]').textContent='ЦБ Узбекистана: 1 USD = '+d.usdUzs.toLocaleString('ru-RU',{maximumFractionDigits:2})+' UZS · девальвация '+d.annualDevaluation.toFixed(2)+'% в год · '+(d.stale?'последние сохранённые данные':'актуальные данные')+' · '+(d.rateDate||'');preview();};
@@ -202,9 +202,11 @@ if(root){
  });
  // Automatic slug generation only for new properties; never changes existing URLs.
  const slugify=value=>{const from='абвгдежзийклмнопрстуфхцчшщыэюяьъё',to=['a','b','v','g','d','e','zh','z','i','y','k','l','m','n','o','p','r','s','t','u','f','kh','ts','ch','sh','shch','y','e','yu','ya','','','yo'];return String(value||'').toLowerCase().split('').map(ch=>{const idx=from.indexOf(ch);return idx>=0?to[idx]:ch}).join('').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)};
- field('title').addEventListener('input',()=>{if(!isNew||field('slug').dataset.manuallyEdited==='true')return;const s=slugify(field('title').value);if(s){field('slug').value=s;dirty=true;refreshPreview();}});
+ field('title').addEventListener('input',()=>{if(!isNew||field('slug').dataset.manuallyEdited==='true')return;const s=slugify(field('title').value);field('slug').value=s;const wrap=field('slug').closest('label');if(wrap){if(!s)wrap.style.setProperty('display','block','important');else wrap.style.removeProperty('display');}dirty=true;refreshPreview();});
  field('slug').addEventListener('input',()=>{field('slug').dataset.manuallyEdited='true';refreshPreview();});
 
+ const combined=root.querySelector('[data-joy256-translate]');
+ combined?.addEventListener('click',async()=>{combined.disabled=true;try{for(const lang of ['uz','en']){const b=root.querySelector('[data-joy-translate="'+lang+'"]');if(!b)continue;b.click();while(b.disabled)await new Promise(resolve=>setTimeout(resolve,100));}}finally{combined.disabled=false;}});
  const slugs=await loadList();if(slugs.length)await load(slugs[0]);
  const latest=JOY2_DEV_ADMIN?null:await loadFx();if(latest){const fx={...latest,uzsDevaluation:latest.annualDevaluation};applyFx(fx);}else if(initialFx)applyFx(initialFx);else root.querySelector('[data-fx-status]').textContent='ЦБ недоступен. Последнего курса нет: для модели с арендой в UZS необходим официальный курс.';
 }
