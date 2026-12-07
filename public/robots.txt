@@ -4,4 +4,15 @@ Allow: /
 Disallow: /admin/
 Disallow: /admin-login/
 Disallow: /api/admin/
+
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Bingbot
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /admin-login/
+Disallow: /api/admin/
+
 Sitemap: https://joyjoy.uz/sitemap-index.xml

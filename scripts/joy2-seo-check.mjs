@@ -14,3 +14,10 @@ must(!/<meta[^>]*name=["']robots["'][^>]*content=["']noindex/i.test(home),'homep
 must(!fs.existsSync('dist/sitemap.xml'),'stale sitemap.xml');
 for(const p of ['dist/en/index.html','dist/uz/index.html'])must(fs.existsSync(p),'missing localized page '+p);
 console.log('JOY2 SEO V240 CHECK OK');
+
+/* JOY2 V260 public data checks */
+for(const p of ['dist/llms.txt','dist/llms-full.txt','dist/data/properties.json'])must(fs.existsSync(p),'missing '+p);
+const publicData=JSON.parse(file('dist/data/properties.json'));
+must(Array.isArray(publicData.properties),'invalid public properties feed');
+for(const p of publicData.properties){must(!('investment' in p)&&!('contacts' in p)&&!('published' in p),'unexpected private fields');for(const lang of ['ru','uz','en'])must(p.languages?.[lang]?.url?.startsWith('https://joyjoy.uz/'),'invalid property link');}
+console.log('JOY2 V260 PUBLIC CATALOG CHECK OK');
