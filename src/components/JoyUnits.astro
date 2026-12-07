@@ -49,8 +49,8 @@ const compact=value=>{
    {units.map((u,i)=>{const x=investmentEnabled?getModel(u):null;return <><button type="button" class:list={['jj-unit-option','jj-unit-data-row',{'is-active':false}]} data-jj-unit-select={investmentEnabled?u.id:undefined} disabled={!investmentEnabled} aria-pressed="false" aria-controls={investmentEnabled?'jj-unit-detail-'+i:undefined}>
      <span class="jj-unit-row-title"><b>{c.floor} {u.floor}</b></span>
      <span class="jj-unit-col-area"><b>{num(u.area)}</b></span>
-     <span class="jj-unit-col-rate"><b>{money(u.pricePerSqm)}</b></span>
-     <span class="jj-unit-col-price"><b>{money(u.area*u.pricePerSqm)}</b></span>
+     <span class="jj-unit-col-rate"><b>{Number(u.pricePerSqm)>0?money(u.pricePerSqm):(lang==='ru'?'По запросу':lang==='uz'?'So‘rov asosida':'On request')}</b></span>
+     <span class="jj-unit-col-price"><b>{Number(u.pricePerSqm)>0?money(u.area*u.pricePerSqm):(lang==='ru'?'По запросу':lang==='uz'?'So‘rov asosida':'On request')}</b></span>
      <span class="jj-unit-col-flag">{x&&<span class="jj-unit-finance-flag">{c.flag}</span>}{x&&u.tenancyStatus==='leased'&&<span class="jj-unit-tenancy-tag">{lang==='ru'?'С арендаторами':lang==='en'?'Tenanted':'Ijarachilar bilan'}</span>}{x&&u.tenancyStatus==='preliminary'&&<span class="jj-unit-tenancy-tag">{lang==='ru'?'Предварительные условия':lang==='en'?'Preliminary terms':'Dastlabki shartlar'}</span>}</span>{/* JOY2_UNIT_TENANCY_V13 */}
    </button>
   {investmentEnabled&&<article id={'jj-unit-detail-'+i} data-jj-unit-panel={u.id} hidden class="jj-unit-details">

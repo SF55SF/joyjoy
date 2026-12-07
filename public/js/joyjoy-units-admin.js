@@ -1,5 +1,5 @@
 // JOY2_V158_UNITS_CAPEX_CBU: one CAPEX field, shared FX feed.
-import {validateInvestment} from './joyjoy-investment-model.js';
+import {validateInvestment} from './joyjoy-investment-model.js?v=259';
 import {loadFx,lastFx} from './joyjoy-fx.js';
 const root=document.querySelector('[data-joyjoy-admin]');
 if(root){
@@ -21,7 +21,7 @@ if(root){
  const text=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el;};
  function input(parent,label,key,obj,type='text'){
   const wrap=document.createElement('label'),name=text('span',label),el=document.createElement('input');
-  el.type=type;el.value=obj[key]??'';
+  el.type=type;el.dataset.joy259Field=key;el.value=key==='pricePerSqm'&&obj[key]===0?'':obj[key]??'';
   if(type==='number'){el.min='0';el.step='any';}
   el.addEventListener('input',()=>{obj[key]=type==='number'?number(el.value):el.value;sync();});
   wrap.append(name,el);parent.append(wrap);return el;
@@ -29,7 +29,7 @@ if(root){
  function select(parent,label,key,obj,options){
   const wrap=document.createElement('label'),el=document.createElement('select');wrap.append(text('span',label));
   for(const [value,title] of options){const opt=document.createElement('option');opt.value=value;opt.textContent=title;el.append(opt);}
-  el.value=obj[key]||'';el.addEventListener('change',()=>{obj[key]=el.value;sync();});wrap.append(el);parent.append(wrap);return el;
+  el.dataset.joy259Field=key;el.value=obj[key]||'';el.addEventListener('change',()=>{obj[key]=el.value;sync();});wrap.append(el);parent.append(wrap);return el;
  }
  const fxInputs=new Set(),fxMessages=new Set();
  function paintFx(){
@@ -68,9 +68,9 @@ if(root){
    card.append(text('h3','Помещение №'+(index+1)));
    const grid=document.createElement('div');grid.className='jj-admin-fields';card.append(grid);
    input(grid,'Этаж','floor',u);
-   const areaInput=input(grid,'Площадь, м²','area',u,'number'),priceInput=input(grid,'Цена за м², $','pricePerSqm',u,'number');
+   const areaInput=input(grid,'Площадь, м²','area',u,'number'),priceInput=input(grid,'Цена за м², $ (пусто — по запросу)','pricePerSqm',u,'number');
    const amount=text('p','');card.append(amount);
-   const paintAmount=()=>{const v=Number(u.area)*Number(u.pricePerSqm);amount.textContent='Стоимость помещения: '+(v>0?'$'+v.toLocaleString('en-US',{maximumFractionDigits:2}):'—');};
+   const paintAmount=()=>{const v=Number(u.area)*Number(u.pricePerSqm);amount.textContent='Стоимость помещения: '+(v>0?'$'+v.toLocaleString('en-US',{maximumFractionDigits:2}):'По запросу');};
    paintAmount();
    const extra=document.createElement('details');extra.className='joy256-details';extra.append(text('summary','Дополнительные сведения о помещении'));const extraGrid=document.createElement('div');extraGrid.className='jj-admin-fields';extra.append(extraGrid);card.append(extra);
    input(extraGrid,'Блок','block',u);input(extraGrid,'Номер помещения','number',u);
@@ -104,7 +104,7 @@ if(root){
     }
     const status=text('small','Загрузка данных ЦБ…');status.className='joy2-unit-fx-status-v158';advancedFields.append(status);fxMessages.add(status);box.append(advanced);
     const src=document.createElement('label');src.append(text('span','Источник и условия расчёта'));
-    const note=document.createElement('textarea');note.rows=3;note.value=u.investment.sourceNote||'';
+    const note=document.createElement('textarea');note.rows=3;note.dataset.joy259Field='sourceNote';note.value=u.investment.sourceNote||'';
     note.addEventListener('input',()=>{u.investment.sourceNote=note.value;sync();});src.append(note);box.append(src);
     const msg=text('small','Инвестиционный статус объекта включится после заполнения корректной модели и сохранения.');box.append(msg);
     card.append(box);

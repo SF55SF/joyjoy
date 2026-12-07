@@ -1,4 +1,4 @@
-import {calculateInvestment,investmentFields,validateProperty,propertyErrorMessage,validateInvestment} from './joyjoy-investment-model.js';
+import {calculateInvestment,investmentFields,validateProperty,propertyErrorMessage,validateInvestment} from './joyjoy-investment-model.js?v=259';
 import {loadFx,lastFx} from './joyjoy-fx.js';
 const root=document.querySelector('[data-joyjoy-admin]');
 // JOY2_LOCAL_ADMIN_PREVIEW_V34
@@ -75,6 +75,7 @@ if(root){
   // JOY2_CONTACTS_TELEGRAM_V2: saved in the same property JSON.
   p.contacts={...(current?.contacts||{}),name:field('contactName').value.trim(),phone:field('contactPhone').value.trim(),telegram:field('contactTelegram').value.trim()};
   for(const key of ['title','city','district','address','description','type','status','sourceUrl'])p[key]=field(key).value.trim();
+  if(!p.status)p.status=null; // V259: unspecified construction stage
   for(const key of ['area','priceUsd'])p[key]=nullable(key);
   for(const key of ['lat','lng'])p[key]=nullable(key);
   p.images=lines('images');p.planImages=lines('planImages');p.features=lines('features');
@@ -90,6 +91,16 @@ if(root){
   if(Array.isArray(p.units)&&p.units.length)p.investment.published=false;
   return p;
  }
+ function showValidationV259(p,errors){
+  form.querySelectorAll('[data-joy259-invalid]').forEach(el=>{el.removeAttribute('data-joy259-invalid');el.removeAttribute('aria-invalid');});
+  const marked=[];const mark=el=>{if(!el)return;el.setAttribute('data-joy259-invalid','');el.setAttribute('aria-invalid','true');for(let n=el.parentElement;n&&n!==form;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;marked.push(el);};
+  const messages=[];
+  for(const key of errors){if(key.startsWith('units.'))continue;const el=field(key.replace(/^investment\./,''));if(key==='coordinates'){mark(field('address'));continue;}if(key==='slug'&&el)el.closest('label')?.style.setProperty('display','block','important');mark(el);}
+  if(errors.some(k=>k.startsWith('units.'))){for(const [i,unit] of (p.units||[]).entries()){const problems=validateProperty({...p,units:[unit]}).filter(k=>k.startsWith('units.'));if(!problems.length)continue;const card=form.querySelector('[data-joy2-unit="'+i+'"]');messages.push('Помещение №'+(i+1)+': '+propertyErrorMessage(problems));for(const key of problems){if(key==='units.area')mark(card?.querySelector('[data-joy259-field="area"]'));else if(key==='units.price')mark(card?.querySelector('[data-joy259-field="pricePerSqm"]'));else if(key==='units.investment.incomplete'){const model=unit.investment||{};for(const k of validateInvestment(model))mark(card?.querySelector('[data-joy259-field="'+k+'"]'));if(!String(model.sourceNote||'').trim())mark(card?.querySelector('[data-joy259-field="sourceNote"]'));if(!model.asOf)mark(card?.querySelector('[data-joy259-field="asOf"]'));if(!['assumption','asking','contract'].includes(model.rentBasis))mark(card?.querySelector('[data-joy259-field="rentBasis"]'));mark(card?.querySelector('.jj-unit-admin-model'));}else mark(card);}}}
+  setStatus(propertyErrorMessage(errors)+(messages.length?' · '+messages.join(' · '):''),true);
+  const first=marked.find(el=>el.getClientRects().length>0);(first||status).scrollIntoView({block:'center',behavior:'instant'});if(first?.matches('input,select,textarea'))first.focus({preventScroll:true});
+ }
+ form.addEventListener('input',e=>{e.target.removeAttribute?.('data-joy259-invalid');e.target.removeAttribute?.('aria-invalid');});
  function preview(){const r=calculateInvestment(read().investment);root.querySelector('[data-admin-model-status]').textContent=r.ok?'Предпросмотр по введённым параметрам':'Для расчёта заполните все числовые параметры. Цена и площадь — больше нуля; заполняемость 0–100%.';for(const el of root.querySelectorAll('[data-admin-result]')){const k=el.dataset.adminResult;el.textContent=!r.ok?'—':k==='paybackYears'?(r[k]===null?'Не окупается':r[k].toLocaleString('ru-RU',{maximumFractionDigits:1})+' лет'):['yieldPercent','irrPercent'].includes(k)?(r[k]===null?'—':r[k].toLocaleString('ru-RU',{maximumFractionDigits:2})+'%'):r[k].toLocaleString('ru-RU',{style:'currency',currency:'USD',maximumFractionDigits:0});}}
  function render(p,version,creating=false){
   form.reset();field('slug').dataset.manuallyEdited='false';current=p;sha=version;isNew=creating;
@@ -111,7 +122,7 @@ if(root){
  async function load(slug){if(busy||!discard())return;const id=++loadId;setStatus('Загружаем актуальную версию…');try{const data=await api('/api/admin/properties?slug='+encodeURIComponent(slug));if(id!==loadId)return;render(data.property,data.sha);setStatus('Загружено из GitHub. Изменения пока не сохранены.');list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.slug===slug?'true':'false'));}catch(e){setStatus(e.message,true);}}
  async function loadList(){try{const data=await api('/api/admin/properties');list.replaceChildren();for(const item of data.items){const b=document.createElement('button');b.type='button';b.textContent=item.title||item.slug;b.dataset.slug=item.slug;b.addEventListener('click',()=>load(item.slug));list.append(b);}listStatus.textContent=data.items.length+' объектов';return data.items.map(item=>item.slug);}catch(e){listStatus.textContent=e.message;return [];}}
  form.addEventListener('input',()=>{dirty=true;preview();});form.addEventListener('change',e=>{if(e.target===field('insestproject'))showInvestment();dirty=true;preview();});
- form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const p=read(),errors=validateProperty(p);if(errors.length){setStatus(propertyErrorMessage(errors),true);return;}busy=true;save.disabled=true;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);setStatus('Сохраняем в GitHub…');try{const data=await api('/api/admin/properties',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:p.slug,sha,create:isNew,property:p})});current=p;sha=data.sha;isNew=false;dirty=false;field('slug').readOnly=true;setStatus(JOY2_DEV_ADMIN?'Сохранено локально в этой вкладке. Cloudflare/GitHub не затронуты.':(data.unchanged?'Изменений нет.':('Сохранено в GitHub · '+data.commit.slice(0,7)+'. На сайте изменения появятся после успешной сборки и публикации Cloudflare Pages.')));await loadList();}catch(e){if(isNew)field('slug').closest('label')?.style.setProperty('display','block','important');setStatus(e.message,true);}finally{busy=false;save.disabled=false;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=false);}});
+ form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const p=read(),errors=validateProperty(p);if(errors.length){showValidationV259(p,errors);return;}busy=true;save.disabled=true;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);setStatus('Сохраняем в GitHub…');try{const data=await api('/api/admin/properties',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:p.slug,sha,create:isNew,property:p})});current=p;sha=data.sha;isNew=false;dirty=false;field('slug').readOnly=true;setStatus(JOY2_DEV_ADMIN?'Сохранено локально в этой вкладке. Cloudflare/GitHub не затронуты.':(data.unchanged?'Изменений нет.':('Сохранено в GitHub · '+data.commit.slice(0,7)+'. На сайте изменения появятся после успешной сборки и публикации Cloudflare Pages.')));await loadList();}catch(e){if(isNew)field('slug').closest('label')?.style.setProperty('display','block','important');setStatus(e.message,true);}finally{busy=false;save.disabled=false;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=false);}});
  root.querySelector('[data-delete-property]').addEventListener('click',async()=>{
   if(busy||isNew||!current?.slug||!sha)return;
   const name=current.title||current.slug;
