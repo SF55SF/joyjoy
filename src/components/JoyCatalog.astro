@@ -185,7 +185,8 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
       <fieldset class="jj-range"><legend>{labels.budget}</legend><div><label><span>{labels.from}</span><input id="jj-price-min" aria-label={copy.minPrice} type="number" min="0" step="1" placeholder="0"/></label><label><span>{labels.to}</span><input id="jj-price-max" aria-label={copy.maxPrice} type="number" min="0" step="1" placeholder="—"/></label></div></fieldset>
       <div class="jj-filter-options"><label class="jj-field"><span>{copy.status}</span><select id="jj-status"><option value="">{labels.anyStatus}</option><option value="existing">{copy.existing}</option><option value="under_construction">{copy.under_construction}</option></select></label><label class="jj-price-unknown"><input id="jj-unknown" type="checkbox" checked/>{copy.unknown}</label></div>
     </div>
-    <div id="jj-active-filters" class="jj-active-filters" hidden aria-live="polite"></div>
+    <div id="jj-active-filters" class="jj-active-filters" style="display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important" hidden aria-live="polite"></div>
+    <!-- JOY2_HIDE_CHIPS_V2: keep original node for reset logic but never show it -->
   </form></div></section>
   <section class="jj-shell jj-listing-section" id="catalog-results" hidden={projects&&listings.length===0}>
  <div class="jj-catalog-toolbar">
