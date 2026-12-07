@@ -5425,3 +5425,13 @@ html body main.jj-ref-home .jj-listing-actions .joy2-sort-v228-option[aria-selec
  }
 }
 /* JOY2_V253_REAL_SIZES_END */
+
+/* JOY2_V257_RESPONSIVE_HERO: flat transitions, scoped to desktop/tablet hero only. */
+@media (min-width:901px) and (max-width:1399px){
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-rotator-v6{perspective:none!important;transform-style:flat!important;width:100%!important;min-width:0!important;}
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6{transform:none!important;rotate:none!important;scale:none!important;translate:none!important;transform-style:flat!important;backface-visibility:hidden!important;animation:none!important;transition:opacity .7s ease!important;opacity:1!important;width:100%!important;min-width:0!important;}
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6[hidden]{display:none!important;}
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6:is(.joy2-pre-v6,.joy2-out-v6){opacity:0!important;pointer-events:none!important;}
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6>.jj-property-card{transform:none!important;rotate:none!important;scale:none!important;translate:none!important;backface-visibility:hidden!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;}
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6>.jj-property-card :is(.jj-property-card-image,.jj-property-card-main){max-width:100%!important;min-width:0!important;box-sizing:border-box!important;}
+}

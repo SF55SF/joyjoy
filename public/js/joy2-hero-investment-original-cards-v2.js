@@ -134,6 +134,7 @@
 
     // Preserve computed styles of the original rendered cards. They are styled by
     // #catalog-results selectors that do not normally apply outside the catalog.
+    function compactViewport(){return matchMedia('(max-width:1399px)').matches;}
     function copyOriginalAppearance(source,clone){
       /* JOY2_V166_MOBILE_NO_COMPUTED_COPY: keep original card CSS, do not snapshot already-shrunk mobile styles. */
       if(typeof matchMedia==='function'&&matchMedia('(max-width:900px)').matches){clone.style.removeProperty('zoom');return;}
@@ -144,6 +145,7 @@
         let declaration='';
         for(let n=0;n<sourceStyle.length;n++){
           const prop=sourceStyle[n];
+          if(compactViewport()&&['transform','transform-origin','transform-style','rotate','scale','translate','perspective','backface-visibility','animation','animation-name','transition'].includes(prop))continue;
           if(prop==='position'||prop==='inset'||prop==='top'||prop==='left'||prop==='right'||prop==='bottom'||prop==='z-index')continue;
           declaration+=prop+':'+sourceStyle.getPropertyValue(prop)+';';
         }
@@ -241,6 +243,8 @@
     }
     if(!slides.length)return;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // JOY2_V257_RESPONSIVE_HERO
+    const compactHero=matchMedia('(max-width:1399px)');
     /* JOY2_HERO_CARD_DATA_SYNC_V75 */
     // Always derive the hero data from the currently rendered catalog card.
     // Other catalog scripts update price, labels and finance after DOMContentLoaded.
