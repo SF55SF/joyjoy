@@ -4,7 +4,7 @@ body .jj-ref-home #catalog-results .jj-card-grid { align-items:stretch!important
 body .jj-ref-home #catalog-results .jj-property-card {
   align-self:stretch!important; height:auto!important; min-height:0!important;
   display:flex!important; flex-direction:column!important;
-  border-radius:20px!important; background:#fff!important;
+  border-radius:12px!important; background:#fff!important;
   border:1px solid #e1e5e9!important; overflow:hidden!important;
   box-shadow:0 9px 26px rgba(22,31,46,.065)!important;
   font-family:Inter,Arial,Helvetica,sans-serif!important;
@@ -82,7 +82,7 @@ body .jj-ref-home #catalog-results .jj-match-bottom {
   box-sizing:border-box!important; gap:0!important;
   margin:0!important; padding:13px 15px!important;
   background:#f2f3f5!important; border:0!important;
-  border-radius:12px!important; min-height:75px!important;
+  border-radius:8px!important; min-height:75px!important;
 }
 body .jj-ref-home #catalog-results .jj-match-bottom-invest {grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;}
 body .jj-ref-home #catalog-results .jj-match-bottom-status {grid-template-columns:minmax(0,1fr)!important;}

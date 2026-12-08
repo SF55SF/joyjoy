@@ -1492,7 +1492,7 @@ body .jj-ref-home .jj-ref-actions .jj-ref-cta>.joy2-cta-real-arrow{
  transform:none!important;filter:none!important;stroke:currentColor!important;
 }
 body .jj-ref-home .jj-ref-actions .jj-ref-cta>.joy2-cta-real-arrow path{
- stroke:currentColor!important;stroke-width:5.6!important;stroke-linecap:round!important;stroke-linejoin:round!important;fill:none!important;
+ stroke:currentColor!important;stroke-width:4.5!important;stroke-linecap:round!important;stroke-linejoin:round!important;fill:none!important;
 }
 body .jj-ref-home .jj-ref-actions .jj-ref-cta:first-child>.joy2-cta-real-arrow{color:#C6DA8A!important;}
 body .jj-ref-home .jj-ref-actions .jj-ref-cta.jj-ref-cta-secondary>.joy2-cta-real-arrow{color:#ffffff!important;}
@@ -1951,7 +1951,7 @@ body:has(main.jj-ref-home) .jj-ref-home .jj-hero-slide-v6 > .jj-property-card{
 .jj-ref-home .jj-hero-slide-v5 > .jj-property-card,
 .jj-ref-home .jj-hero-slide-v2 > .jj-property-card,
 .jj-ref-home .jj-hero-right-v2 .jj-property-card{
-  border:4.5px solid rgba(255,255,255,1)!important;
+  border:2px solid rgba(255,255,255,1)!important;
   box-sizing:border-box!important;
 }
 /* JOY2 HERO CARD OUTLINE BOOST V23 END */
@@ -3627,7 +3627,7 @@ html body main.jj-ref-home section.jj-ref-hero .jj-ref-actions > a.jj-ref-cta:fo
 html body main.jj-ref-home section.jj-ref-hero .jj-ref-actions > a.jj-ref-cta,
 html body main.jj-ref-home section.jj-ref-hero .jj-ref-actions > a.jj-ref-cta:hover,
 html body main.jj-ref-home section.jj-ref-hero .jj-ref-actions > a.jj-ref-cta:focus-visible {
- box-shadow:0 44px 88px rgba(19,22,29,.46),0 14px 30px rgba(19,22,29,.20)!important;
+ box-shadow:0 22px 44px rgba(19,22,29,.23),0 7px 15px rgba(19,22,29,.10)!important;
 }
 /* JOY2_CTA_STRONG_SHADOW_V144_END */
 
@@ -3640,7 +3640,7 @@ html body main.jj-ref-home section.jj-ref-hero .jj-ref-actions > a.jj-ref-cta,
 html body main.jj-ref-home section.jj-ref-hero .jj-ref-actions > a.jj-ref-cta:hover,
 html body main.jj-ref-home section.jj-ref-hero .jj-ref-actions > a.jj-ref-cta:focus-visible,
 html body main.jj-ref-home section.jj-ref-hero .jj-ref-actions > a.jj-ref-cta:active{
- box-shadow:0 44px 88px rgba(19,22,29,.46),0 14px 30px rgba(19,22,29,.20)!important;
+ box-shadow:0 22px 44px rgba(19,22,29,.23),0 7px 15px rgba(19,22,29,.10)!important;
  transition:transform .15s ease,background-color .15s ease,color .15s ease!important;
 }
 html body main.jj-ref-home section.jj-ref-hero .jj-ref-actions > a.jj-ref-cta{transform:translateY(0)!important;translate:none!important;}
@@ -4190,7 +4190,7 @@ html body main.jj-ref-home>.jj-ref-hero .jj-ref-actions{display:none!important;v
  html body main.jj-ref-home > .jj-ref-hero .jj-hero-rotator-v6,
  html body main.jj-ref-home > .jj-ref-hero .jj-hero-slide-v6{overflow:visible!important;clip-path:none!important}
  html body main.jj-ref-home > .jj-ref-hero .jj-hero-slide-v6{
-  filter:drop-shadow(0 0 13px rgba(17,22,29,.442)) drop-shadow(0 15px 24px rgba(17,22,29,.351))!important;
+  filter:drop-shadow(0 0 10px rgba(17,22,29,.221)) drop-shadow(0 12px 20px rgba(17,22,29,.176))!important;
  }
  html body main.jj-ref-home > .jj-ref-hero .jj-hero-slide-v6 > .jj-property-card{
   border-radius:22px!important;overflow:hidden!important;isolation:isolate!important;
@@ -5440,3 +5440,29 @@ html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6>.j
 html body main.jj-ref-home .jj-hero-left-v2 h1,html body main.jj-ref-home .jj-hero-left-v2 h1 span,html body main.jj-ref-home .jj-hero-left-v2 h1 mark{color:#32363A!important;}
 html body main.jj-ref-home .jj-hero-stage-v6 .joy2-featured-lead-card,html body main.jj-ref-home .jj-hero-stage-v6 .joy2-featured-lead-card .jj-property-card-main{background-color:#FAFAF6!important;}
 html body main.jj-ref-home .jj-hero-stage-v6 .joy2-featured-lead-card .jj-u-bottom:not(.jj-u-empty),html body main.jj-ref-home .jj-hero-stage-v6 .joy2-featured-lead-card .jj-match-bottom{background-color:#EEEEEE!important;}
+
+/* JOY2_REFINED_UI_V13: consistent radii and live investment badges; no layout, color or data changes. */
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-left-v2 .jj-ref-actions > a.jj-ref-cta{border-radius:10px!important;}
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6 > .jj-property-card{border-radius:12px!important;border:2px solid #fff!important;box-shadow:0 18px 36px rgba(19,22,29,.16),0 6px 12px rgba(19,22,29,.08)!important;}
+html body main.jj-ref-home #catalog-results #jj-results > .jj-property-card{border-radius:12px!important;}
+html body main.jj-ref-home :is(#catalog-results,.jj-hero-stage-v6) .jj-property-card :is(.jj-u-bottom,.jj-match-bottom,.jj-canonical-bottom){border-radius:8px!important;}
+html body main.jj-ref-home :is(#catalog-results,.jj-hero-stage-v6) .jj-property-card :is(.jj-telegram-link,.jj-telegram-unavailable){border-radius:8px!important;}
+html body main.jj-ref-home #catalog #jj-filters :is(.jj-rf-trigger,.jj-rf-all),html body main.jj-ref-home #catalog-results .jj-listing-actions :is(.joy2-sort-v228-trigger,#jj-reset){border-radius:10px!important;}
+html body main.jj-ref-home #catalog #jj-filters :is(.jj-rf-menu,.jj-rf-option),html body main.jj-ref-home .jj-listing-actions .joy2-sort-v228-menu{border-radius:10px!important;}
+html body main.jj-ref-home :is(#catalog-results,.jj-hero-stage-v6) .jj-property-card > .jj-property-card-image > .jj-invest-ribbon,
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6 > .jj-property-card > .jj-property-card-image > .jj-invest-ribbon{
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+ width:max-content!important;inline-size:max-content!important;min-width:0!important;min-inline-size:0!important;max-width:100%!important;max-inline-size:100%!important;
+ height:auto!important;min-height:0!important;max-height:none!important;flex:0 1 auto!important;
+ padding:10px 16px!important;margin:0!important;border-radius:0 8px 0 0!important;
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-hero-stage-v6) .jj-property-card > .jj-property-card-image > .jj-invest-ribbon > .jj-ribbon-label-text,
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6 > .jj-property-card > .jj-property-card-image > .jj-invest-ribbon > .jj-ribbon-label-text{
+ display:inline!important;box-sizing:border-box!important;width:auto!important;inline-size:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:none!important;flex:0 1 auto!important;padding:0!important;margin:0!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;text-overflow:clip!important;font:inherit!important;
+}
+html body header.jj-detail-sitebar .jj-lang a[aria-current]{border-radius:8px!important;}
+@media(max-width:900px){
+ html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6 > .jj-property-card{box-shadow:0 0 0 1px rgba(255,255,255,.9)!important;}
+ html body main.jj-ref-home #joy2-mobile-desktop-controls-v191 .jj-rf-invest{border-radius:10px!important;}
+}

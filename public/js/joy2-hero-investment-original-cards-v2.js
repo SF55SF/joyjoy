@@ -154,6 +154,10 @@
           declaration+=prop+':'+sourceStyle.getPropertyValue(prop)+';';
         }
         b[i].style.cssText=declaration;
+        /* JOY2_REFINED_UI_V13: the same live badge sizing rules apply in both grids. */
+        if(a[i].closest('.jj-invest-ribbon')){
+          for(const prop of ['width','min-width','max-width','height','min-height','max-height','inline-size','min-inline-size','max-inline-size','block-size','min-block-size','max-block-size','flex','flex-basis','flex-shrink','padding','padding-left','padding-right','padding-inline','padding-inline-start','padding-inline-end','margin','margin-left','margin-right','margin-inline','overflow','overflow-x','overflow-y','white-space','text-overflow','border-radius'])b[i].style.removeProperty(prop);
+        }
       }
     }
     /* JOY2_HERO_HEADING_ADDRESS_V78: preserve normal catalog card, only fix copied address in hero. */
