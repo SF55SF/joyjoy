@@ -5671,3 +5671,17 @@ html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{
  will-change:transform,clip-path;
 }
 @media(prefers-reduced-motion:reduce){html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{will-change:auto;}}
+
+/* JOY2_V42_SQUARE_AND_SCROLL — catalog and hero only; preserve dimensions and colors. */
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-left-v2 .jj-ref-actions > a.jj-ref-cta,
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6 > .jj-property-card,
+html body main.jj-ref-home #catalog-results #jj-results > .jj-property-card,
+html body main.jj-ref-home :is(#catalog-results,.jj-hero-stage-v6) .jj-property-card :is(.jj-property-card-image,.jj-property-card-image img,.jj-image-placeholder,.jj-property-card-main,.jj-canonical-main,.jj-u-bottom,.jj-match-bottom,.jj-canonical-bottom,.jj-save,.jj-telegram-link,.jj-telegram-unavailable,.jj-invest-ribbon,.jj-tenancy-ribbon,.jj-label-status),
+html body main.jj-ref-home .joy2-featured-lead-card :is(.joy2-lead-field,.joy2-manual-phone,.joy2-lead-submit,.joy2-lead-toast,input,button),
+html body main.jj-ref-home #catalog #jj-filters :is(.jj-rf-trigger,.jj-rf-all,.jj-rf-menu,.jj-rf-option,.jj-rf-invest),
+html body main.jj-ref-home #catalog-results .jj-listing-actions :is(.joy2-sort-v228-trigger,.joy2-sort-v228-menu,.joy2-sort-v228-option,#jj-reset),
+html body main.jj-ref-home #catalog-results .jj-listing-actions>#jj-reset:not([hidden]),
+html body main.jj-ref-home #joy2-mobile-desktop-controls-v191 .jj-rf-invest,
+html body:has(>main.jj-ref-home)>header.jj-ref-header .jj-lang a{border-radius:0!important;}
+/* Native scrolling remains enabled. The film alone follows the smoothed viewport coordinate. */
+html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{position:fixed!important;transform:translate3d(0,var(--joy34-shift,0px),0)!important;border-radius:0!important;}
