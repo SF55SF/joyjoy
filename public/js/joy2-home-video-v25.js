@@ -1,78 +1,104 @@
-/* JOY2_HOME_VIDEO_V26 — inset-to-fullscreen, reversible, without changing cards. */
+/* JOY2_HOME_VIDEO_V28 — stable video element; clip-only reveal; mobile card over lower half of film. */
 (()=>{
- const main=document.querySelector('main.joy2-home-video-v25'),hero=main?.querySelector(':scope>.jj-ref-hero'),space=main?.querySelector(':scope>#joy2-video-space-v25'),layer=space?.querySelector('.joy2-video-layer-v25'),header=document.querySelector('body>header.jj-ref-header');
- if(!main||!hero||!space||!layer)return;
- const video=layer.querySelector('video'),heading=hero.querySelector('.jj-hero-left-v2>h1'),subtitle=hero.querySelector('.jj-hero-left-v2>p.joy2-subtitle-aligned-v67');
- const desktop=matchMedia('(min-width:1000px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const body=document.body,root=document.documentElement;
- let h=0,scale=1,origin=0,pending=false,geometryPending=false,attempt=null,lastError='',wasVisible=false;
- const px=n=>Math.max(0,n).toFixed(3)+'px';
- const clamp=n=>Math.min(1,Math.max(0,n));
- const ease=n=>n*n*(3-2*n);
- function visible(){const r=layer.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<(root.clientHeight||innerHeight);}
- function play(){
-  if(!video)return;
-  if(document.hidden||reduced.matches||!visible()){if(!video.paused)video.pause();return;}
+ const main=document.querySelector('main.joy2-home-video-v25'),hero=main?.querySelector(':scope>.jj-ref-hero'),space=main?.querySelector(':scope>#joy2-video-space-v25'),layer=document.querySelector('body>.joy2-video-layer-v25'),header=document.querySelector('body>header.jj-ref-header');
+ if(!main||!hero||!space||!layer||!header)return;
+ const video=layer.querySelector('video'),retry=document.querySelector('body>#joy2-video-retry-v27'),heading=hero.querySelector('.jj-hero-left-v2>h1'),subtitle=hero.querySelector('.jj-hero-left-v2>p.joy2-subtitle-aligned-v67');
+ const desktop=matchMedia('(min-width:1000px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),body=document.body,root=document.documentElement;
+ const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>n*n*(3-2*n),px=n=>n.toFixed(3)+'px';
+ let h=0,scale=1,origin=0,lastWidth=0,wasDesktop=null,raf=0,geom=0,progress=0,previousTime=0,playPending=false,manual=false,failed=false,inView=false,initialized=false;
+ const put=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v)};
+ const scroll=()=>Math.max(0,window.scrollY-origin);
+ const stage=()=>hero.querySelector(':scope>.jj-hero-stage-v6');
+ function showRetry(on){if(retry)retry.hidden=!on;}
+ function isVisible(){return h>0&&scroll()<1.5*h&&scroll()+h>h*.5&&!document.hidden;}
+ function play(force=false){
+  if(!video||!isVisible()||(reduced.matches&&!manual))return;
+  if(!video.paused||playPending)return;
+  if(video.error&&force){video.load();}
+  if(video.error&&!force){showRetry(true);return;}
   video.defaultMuted=true;video.muted=true;video.playsInline=true;
-  if(!video.paused||attempt)return;
-  try{attempt=Promise.resolve(video.play()).then(()=>{lastError='';}).catch(e=>{const message=e.name+': '+e.message;if(lastError!==message&&e.name!=='AbortError'){lastError=message;console.warn('JOY2 video playback:',message);}}).finally(()=>{attempt=null;});}catch(e){console.warn('JOY2 video playback:',e);}
+  playPending=true;
+  try{Promise.resolve(video.play()).then(()=>{failed=false;showRetry(false);}).catch(e=>{if(e.name==='AbortError')return;failed=true;showRetry(true);console.warn('JOY2 V27 playback:',e.name,e.message);}).finally(()=>{playPending=false;});}catch(e){playPending=false;failed=true;showRetry(true);console.warn('JOY2 V27 playback:',e);}
  }
- function checkVisibility(){const now=visible();if(now!==wasVisible){wasVisible=now;play();}}
- function paint(){
-  pending=false;
-  if(desktop.matches&&h>0){
-   const y=Math.max(0,window.scrollY-origin),p=clamp(y/(h*.5));
-   // Document top stays at half a viewport; bottom tracks the viewport until it fills it.
-   layer.style.height=px(h*(.5+.5*p)/scale);
-   const inset=3.5*(1-ease(p));
-   body.style.setProperty('--joy2-video-inset',inset.toFixed(4)+'%');
-   const alpha=1-ease(clamp((p-.08)/.84));
-   body.style.setProperty('--joy2-video-copy-opacity',(reduced.matches?(p>=1?0:1):alpha).toFixed(4));
-   body.toggleAttribute('data-joy2-video-copy-hidden-v26',p>=.92);hero.inert=p>=.92;
-  }
-  checkVisibility();
+ function visibility(){
+  const now=isVisible();if(now===inView)return;inView=now;
+  if(now){if(reduced.matches&&!manual)showRetry(true);else play();}
+  else{video?.pause();showRetry(false);}
  }
- function queuePaint(){if(!pending){pending=true;requestAnimationFrame(paint);}}
- function geometry(){
-  geometryPending=false;
-  if(!desktop.matches){
-   if(layer.parentNode!==space)space.append(layer);
-   body.removeAttribute('data-joy2-video-desktop-v25');body.removeAttribute('data-joy2-video-copy-hidden-v26');hero.inert=false;
-   for(const el of [layer,space]){el.style.removeProperty('height');el.style.removeProperty('top');}
-   for(const name of ['--joy2-video-copy-opacity','--joy2-video-copy-top','--joy2-video-inset'])body.style.removeProperty(name);
-   const r=body.getBoundingClientRect(),z=body.offsetWidth?r.width/body.offsetWidth:1;
-   body.style.setProperty('--joy2-video-beige-height',px((space.getBoundingClientRect().bottom-r.top)/(z||1)));
-   checkVisibility();play();return;
+ function paint(t){
+  raf=0;if(!h)return;
+  const y=scroll(),target=clamp(y/(h*.5));
+  // Continuous time-based damping, with no layout reads or writes to width/height during scroll.
+  const dt=previousTime?Math.min(64,Math.max(1,t-previousTime)):16.7;previousTime=t;
+  progress=reduced.matches?target:progress+(target-progress)*(1-Math.exp(-dt/45));
+  if(Math.abs(target-progress)<.0006)progress=target;
+  const p=progress,alpha=1-ease(clamp((p-.08)/.84)),inset=3.5*(1-p);
+  put(layer,'--joy27-clip',`inset(0 ${inset.toFixed(4)}% ${((1-p)*50).toFixed(4)}% ${inset.toFixed(4)}%)`);
+  if(desktop.matches){
+   put(body,'--joy27-copy-alpha',alpha.toFixed(4));
+   // Don't hide a form being edited; once focus leaves, restore the scroll state.
+   const hide=p>=.999&&!hero.contains(document.activeElement);hero.inert=hide;body.toggleAttribute('data-joy27-copy-hidden',hide);
+  }else{
+   hero.inert=false;body.removeAttribute('data-joy27-copy-hidden');put(body,'--joy27-copy-alpha',alpha.toFixed(4));
+   put(body,'--joy27-title-alpha',alpha.toFixed(4));
+   // Fullscreen at .5H; first 25% leaves at .75H; card fully visible at 1H.
+   const a=ease(clamp((y-h*.75)/(h*.25)));put(body,'--joy27-card-alpha',a.toFixed(4));
+   put(body,'--joy27-card-shift',px((1-a)*12/scale));
+   const card=stage();if(card)card.inert=a<=.001;
   }
-  if(layer.parentNode!==body)body.append(layer);
-  body.setAttribute('data-joy2-video-desktop-v25','');
-  const rect=body.getBoundingClientRect();scale=body.offsetWidth?rect.width/body.offsetWidth:1;if(!Number.isFinite(scale)||scale<=0)scale=1;
-  h=root.clientHeight||innerHeight;origin=rect.top+scrollY;
-  const half=h*.5;
-  layer.style.top=px(half/scale);
-  body.style.setProperty('--joy2-video-beige-height',px(h*1.5/scale));
-  const from=space.getBoundingClientRect().top+scrollY-origin;
-  space.style.height=px(Math.max(0,h*1.5-from)/scale);
-  // Preserve V25 typography and CTA position; only adjust existing headline/subtitle.
-  body.style.setProperty('--joy2-video-copy-top','0px');
-  if(heading&&subtitle&&header){
-   const a=heading.getBoundingClientRect(),b=subtitle.getBoundingClientRect(),head=header.getBoundingClientRect();
-   if(a.height>0&&b.height>0){const baseline=origin-scrollY+half;const safe=Math.min(0,Math.max(Math.min(0,baseline-20-b.bottom),head.bottom+12-a.top));body.style.setProperty('--joy2-video-copy-top',(safe/scale).toFixed(3)+'px');}
-  }
-  paint();play();
+  visibility();
+  if(Math.abs(target-progress)>.0001)raf=requestAnimationFrame(paint);
+  else previousTime=0;
  }
- function schedule(){if(!geometryPending){geometryPending=true;requestAnimationFrame(geometry);}}
+ function queue(){if(!raf)raf=requestAnimationFrame(paint);}
+ function measure(){
+  geom=0;const w=root.clientWidth||innerWidth,d=desktop.matches;
+  const b=body.getBoundingClientRect();scale=body.offsetWidth?b.width/body.offsetWidth:1;if(!Number.isFinite(scale)||scale<=0)scale=1;
+  origin=b.top+scrollY;
+  // Keep phone height stable during browser-toolbar and keyboard changes; recalculate on real width/orientation changes.
+  if(d||!h||w!==lastWidth||d!==wasDesktop)h=root.clientHeight||innerHeight;
+  lastWidth=w;wasDesktop=d;
+  if(!h)return;
+  put(body,'--joy27-film-top',px(h*.5/scale));put(body,'--joy27-film-height',px(h/scale));
+  put(body,'--joy27-retry-top',px(h*.89/scale));
+  body.toggleAttribute('data-joy2-video-desktop-v25',d);
+  body.toggleAttribute('data-joy27-mobile',!d);
+  const hr=hero.getBoundingClientRect(),heroTop=hr.top+scrollY-origin;
+  if(d){
+   stage()?.removeAttribute('inert');
+   put(body,'--joy2-video-copy-top','0px');
+   if(heading&&subtitle){const a=heading.getBoundingClientRect(),s=subtitle.getBoundingClientRect(),head=header.getBoundingClientRect();const baseline=origin-scrollY+h*.5;const shift=Math.min(0,Math.max(baseline-20-s.bottom,head.bottom+12-a.top));put(body,'--joy2-video-copy-top',px(shift/scale));}
+   put(space,'height','0px');const from=space.getBoundingClientRect().top+scrollY-origin;put(space,'height',px(Math.max(0,h*1.5-from)/scale));
+   put(body,'--joy2-video-beige-height',px(Math.max(h*1.5,from)/scale));
+  }else{
+   put(space,'height','0px');
+   put(body,'--joy27-card-pad',px(Math.max(0,h-heroTop)/scale));
+   const th=heading?.getBoundingClientRect().height||90;
+   put(body,'--joy27-title-top',px(Math.max(0,Math.min(h*.77,h-th-16)-heroTop)/scale));
+   const end=hero.getBoundingClientRect().bottom+scrollY-origin;
+   // Preserve the lower film area if the card is shorter than half a viewport.
+   const tailStart=space.getBoundingClientRect().top+scrollY-origin;
+   put(body,'--joy28-mobile-tail',px(Math.max(0,h*1.5-tailStart)/scale));
+   put(body,'--joy2-video-beige-height',px(Math.max(h*1.5,end)/scale));
+  }
+  if(!initialized){progress=clamp(scroll()/(h*.5));initialized=true;}
+  queue();visibility();if(inView&&!failed)play();
+ }
+ function schedule(){if(!geom)geom=requestAnimationFrame(measure);}
  if(video){
-  video.defaultMuted=true;video.muted=true;video.playsInline=true;video.autoplay=!reduced.matches;video.loop=true;
-  for(const e of ['loadeddata','canplay'])video.addEventListener(e,play);
-  video.addEventListener('error',()=>console.error('JOY2 video resource:',video.currentSrc,video.error?.code,video.error?.message));
-  // A user gesture retries autoplay when the browser's policy blocked the initial request.
-  for(const e of ['pointerdown','keydown','touchend'])window.addEventListener(e,play,{passive:true});
-  document.addEventListener('visibilitychange',play);
-  reduced.addEventListener('change',()=>{video.autoplay=!reduced.matches;paint();play();});
-  if('IntersectionObserver'in window)new IntersectionObserver(()=>{checkVisibility();play();},{threshold:0.01}).observe(layer);
+  video.defaultMuted=true;video.muted=true;video.playsInline=true;video.loop=true;video.autoplay=!reduced.matches;
+  video.addEventListener('playing',()=>{failed=false;showRetry(false);});
+  for(const e of ['loadeddata','canplay'])video.addEventListener(e,()=>{if(!failed)play();});
+  video.addEventListener('error',()=>{failed=true;if(isVisible())showRetry(true);console.error('JOY2 V27 media error',video.currentSrc,video.error?.code,video.error?.message);});
+  retry?.addEventListener('click',()=>{manual=true;failed=false;play(true);});
+  // Native user gesture retry; no reparenting, no continuous pause/play on each scroll event.
+  for(const e of ['pointerdown','keydown','touchend'])window.addEventListener(e,()=>{if(!reduced.matches&&video.paused&&!video.error)play();},{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){video.pause();inView=false;}else{visibility();play();}});
+  reduced.addEventListener('change',()=>{video.autoplay=!reduced.matches;if(reduced.matches){manual=false;video.pause();if(isVisible())showRetry(true);}else play();queue();});
  }
- window.addEventListener('scroll',queuePaint,{passive:true});window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',schedule);desktop.addEventListener('change',schedule);window.addEventListener('load',schedule,{once:true});
- if('ResizeObserver'in window){const ro=new ResizeObserver(schedule);for(const el of [header,hero,heading,subtitle])if(el)ro.observe(el);}
- document.fonts?.ready?.then(schedule);schedule();
+ window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',()=>{schedule();play();});desktop.addEventListener('change',schedule);window.addEventListener('load',schedule,{once:true});hero.addEventListener('focusout',queue);
+ if('ResizeObserver'in window){const ro=new ResizeObserver(schedule);ro.observe(header);ro.observe(hero);if(heading)ro.observe(heading);}
+ // The real card carousel is inserted asynchronously. Watch only direct children; never clone or replace it.
+ new MutationObserver(()=>{schedule();queue();}).observe(hero,{childList:true});
+ document.fonts?.ready?.then(schedule);measure();
 })();

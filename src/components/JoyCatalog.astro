@@ -164,7 +164,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
     <!-- JOY2_PROJECT_NAV_CLEANUP_V1 -->
     <div class="jj-intro-copy"><p class="jj-crumb jj-project-back"><a href={base} aria-label={lang==='ru'?'На главную':lang==='uz'?'Bosh sahifaga':'Back to home'}><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg><span>{lang==='ru'?'На главную':lang==='uz'?'Bosh sahifaga':'Back to home'}</span></a></p><h1 class="jj-market-heading"><span class="jj-market-full">{projects?investmentText.projects:investmentText.heading}</span><span class="jj-market-short">{projects?investmentText.projects:lang==='ru'?'Недвижимость и инвестиции':lang==='en'?'Property and investment':'Ko‘chmas mulk va investitsiyalar'}</span></h1><p class="jj-intro-text">{projects?investmentText.projectIntro:investmentText.intro}</p></div>
   </section>}
-  {!projects&&!category&&<><section id="joy2-video-space-v25" aria-hidden="true"><div class="joy2-video-layer-v25"><video src="/videos/tashkent-hero-loop.mp4?v=26" poster="/videos/tashkent-hero-poster.webp" autoplay muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video></div></section><script is:inline src="/js/joy2-home-video-v25.js?v=26" defer></script></>}
+  {!projects&&!category&&<section id="joy2-video-space-v25" aria-hidden="true"></section>}
   <!-- JOYJOY_UNSLOP_SEARCH_FIRST_V1 -->
   
   {!projects&&!category&&<nav class="jj-ref-panels" aria-label={lang==='ru'?'Категории недвижимости':lang==='uz'?'Mulk toifalari':'Property categories'}>
@@ -235,6 +235,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
 
 
 </main>
+{!projects&&!category&&<><div class="joy2-video-layer-v25" aria-hidden="true"><video src="/videos/tashkent-hero-loop.mp4" poster="/videos/tashkent-hero-poster.webp" autoplay muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video></div><button id="joy2-video-retry-v27" type="button" hidden>{lang==='ru'?'Воспроизвести видео':lang==='uz'?'Videoni ijro etish':'Play video'}</button><script is:inline src="/js/joy2-home-video-v25.js?v=28" defer></script></>}
 <script is:inline src="/js/joy2-hero-subtitle-anchor-v143.js" defer></script>
 <!-- JOY2_CATALOG_FOUR_LIME_V2 -->
 
@@ -321,7 +322,7 @@ document.addEventListener('click',event=>{
 
 <link rel="stylesheet" href="/css/joy2-featured-lead-v1.css?v=13" />
 <script is:inline src="/js/joy2-featured-lead-v1.js?v=12" defer></script>
-<script src="/js/joy2-hero-investment-original-cards-v2.js?v=260.18" defer></script>
+<script src="/js/joy2-hero-investment-original-cards-v2.js?v=260.28" defer></script>
 <!-- JOY2_INVEST_BUTTON_V11_INLINE -->
 <style is:global>
 html body main.jj-ref-home #joy2-hero-invest-cta-v11,html body main.jj-ref-home #joy2-hero-invest-cta-v11:hover{background:#fff!important;background-image:linear-gradient(#FAF6F2,#FAF6F2)!important;color:#101112!important;box-shadow:0 12px 19px #737b8c2e,0 2px 3px #fff9!important;}

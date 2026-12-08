@@ -47,6 +47,7 @@
     function alignHeading(){
       const heading=hero.querySelector('.jj-hero-left-v2 > h1'),logo=document.querySelector('header.jj-ref-header .jj-brand-logo');
       if(!heading||!logo)return;
+      if(hero.closest('main.joy2-home-video-v25')){heading.style.removeProperty('top');heading.style.removeProperty('translate');heading.style.removeProperty('transform');return;}
       heading.style.setProperty('top','0px','important');heading.style.setProperty('translate','none','important');heading.style.setProperty('transform','none','important');
       const title=heading.getBoundingClientRect(),brand=logo.getBoundingClientRect(),card=stage.getBoundingClientRect();
       const dx=card.left-title.left,free=card.top-brand.bottom;
