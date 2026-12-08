@@ -4,7 +4,7 @@
  let initialized=false;
  function init(){
   if(initialized)return;
-  const hero=document.querySelector('main.jj-ref-home > .jj-ref-hero');
+  const hero=document.querySelector('main.jj-ref-home > :is(.jj-ref-hero,.joy2-category-intro-v12)');
   const native=document.querySelector('#catalog .jj-rf-invest');
   const actions=document.querySelector('#catalog-results .jj-listing-actions');
   const sort=document.getElementById('jj-sort');

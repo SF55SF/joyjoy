@@ -11,9 +11,14 @@ import { buildJoyCardMeta } from '../lib/joy-card-meta.js';
 // JOY2_INVESTMENT_DIRECTORY_V19
 import type { Lang } from '../lib/i18n';
 const lang = (Astro.props.lang ?? 'ru') as Lang;
+// JOY2_SHARED_CATEGORY_CATALOG_V12
 const projects = Astro.props.projects === true;
+const category = Astro.props.category as string | undefined;
+const categoryInfo = Astro.props.categoryInfo;
+const categoryType = Astro.props.categoryType;
+const categoryPath = category ? category+'/' : '';
 const investmentText = investmentCopy[lang];
-const sourceListings = availableListings.filter(item=>projects?isPublishedProject(item):true);
+const sourceListings = availableListings.filter(item=>category?(category==='investment'?isPublishedProject(item):item.type===categoryType):projects?isPublishedProject(item):true);
 const joyCardMatchData = sourceListings.map(buildJoyCardMeta);
 const unitMinPrice=(p)=>{const prices=(p.units||[]).filter(u=>u.published!==false).map(u=>Number(u.area)*Number(u.pricePerSqm)).filter(v=>Number.isFinite(v)&&v>0);return prices.length?Math.min(...prices):p.priceUsd??null;}; // JOY2_V238
 const unitAreaRange=(p)=>{const areas=(p.units||[]).filter(u=>u.published!==false).map(u=>Number(u.area)).filter(v=>Number.isFinite(v)&&v>0);return areas.length?Math.min(...areas).toLocaleString('ru-RU')+' – '+Math.max(...areas).toLocaleString('ru-RU'):null;}; // JOY2_V238
@@ -138,11 +143,14 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
   <a href={base} class="jj-wordmark" aria-label="Joy squared"><img class="jj-brand-logo" src="/joy2-logo.svg" alt="Joy²" width="116" height="48" /></a>
   {import.meta.env.DEV && <a data-joy2-dev-admin-link class="joy2-dev-admin-link" href="/admin/">Админка</a>}
 <div class="jj-sitebar-right"><button class="jj-saved-link" id="jj-saved-only" type="button" aria-label={copy.favorites} aria-pressed="false"><JoyIcon name="heart"/><span>{copy.favorites}</span><small id="jj-saved-count">0</small></button>
-  <div class="jj-lang" aria-label="Language"><a href={projects?'/projects/':'/'} lang="ru" aria-current={lang==='ru'?'page':undefined}>RU</a><a href={projects?'/uz/projects/':'/uz/'} lang="uz" aria-current={lang==='uz'?'page':undefined}>UZ</a><a href={projects?'/en/projects/':'/en/'} lang="en" aria-current={lang==='en'?'page':undefined}>EN</a></div></div>
+  <div class="jj-lang" aria-label="Language"><a href={category?'/'+categoryPath:projects?'/projects/':'/'} lang="ru" aria-current={lang==='ru'?'page':undefined}>RU</a><a href={category?'/uz/'+categoryPath:projects?'/uz/projects/':'/uz/'} lang="uz" aria-current={lang==='uz'?'page':undefined}>UZ</a><a href={category?'/en/'+categoryPath:projects?'/en/projects/':'/en/'} lang="en" aria-current={lang==='en'?'page':undefined}>EN</a></div></div>
 </div></header>
-<main class:list={[{"jj-ref-home":!projects}]}>
+<main class:list={[{"jj-ref-home":!projects,"joy2-category-catalog-v12":!!category}]}>
   <!-- JOY2_HOME_REFERENCE_V1 -->
-  {!projects?<section class="jj-ref-hero jj-shell jj-hero-layout-v2" aria-label={lang==='ru'?'Недвижимость и инвестиции':lang==='uz'?'Ko‘chmas mulk va investitsiyalar':'Real estate and investments'}>
+  {category?<section class="jj-shell joy2-category-intro-v12">
+    <a class="joy2-category-back-v12" href={base+'#catalog'}>{lang==='ru'?'← Все объекты':lang==='uz'?'← Barcha obyektlar':'← All properties'}</a>
+    <h1>{categoryInfo.title}</h1><p>{categoryInfo.description}</p>
+  </section>:!projects?<section class="jj-ref-hero jj-shell jj-hero-layout-v2" aria-label={lang==='ru'?'Недвижимость и инвестиции':lang==='uz'?'Ko‘chmas mulk va investitsiyalar':'Real estate and investments'}>
     <!-- JOY2_HERO_SSR_LAYOUT_V130 -->
     <div class="jj-hero-left-v2">
     
@@ -158,7 +166,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
   </section>}
   <!-- JOYJOY_UNSLOP_SEARCH_FIRST_V1 -->
   
-  {!projects&&<nav class="jj-ref-panels" aria-label={lang==='ru'?'Категории недвижимости':lang==='uz'?'Mulk toifalari':'Property categories'}>
+  {!projects&&!category&&<nav class="jj-ref-panels" aria-label={lang==='ru'?'Категории недвижимости':lang==='uz'?'Mulk toifalari':'Property categories'}>
     {([
       {type:'office',ru:'Офисы',uz:'Ofislar',en:'Offices',photo:sourceListings.find(x=>x.type==='office')?.images?.[0]},
       {type:'retail',ru:'Ритейл',uz:'Savdo',en:'Retail',photo:sourceListings.find(x=>x.type==='retail')?.images?.[0]},
@@ -169,7 +177,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
       <strong>{lang==='ru'?item.ru:lang==='uz'?item.uz:item.en}<small> · {categoryCount(item.type)}</small></strong>
     </a>)}
   </nav>}
-  {!projects&&<nav class="jj-shell jj-market-nav" aria-label={lang==='ru'?'Разделы каталога':lang==='en'?'Catalog sections':'Katalog bo‘limlari'}><a href={base} aria-current={!projects?'page':undefined}>{investmentText.estate}</a><a href={base+'?investment=1#catalog'} aria-current={projects?'page':undefined}>{investmentText.projects}</a></nav>}
+  {!projects&&!category&&<nav class="jj-shell jj-market-nav" aria-label={lang==='ru'?'Разделы каталога':lang==='en'?'Catalog sections':'Katalog bo‘limlari'}><a href={base} aria-current={!projects?'page':undefined}>{investmentText.estate}</a><a href={base+'?investment=1#catalog'} aria-current={projects?'page':undefined}>{investmentText.projects}</a></nav>}
   
 
   
@@ -177,7 +185,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
 {projects&&<JoyInvestmentRows lang={lang}/> }
   <section id="catalog" class="jj-filter-shell" hidden={projects}><div class="jj-shell"><form id="jj-filters" class="jj-filter-form" role="search" aria-label={copy.search}>
     <label class="jj-field jj-field-search"><span>{labels.location}</span><div class="jj-input-icon jj-input-icon-no-search"><input id="jj-q" type="search" placeholder={lang==='ru'?'Например, Ташкент или Trilliant':lang==='uz'?'Masalan, Toshkent yoki Trilliant':'Try Tashkent or Trilliant'} autocomplete="off"/></div></label>
-    <label class="jj-field"><span>{copy.category}</span><select id="jj-type"><option value="">{copy.all}</option>{types.map(type=><option value={type}>{names[type]}</option>)}</select></label>
+    <label class="jj-field"><span>{copy.category}</span><select id="jj-type"><option value="">{copy.all}</option>{types.filter(type=>!category||category==='investment'||type===categoryType).map(type=><option value={type}>{names[type]}</option>)}</select></label>
     <button class="jj-more-filters" aria-label={labels.filters} type="button" id="jj-more-filters" aria-controls="jj-advanced-filters" aria-expanded="false"><JoyIcon name="filters"/><span>{labels.allFilters}</span><small id="jj-filter-counter" hidden>0</small></button>
     
     <div class="jj-advanced-filters" id="jj-advanced-filters" hidden>
@@ -219,7 +227,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
   </div>
   <aside class="jj-map-panel"><div class="jj-map-top"><strong>{copy.mapTitle}</strong><span id="jj-map-count">0 / {listings.length}</span></div><div class="jj-map-wrap"><div id="jj-map" role="region" aria-label={copy.mapTitle} data-map-provider="openfreemap"></div><div class="jj-map-empty" id="jj-map-state"><JoyIcon name="pin"/><p>{labels.mapHelp}</p></div><button type="button" id="jj-map-search-area" hidden>{copy.searchArea}</button></div><div class="jj-map-foot"><button id="jj-map-reset-area" type="button" hidden>{copy.resetArea}</button><small>{copy.mapNote}</small></div></aside>
  </div>
- <div class="jj-no-results" id="jj-empty" hidden><h3>{copy.nothing}</h3><button type="button" id="jj-clear-empty">{copy.clear}</button></div>
+ <div class="jj-no-results" id="jj-empty" hidden={!category||listings.length>0}><h3>{copy.nothing}</h3><button type="button" id="jj-clear-empty">{copy.clear}</button></div>
 </section>
 <!-- JOY2_SINGLE_UNIT_TOTAL_PRICE_V2 -->
 <!-- JOY2_V119: single unit retains price per m² from cardPrice(); legacy total-price override removed -->
@@ -229,7 +237,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
 <script is:inline src="/js/joy2-hero-subtitle-anchor-v143.js" defer></script>
 <!-- JOY2_CATALOG_FOUR_LIME_V2 -->
 
-<div class="jj-shell"><JoyCategoryLinks lang={lang}/></div>
+<div class="jj-shell joy2-footer-categories-v12"><JoyCategoryLinks lang={lang} compact/></div>
 <footer class="jj-bottom"><div class="jj-shell"><a href={base+'guides/'}>{lang==='ru'?'Полезные материалы':lang==='en'?'Property guides':'Qo‘llanmalar'}</a><a href={base+'analytics/'}>{lang==='ru'?'Аналитика каталога':lang==='en'?'Catalog analytics':'Katalog tahlili'}</a><a href={base} class="jj-wordmark" aria-label="Joy squared"><img class="jj-brand-logo" src="/joy2-logo.svg" alt="Joy²" width="116" height="48" /></a><p class="jj-footer-disclaimer">{lang==='ru'?"Информация на сайте носит исключительно ознакомительный характер и не является финансовой или инвестиционной рекомендацией. Все расчёты основаны на индикативных параметрах и прогнозных допущениях. Фактические результаты и доходность могут отличаться от представленных значений.":lang==='en'?"The information on this website is for informational purposes only and does not constitute financial or investment advice. All calculations are based on indicative parameters and forecast assumptions. Actual results and returns may differ from the figures presented.":"Saytdagi ma’lumotlar faqat tanishish uchun taqdim etilgan bo‘lib, moliyaviy yoki investitsiyaviy tavsiya hisoblanmaydi. Barcha hisob-kitoblar indikativ parametrlar va prognoz farazlariga asoslangan. Haqiqiy natijalar va daromadlilik ko‘rsatilgan qiymatlardan farq qilishi mumkin."}</p><span>© {new Date().getFullYear()}</span></div></footer>
 {projects&&<script type="application/json" id="jj-project-fx-data" set:html={JSON.stringify(sourceListings.filter(isPublishedProject).map(x=>({slug:x.slug,investment:x.investment}))).replace(/</g,'\\u003c')}></script>}
 {projects&&<script src="/js/joyjoy-project-fx.js" type="module"></script>}
@@ -312,7 +320,7 @@ document.addEventListener('click',event=>{
 
 
 <link rel="stylesheet" href="/css/joy2-featured-lead-v1.css?v=13" />
-<script is:inline src="/js/joy2-featured-lead-v1.js?v=11" defer></script>
+<script is:inline src="/js/joy2-featured-lead-v1.js?v=12" defer></script>
 <script src="/js/joy2-hero-investment-original-cards-v2.js?v=260.13" defer></script>
 <!-- JOY2_INVEST_BUTTON_V11_INLINE -->
 <style is:global>
@@ -352,10 +360,10 @@ html body main.jj-ref-home #joy2-hero-invest-cta-v11 #joy2-invest-arrow-v11,html
 
 
 <!-- JOY2_V164_MOBILE_SCRIPT -->
-<script src="/js/joy2-mobile-v164.js?v=249" defer></script>
+<script src="/js/joy2-mobile-v164.js?v=249.12" defer></script>
 <script src="/js/joy2-mobile-card-shadow-v183.js?v=13" defer></script>
 <script src="/js/joy2-mobile-heading-shadow-v190.js?v=13" defer></script>
-<script src="/js/joy2-mobile-desktop-controls-v191.js" defer></script>
+<script src="/js/joy2-mobile-desktop-controls-v191.js?v=12" defer></script>
 <script src="/js/joy2-hero-mobile-alignment-v196.js?v=249.13" defer></script>
 
 <style is:global>
@@ -366,4 +374,15 @@ html body #catalog-results .jj-listing-actions>#jj-reset[hidden]{display:none!im
 html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]):hover{border-color:#101112!important;}
 html body #catalog-results .jj-listing-actions>#jj-reset:focus-visible{outline:2px solid #101112!important;outline-offset:2px!important;}
 @media(max-width:700px){html body #catalog-results .jj-listing-actions{gap:6px!important;flex-wrap:wrap!important;justify-content:flex-end!important;}html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]){min-height:36px!important;padding:0 9px!important;font-size:12px!important;border-radius:10px!important;}}
+</style>
+
+<style is:global>
+/* JOY2_SHARED_CATEGORY_CATALOG_V12: only the category page introduction and background; cards, filters, header and footer use catalog styles. */
+html body:has(>main.joy2-category-catalog-v12)::before,html body:has(>main.joy2-category-catalog-v12)::after{display:none!important;content:none!important;}
+html body main.jj-ref-home.joy2-category-catalog-v12>.joy2-category-intro-v12{box-sizing:border-box;width:calc(100% - 48px)!important;max-width:1600px!important;margin:0 auto!important;padding:18px 0 22px!important;min-width:0;color:#32363A;}
+html body main.joy2-category-catalog-v12>.joy2-category-intro-v12 h1{font-family:Inter,Arial,Helvetica,sans-serif;font-size:clamp(28px,3.2vw,52px);line-height:1.14;letter-spacing:-.035em;font-weight:700;margin:12px 0;color:#32363A;overflow-wrap:anywhere;}
+html body main.joy2-category-catalog-v12>.joy2-category-intro-v12 p{font-size:clamp(14px,1.15vw,18px);line-height:1.5;max-width:900px;margin:0;color:#45474d;}
+html body main.joy2-category-catalog-v12 .joy2-category-back-v12{color:inherit;font-size:14px;text-decoration:none;}
+html body main.joy2-category-catalog-v12 .joy2-category-back-v12:hover{text-decoration:underline;}
+@media(max-width:900px){html body main.jj-ref-home.joy2-category-catalog-v12>.joy2-category-intro-v12{width:calc(100% - 28px)!important;max-width:540px!important;padding:14px 0 18px!important;}}
 </style>

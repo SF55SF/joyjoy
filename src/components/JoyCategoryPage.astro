@@ -1,11 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import JoyEditorialHeader from './JoyEditorialHeader.astro';
-import JoyEditorialFooter from './JoyEditorialFooter.astro';
-import JoyEditorialNav from './JoyEditorialNav.astro';
-import '../styles/joy2-editorial-v265.css';
-import JoyEditorialPropertyCard from './JoyEditorialPropertyCard.astro';
-import JoyCategoryLinks from './JoyCategoryLinks.astro';
+import JoyCatalog from './JoyCatalog.astro';
+// JOY2_SHARED_CATEGORY_CATALOG_V12
 import {categories} from '../lib/joy2-category-seo.js';
 import {listings} from '../data/listings';
 import {localizeListing} from '../data/listing-translations';
@@ -16,22 +12,9 @@ const base=lang==='ru'?'/':`/${lang}/`;
 const url='https://joyjoy.uz'+base+category+'/';
 const sourceRows=listings.filter(p=>category==='investment'?isPublishedProject(p):p.type===categories[category].type);
 const rows=sourceRows.map(p=>localizeListing(p,lang));
-const cardCopy={ru:{price:'По запросу',other:'Другое',existing:'Существующий',under_construction:'Строящийся'},en:{price:'On request',other:'Other',existing:'Existing',under_construction:'Under construction'},uz:{price:'Narx so‘rov asosida',other:'Boshqa',existing:'Mavjud',under_construction:'Qurilmoqda'}}[lang];
-const names={ru:{office:'Офисы',retail:'Ритейл',warehouse:'Склады',land:'Земля'},en:{office:'Offices',retail:'Retail',warehouse:'Warehouses',land:'Land'},uz:{office:'Ofislar',retail:'Riteyl',warehouse:'Omborlar',land:'Yer'}}[lang];
-const copy={ru:{home:'Все объекты',area:'Площадь',price:'Цена',request:'По запросу',from:'От',more:'Подробнее',empty:'В этой категории пока нет опубликованных объектов.',note:'Цены и наличие уточняйте у продавца.'},en:{home:'All properties',area:'Area',price:'Price',request:'On request',from:'From',more:'View property',empty:'No published properties in this category yet.',note:'Confirm prices and availability with the seller.'},uz:{home:'Barcha obyektlar',area:'Maydon',price:'Narx',request:'So‘rov asosida',from:'Dan',more:'Batafsil',empty:'Bu toifada hozircha e’lon qilingan obyektlar yo‘q.',note:'Narx va mavjudligini sotuvchidan aniqlashtiring.'}}[lang];
-const num=(v)=>Number(v).toLocaleString(lang==='ru'?'ru-RU':lang==='uz'?'uz-UZ':'en-US',{maximumFractionDigits:1});
-const positive=n=>Number.isFinite(Number(n))&&Number(n)>0;
-const units=p=>(p.units||[]).filter(u=>u.published!==false);
-const area=p=>{const a=units(p).map(u=>Number(u.area)).filter(positive);return a.length?(Math.min(...a)===Math.max(...a)?num(a[0]):num(Math.min(...a))+' – '+num(Math.max(...a))):num(p.area);};
-const price=p=>{const u=units(p);const rates=u.map(x=>Number(x.pricePerSqm)).filter(positive);if(u.length>1&&rates.length)return copy.from+' $'+num(Math.min(...rates))+'/m²';const total=positive(p.priceUsd)?Number(p.priceUsd):u.length===1?Number(u[0].area)*Number(u[0].pricePerSqm):0;return positive(total)?'$'+num(total):copy.request;};
 const propertyUrl=p=>base+'listing/'+encodeURIComponent(p.slug)+'/';
 const graph=[{'@type':'CollectionPage','@id':url+'#webpage',url,name:info.title,description:info.description,inLanguage:lang,isPartOf:{'@id':'https://joyjoy.uz/#website'},mainEntity:{'@id':url+'#list'}},{'@type':'ItemList','@id':url+'#list',numberOfItems:rows.length,itemListElement:rows.map((p,i)=>({'@type':'ListItem',position:i+1,url:'https://joyjoy.uz'+propertyUrl(p),name:p.title}))}];
 ---
 <BaseLayout lang={lang} title={info.title+' — Joy²'} description={info.description} seoJsonLd={graph}>
-<JoyEditorialHeader lang={lang} pagePath={category+'/'} />
-<main class="jj-ref-home joy265-page"><div class="jj-shell joy265-content">
-<JoyEditorialNav lang={lang} section=""/><a class="joy265-back" href={base+'#catalog'}>← {copy.home}</a>
-<h1>{info.title}</h1><p class="joy265-intro">{info.description}</p>
-<JoyCategoryLinks lang={lang}/></div>
-<section class="jj-shell jj-listing-section" id="catalog-results"><div class="jj-workspace" data-jj-mode="list"><div class="jj-card-grid" id="jj-results">{rows.map((item,index)=><JoyEditorialPropertyCard item={item} source={sourceRows[index]} lang={lang} copy={cardCopy} names={names}/>)}</div></div>{rows.length===0&&<p class="joy265-panel">{copy.empty}</p>}<p class="joy265-note">{copy.note}</p></section></main>
-<JoyEditorialFooter lang={lang}/></BaseLayout>
+<JoyCatalog lang={lang} category={category} categoryInfo={info} categoryType={categories[category].type}/>
+</BaseLayout>
