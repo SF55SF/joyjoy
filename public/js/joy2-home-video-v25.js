@@ -1,11 +1,11 @@
-/* JOY2_HOME_VIDEO_V34 — unified spring-driven video edge and reveal; compatible media. V33 card retained. */
+/* JOY2_HOME_VIDEO_V35 — independent playback, desktop codec fallback, vertical-only mobile reveal. V33 card retained. */
 (()=>{
  const main=document.querySelector('main.joy2-home-video-v25'),hero=main?.querySelector(':scope>.jj-ref-hero'),space=main?.querySelector(':scope>#joy2-video-space-v25'),layer=document.querySelector('body>.joy2-video-layer-v25'),header=document.querySelector('body>header.jj-ref-header');
  if(!main||!hero||!space||!layer||!header)return;
  const video=layer.querySelector('video'),heading=hero.querySelector('.jj-hero-left-v2>h1'),subtitle=hero.querySelector('.jj-hero-left-v2>p.joy2-subtitle-aligned-v67');
  const desktop=matchMedia('(min-width:1000px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),body=document.body,root=document.documentElement;
  const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>n*n*(3-2*n),px=n=>n.toFixed(3)+'px';
- let h=0,filmTop=0,scale=1,origin=0,lastWidth=0,wasDesktop=null,raf=0,geom=0,progress=0,velocity=0,previousTime=0,playPending=false,inView=false,initialized=false,lastAttempt=-Infinity,lastError="",mediaRetry=false,retryTimer=0,retries=0;
+ let h=0,filmTop=0,scale=1,origin=0,lastWidth=0,wasDesktop=null,raf=0,geom=0,progress=0,velocity=0,previousTime=0,playPending=false,inView=false,initialized=false,lastAttempt=-Infinity,lastError="",retryTimer=0,retries=0,sourceIndex=-1,playEpoch=0;
  const put=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v)};
  const scroll=()=>Math.max(0,window.scrollY-origin);
  const stage=()=>hero.querySelector(':scope>.jj-hero-stage-v6');
@@ -48,32 +48,44 @@
   const top=filmTop+shift,bottom=top+h-clamp((1-progress)*filmTop/h)*h;
   return h>0&&y<bottom&&y+vh>top&&!document.hidden;
  }
+ // Playback is independent of the reduced-motion scroll-animation preference.
+ // Explicit source selection avoids relying on native fallback after a decoder error.
+ const sources=video?Array.from(video.querySelectorAll('source')).map(el=>({url:el.src,type:el.type})):[];
+ const choices=sources.filter(x=>!x.type||video.canPlayType(x.type)).sort((a,b)=>Number(b.type===(desktop.matches?'video/webm':'video/mp4'))-Number(a.type===(desktop.matches?'video/webm':'video/mp4')));
  function cancelRetry(){if(retryTimer){clearTimeout(retryTimer);retryTimer=0;}}
+ function selectSource(index){
+  if(!video||index>=choices.length)return false;
+  sourceIndex=index;playEpoch++;playPending=false;cancelRetry();retries=0;lastAttempt=-Infinity;
+  video.muted=true;video.defaultMuted=true;video.src=choices[index].url;video.load();
+  layer.dataset.joy35Format=choices[index].type;
+  return true;
+ }
+ function fallback(){
+  if(selectSource(sourceIndex+1)){if(isVisible())play(true);return true;}
+  return false;
+ }
  function retryLater(){
-  if(!video||retryTimer||retries>=3||!isVisible()||reduced.matches)return;
-  retryTimer=setTimeout(()=>{retryTimer=0;if(!isVisible()||reduced.matches||!video.paused)return;retries++;play(true);},900+retries*450);
+  if(!video||retryTimer||retries>=4||!isVisible())return;
+  retryTimer=setTimeout(()=>{retryTimer=0;if(!isVisible()||!video.paused)return;retries++;play(true);},800+retries*500);
  }
  function play(force=false){
-  if(!video||!isVisible()||reduced.matches||!video.paused||playPending)return;
-  const now=performance.now();
-  if(!force&&now-lastAttempt<750)return;
-  if(video.error||video.networkState===3){
-   if(!force){retryLater();return;}
-   if(mediaRetry)return;
-   mediaRetry=true;video.load();
-  }
+  if(!video||!isVisible()||!video.paused||playPending)return;
+  if(video.error){if(!fallback())layer.dataset.joy35Playback='media-error';return;}
+  const now=performance.now();if(!force&&now-lastAttempt<600)return;
   lastAttempt=now;video.defaultMuted=true;video.muted=true;video.playsInline=true;
-  playPending=true;
-  try{Promise.resolve(video.play()).then(()=>{lastError='';}).catch(e=>{
-   const message=e.name+': '+e.message;
-   if(e.name!=='AbortError'&&message!==lastError){lastError=message;console.warn('JOY2 V34 playback:',message);}retryLater();
-  }).finally(()=>{playPending=false;if(!isVisible()||reduced.matches)video.pause();});}
-  catch(e){playPending=false;console.warn('JOY2 V34 playback:',e);retryLater();}
+  playPending=true;const epoch=playEpoch;
+  try{Promise.resolve(video.play()).then(()=>{if(epoch===playEpoch){lastError='';layer.dataset.joy35Playback='playing';}}).catch(e=>{
+   if(epoch!==playEpoch)return;
+   const message=e.name+': '+e.message;layer.dataset.joy35Playback=e.name;
+   if(e.name!=='AbortError'&&message!==lastError){lastError=message;console.warn('JOY2 V35 playback:',message);}
+   if(e.name==='NotSupportedError'){fallback();}else retryLater();
+  }).finally(()=>{if(epoch!==playEpoch)return;playPending=false;if(!isVisible())video.pause();});}
+  catch(e){playPending=false;console.warn('JOY2 V35 playback:',e);retryLater();}
  }
  function visibility(){
   const now=isVisible();
-  if(!now||reduced.matches){inView=false;cancelRetry();if(video&&!video.paused)video.pause();return;}
-  if(!inView){inView=true;mediaRetry=false;retries=0;lastAttempt=-Infinity;play();}
+  if(!now){inView=false;cancelRetry();if(video&&!video.paused)video.pause();return;}
+  if(!inView){inView=true;retries=0;lastAttempt=-Infinity;play();}
  }
  function paint(t){
   raf=0;if(!h)return;
@@ -89,7 +101,7 @@
   // Cancel the browser's immediate native displacement during reveal only.
   // Top edge and clipping now share the same spring position; bottom stays at viewport edge.
   put(layer,'--joy34-shift',px((Math.min(y,filmTop)-progress*filmTop)/scale));
-  const p=progress,alpha=1-ease(clamp((p-.08)/.84)),inset=3.5*(1-p);
+  const p=progress,alpha=1-ease(clamp((p-.08)/.84)),inset=desktop.matches?3.5*(1-p):3.5;
   put(layer,'--joy27-clip',`inset(0 ${inset.toFixed(4)}% ${(clamp((1-p)*filmTop/h)*100).toFixed(4)}% ${inset.toFixed(4)}%)`);
   if(desktop.matches){
    put(body,'--joy27-copy-alpha',alpha.toFixed(4));
@@ -157,18 +169,19 @@
  }
  function schedule(){if(!geom)geom=requestAnimationFrame(measure);}
  if(video){
-  video.defaultMuted=true;video.muted=true;video.playsInline=true;video.loop=true;video.autoplay=!reduced.matches;
-  video.setAttribute('muted','');video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
-  video.removeAttribute('controls');
-  video.addEventListener('playing',()=>{lastError='';mediaRetry=false;retries=0;cancelRetry();if(!isVisible()||reduced.matches)video.pause();});
-  video.addEventListener('pause',retryLater);
+  video.defaultMuted=true;video.muted=true;video.playsInline=true;video.loop=true;video.autoplay=true;
+  video.setAttribute('muted','');video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.removeAttribute('controls');
+  video.addEventListener('playing',()=>{lastError='';retries=0;cancelRetry();layer.dataset.joy35Playback='playing';if(!isVisible())video.pause();});
+  video.addEventListener('pause',()=>{layer.dataset.joy35Playback='paused';retryLater();});
   for(const e of ['loadedmetadata','loadeddata','canplay','canplaythrough'])video.addEventListener(e,()=>{lastAttempt=-Infinity;visibility();play();});
-  video.addEventListener('error',()=>{console.error('JOY2 V34 media error',video.currentSrc,video.error?.code,video.error?.message);retryLater();},true);
-  // If a browser blocks initial autoplay, retry silently on a real interaction.
-  for(const e of ['pointerdown','keydown','touchend'])window.addEventListener(e,()=>play(true),{passive:true});
-  document.addEventListener('visibilitychange',()=>{visibility();if(!document.hidden){lastAttempt=-Infinity;play();}});
-  reduced.addEventListener('change',()=>{video.autoplay=!reduced.matches;lastAttempt=-Infinity;visibility();queue();});
+  video.addEventListener('error',()=>{console.warn('JOY2 V35 media error',video.currentSrc,video.error?.code,video.error?.message);if(!fallback())layer.dataset.joy35Playback='media-error';});
+  video.addEventListener('stalled',retryLater);
+  // A real user gesture can unlock browser autoplay; no UI button is added.
+  for(const e of ['pointerdown','keydown','touchend','wheel'])window.addEventListener(e,()=>play(true),{passive:true});
+  document.addEventListener('visibilitychange',()=>{visibility();if(!document.hidden){lastAttempt=-Infinity;play(true);}});
+  reduced.addEventListener('change',queue);
   if('IntersectionObserver' in window)new IntersectionObserver(()=>{visibility();play();},{threshold:0}).observe(layer);
+  if(choices.length)selectSource(0);
  }
  window.addEventListener('scroll',()=>{queue();if(inView)play();},{passive:true});window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',()=>{schedule();play();});desktop.addEventListener('change',schedule);window.addEventListener('load',schedule,{once:true});hero.addEventListener('focusout',queue);
  if('ResizeObserver'in window){const ro=new ResizeObserver(schedule);ro.observe(header);ro.observe(hero);if(heading)ro.observe(heading);}
