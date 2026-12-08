@@ -42,7 +42,7 @@
   for(const node of [form,consent,status,button]){
    for(const [key,value] of Object.entries({'box-sizing':'border-box','width':'100%','min-width':'0','max-width':'100%','grid-column':'1 / -1','justify-self':'stretch','align-self':'auto','margin-inline':'0','transform':'none','translate':'none','left':'auto','right':'auto'}))node.style.setProperty(key,value,'important');
   }
-  for(const node of [consent,status])for(const [key,value] of Object.entries({'position':'static','white-space':node===consent?'nowrap':'normal','overflow-wrap':node===consent?'normal':'anywhere','word-break':'normal','text-indent':'0','text-align':'center','line-height':'1.4','height':'auto','max-height':'none','padding-inline':'4px','font-size':node===consent?'clamp(8px, 3.2cqi, 11px)':'13px','color':'#606976'}))node.style.setProperty(key,value,'important');
+  for(const node of [consent,status])for(const [key,value] of Object.entries({'position':'static','white-space':node===consent?'var(--joy31-consent-wrap, nowrap)':'normal','overflow-wrap':node===consent?'var(--joy31-consent-overflow, normal)':'anywhere','word-break':'normal','text-indent':'0','text-align':'center','line-height':'1.4','height':'auto','max-height':'none','padding-inline':'4px','font-size':node===consent?'clamp(8px, 3.2cqi, 11px)':'13px','color':'#606976'}))node.style.setProperty(key,value,'important');
   for(const [key,value] of Object.entries({'color':'#fff','-webkit-text-fill-color':'#fff','background':'#A62E32','text-align':'center','white-space':'normal'}))button.style.setProperty(key,value,'important');
  }
  // JOY2_SHARED_CATEGORY_CATALOG_V12: same footer privacy notice on pages without the featured hero.

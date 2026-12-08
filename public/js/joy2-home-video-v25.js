@@ -1,4 +1,4 @@
-/* JOY2_HOME_VIDEO_V30 — mobile 25/75 overlap, silent viewport-based video playback. */
+/* JOY2_HOME_VIDEO_V31 — mobile title gap and locale-neutral card geometry; V30 playback retained. */
 (()=>{
  const main=document.querySelector('main.joy2-home-video-v25'),hero=main?.querySelector(':scope>.jj-ref-hero'),space=main?.querySelector(':scope>#joy2-video-space-v25'),layer=document.querySelector('body>.joy2-video-layer-v25'),header=document.querySelector('body>header.jj-ref-header');
  if(!main||!hero||!space||!layer||!header)return;
@@ -87,17 +87,21 @@
    const from=space.getBoundingClientRect().top+scrollY-origin;put(space,'height',px(Math.max(0,h*1.5-from)/scale));
    put(body,'--joy2-video-beige-height',px(Math.max(h*1.5,from)/scale));
   }else{
-   // Measure the real card, not a hardcoded mockup. The upper 25% of its height is on beige.
-   const head=header.getBoundingClientRect(), titleTop=Math.max(12,head.bottom-hr.top+12);
+   // V31: fixed 12 CSS-pixel gap from the actual title, independent of viewport height/language.
+   const head=header.getBoundingClientRect(),titleTop=Math.max(12,head.bottom-hr.top+12);
    put(body,'--joy27-title-top',px(titleTop/scale));
-   const th=heading?.getBoundingClientRect().height||90;
-   const card=activeCard(),cr=card?.getBoundingClientRect(),ch=cr?.height||Math.min(h*.65,550);
-   const minCardTop=heroTop+titleTop+th+16;
-   const desiredTop=Math.max(minCardTop,h*.5-ch*.25);
-   filmTop=desiredTop+ch*.25;
+   const headingBottom=heading?.getBoundingClientRect().bottom??(hr.top+titleTop+90);
+   const desiredTop=headingBottom+scrollY-origin+12;
+   const card=activeCard(),cr=card?.getBoundingClientRect();
    const currentPad=parseFloat(getComputedStyle(hero).paddingTop)||0;
-   const cardDocTop=cr?cr.top+scrollY-origin:heroTop+currentPad*scale;
-   put(body,'--joy27-card-pad',px(Math.max(0,currentPad+(desiredTop-cardDocTop)/scale)));
+   const cardDocTop=cr&&cr.height>0?cr.top+scrollY-origin:heroTop+currentPad*scale;
+   const delta=(desiredTop-cardDocTop)/scale;
+   if(Math.abs(delta*scale)>.3)put(body,'--joy27-card-pad',px(Math.max(0,currentPad+delta)));
+   // Read the settled card geometry AFTER positioning; retain exactly 25% beige / 75% video.
+   const settled=card?.getBoundingClientRect();
+   const ch=settled&&settled.height>0?settled.height:Math.min(h*.65,550);
+   const cardTop=settled&&settled.height>0?settled.top+scrollY-origin:desiredTop;
+   filmTop=cardTop+ch*.25;
    const tailStart=space.getBoundingClientRect().top+scrollY-origin;
    // Catalog and both mobile filter bars are after this spacer in document order.
    put(body,'--joy28-mobile-tail',px(Math.max(0,filmTop+h-tailStart)/scale));
