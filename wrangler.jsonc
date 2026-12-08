@@ -26,6 +26,54 @@
         "limit": 10,
         "period": 60
       }
+    },
+    {
+      "name": "LEAD_LIMITER",
+      "namespace_id": "245001",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    },
+    {
+      "name": "ADMIN_MEDIA_LIMITER",
+      "namespace_id": "245002",
+      "simple": {
+        "limit": 15,
+        "period": 60
+      }
+    },
+    {
+      "name": "ADMIN_TRANSLATE_LIMITER",
+      "namespace_id": "245003",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "ADMIN_WRITE_LIMITER",
+      "namespace_id": "245004",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "JOY2_SESSION_REVOCATIONS",
+        "class_name": "Joy2SessionRevocations"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "joy2-v45",
+      "new_sqlite_classes": [
+        "Joy2SessionRevocations"
+      ]
     }
   ]
 }

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {Joy2SessionRevocations,sessionActive,revokeSession} from '../functions/_session-v45.js';
+import {turnstileConfig,verifyLeadChallenge} from '../functions/_turnstile-v45.js';
+import {createSession,verifySession,SESSION_COOKIE} from '../functions/_auth.js';
+import {onRequestPost as logout} from '../functions/api/admin/logout.js';
+const records=new Map();const ns={idFromName:id=>id,get:id=>{if(!records.has(id)){const data=new Map();records.set(id,new Joy2SessionRevocations({storage:{get:async k=>data.get(k),put:async(k,v)=>data.set(k,v),setAlarm:async()=>{},deleteAll:async()=>data.clear()}}));}return {fetch:(url,init)=>records.get(id).fetch(new Request(url,init))};}};
+const env={SESSION_SECRET:'local-test-only',ADMIN_USERS:JSON.stringify({test:{hash:'unused'}}),JOY2_SESSION_REVOCATIONS:ns};
+const token=await createSession('test',env);const request=new Request('https://joyjoy.uz/api/admin/logout',{method:'POST',headers:{cookie:SESSION_COOKIE+'='+token,origin:'https://joyjoy.uz'}});
+const session=await verifySession(request,env);assert.ok(session?.id);assert.equal(await sessionActive(env,session.id),true);
+assert.equal(await verifySession(request,{...env,JOY2_SESSION_REVOCATIONS:undefined}),null);
+assert.equal((await logout({request,env})).status,200);assert.equal(await verifySession(request,env),null);assert.equal(await sessionActive(env,session.id),false);
+const other=await createSession('test',env);assert.notEqual(other,token);assert.ok(await verifySession(new Request(request.url,{headers:{cookie:SESSION_COOKIE+'='+other}}),env));
+const lead=new Request('https://joyjoy.uz/api/lead');const cf={JOY2_TURNSTILE_MODE:'enforce',JOY2_TURNSTILE_SITEKEY:'public',JOY2_TURNSTILE_SECRET:'private'};assert.deepEqual(turnstileConfig(cf),{enabled:true,sitekey:'public'});
+assert.equal(await verifyLeadChallenge({},lead,{}),'ok');assert.equal(await verifyLeadChallenge({},lead,cf),'invalid');assert.equal(await verifyLeadChallenge({},lead,{...cf,JOY2_TURNSTILE_SECRET:''}),'unavailable');
+const result=body=>async()=>new Response(JSON.stringify(body),{headers:{'content-type':'application/json'}});
+for(const [body,expected] of [[{success:true,hostname:'joyjoy.uz',action:'joy2_lead'},'ok'],[{success:true,hostname:'other.invalid',action:'joy2_lead'},'invalid'],[{success:true,hostname:'joyjoy.uz',action:'other'},'invalid'],[{success:false},'invalid']])assert.equal(await verifyLeadChallenge({turnstileToken:'test'},lead,cf,result(body)),expected);
+console.log('JOY2 V45 session and challenge tests OK');

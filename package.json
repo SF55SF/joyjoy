@@ -8,7 +8,7 @@
     "preview": "astro preview",
     "release:check": "node scripts/joy2-release-check.mjs",
     "seo:check": "node scripts/joy2-seo-check.mjs",
-    "security:check": "node scripts/joy2-security-check-v44.mjs && node scripts/joy2-worker-smoke.mjs",
+    "security:check": "node scripts/joy2-security-check-v44.mjs && node scripts/joy2-worker-smoke.mjs && node scripts/joy2-security-check-v45.mjs",
     "security:audit": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
