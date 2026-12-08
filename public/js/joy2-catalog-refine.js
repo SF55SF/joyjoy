@@ -92,7 +92,7 @@
       const card=e.target?.closest?.('.jj-property-card');if(card&&(e.key==='Enter'||e.key===' ')&&e.target===card){e.preventDefault();const link=card.querySelector('h3 a');if(link?.href)window.location.assign(link.href);}
     });
     for(const card of grid.querySelectorAll('.jj-property-card')){
-      card.tabIndex=0;card.setAttribute('role','link');card.classList.add('jj-rf-clickable');
+      /* JOY2_V52_NATIVE_CARD_LINKS: article remains an article; its native title/image links are keyboard accessible. */ card.removeAttribute('tabindex');card.removeAttribute('role');card.classList.add('jj-rf-clickable');
       const foot=card.querySelector('.jj-card-bottom');if(foot)foot.hidden=true;
     }
     form.addEventListener('reset',()=>{inv.checked=false;setTimeout(()=>{typeUI.paint();priceUI.paint();areaUI.paint();get('jj-type')?.dispatchEvent(new Event('change',{bubbles:true}))},0)});

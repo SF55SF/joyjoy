@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --host 0.0.0.0 --port 4321",
-    "build": "astro build && node scripts/joy2-security-assets-v44.mjs",
+    "build": "astro build && node scripts/joy2-optimize-v52.mjs && node scripts/joy2-security-assets-v44.mjs",
     "preview": "astro preview",
     "release:check": "node scripts/joy2-release-check.mjs",
     "seo:check": "node scripts/joy2-seo-check.mjs",

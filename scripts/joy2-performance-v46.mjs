@@ -7,6 +7,6 @@ assert.equal(clip(.5,400,800,1200),.5);assert.equal(clip(0,-100,800,100),.75);as
 for(const h of [480,800,1200])for(const top of [-h,-h/2,0,h/2])for(const edge of [-100,0,100,500,2000]){const f=clip(.15,top,h,edge);assert(f>=0&&f<=1);if(f<1)assert(top+h*(1-f)<=edge+1e-8);}assert(v.includes('desktop.matches?3.5*(1-ease(p)):3.5'));
 assert(m.includes('JOY2_V46_LAZY_MAP'));assert(m.includes("rootMargin:'400px 0px'"));assert(m.indexOf('function startMap()')<m.indexOf("document.createElement('script')"));assert(m.includes('if(started)return;'));
 for(const p of ['src/components/JoyCatalog.astro','src/components/JoyDetail.astro'])assert(fs.readFileSync(p,'utf8').includes('/js/joyjoy-maplibre.js?v=46'));
-assert(fs.readFileSync('src/components/JoyCatalog.astro','utf8').includes('/js/joy2-home-video-v25.js?v=46.1'));
+assert(fs.readFileSync('src/components/JoyCatalog.astro','utf8').includes('/js/joy2-home-video-v25.js?v=52'));
 assert(fs.readFileSync('public/_headers','utf8').includes('JOY2_V46_MEDIA_CACHE'));
 console.log('JOY2 V46 PERFORMANCE SOURCE CHECK OK');

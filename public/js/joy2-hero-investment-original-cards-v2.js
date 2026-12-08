@@ -120,7 +120,7 @@
     const cards=[...grid.querySelectorAll('.jj-property-card')];
     const winner=ranked.map(x=>cards.find(c=>c.dataset.slug===x.slug)).find(Boolean);
     const originals=winner?[winner]:[];
-    if(!originals.length)return;
+    if(!originals.length){hero.querySelector('.joy2-hero-reserve-v52')?.remove();window.dispatchEvent(new Event('joy2:hero-ready-v52'));return;}
     let left=hero.querySelector(':scope > .jj-hero-left-v2');
     if(!left){
       left=document.createElement('div');left.className='jj-hero-left-v2';
@@ -131,6 +131,8 @@
     if(!stage){stage=document.createElement('div');stage.className='jj-hero-right-v2';hero.append(stage);}
     stage.setAttribute('aria-label',document.documentElement.lang==='en'?'Investment offers':document.documentElement.lang==='uz'?'Investitsiya takliflari':'Инвестиционные предложения');
     // Remove any previous carousel and its extra shells; keep a single stage.
+    // JOY2_V52_HERO_READY: release the SSR geometry reservation only when replacing it with real content.
+    if(stage.classList.contains('joy2-hero-reserve-v52')){stage.classList.remove('joy2-hero-reserve-v52');stage.removeAttribute('aria-hidden');}
     stage.replaceChildren();
     stage.classList.add('jj-hero-stage-v6');stage.dataset.joy2Lead='1';
     const viewport=document.createElement('div');viewport.className='jj-hero-rotator-v6';stage.appendChild(viewport);
@@ -346,9 +348,10 @@
     }
     document.fonts?.ready.then(queueCenter);
     queueCenter();
+    window.dispatchEvent(new Event('joy2:hero-ready-v52'));
 
   }
-  const scheduleInit=()=>mobileMedia.matches?requestAnimationFrame(init):requestAnimationFrame(()=>requestAnimationFrame(init));
+  const scheduleInit=()=>matchMedia('(max-width:999px)').matches?init():requestAnimationFrame(()=>requestAnimationFrame(init));
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scheduleInit,{once:true});
   else scheduleInit();
 })();

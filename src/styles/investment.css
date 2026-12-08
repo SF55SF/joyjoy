@@ -5633,7 +5633,7 @@ html body:has(>main.joy2-home-video-v25)>header.jj-ref-header{opacity:var(--joy2
   opacity:var(--joy27-card-alpha,1)!important;translate:none!important;
  }
  html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero .jj-ref-actions{order:3!important;opacity:var(--joy27-card-alpha,1)!important;}
- html body[data-joy27-mobile] #joy2-video-space-v25{height:var(--joy28-mobile-tail,0px)!important;min-height:0!important;}
+ html body[data-joy27-mobile] #joy2-video-space-v25{height:var(--joy28-mobile-tail,max(0px,calc(100svh - 420px)))!important;min-height:0!important;}
 }
 @media(prefers-reduced-motion:reduce){html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25,html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25>video{will-change:auto;}}
 
@@ -5690,3 +5690,9 @@ html body:has(>main.jj-ref-home)>header.jj-ref-header .jj-lang a{border-radius:8
 html body main.jj-ref-home .joy2-featured-lead-card .joy2-manual-phone input.joy2-phone-code{border-radius:0!important;}
 /* Native scrolling remains enabled. The film alone follows the smoothed viewport coordinate. */
 html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{position:fixed!important;transform:translate3d(0,var(--joy34-shift,0px),0)!important;border-radius:0!important;}
+
+/* JOY2_V52_PREPAINT_GEOMETRY: initial reservation only; measured V33/V46 geometry still owns settled layout. */
+.joy2-hero-reserve-v52{display:none!important;}
+@media(max-width:999px){
+ html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero>.joy2-hero-reserve-v52:empty{display:block!important;position:relative!important;order:2!important;box-sizing:border-box!important;flex:0 0 auto!important;width:min(100%,312px)!important;height:clamp(330px,108vw,490px)!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0 auto!important;background:none!important;border:0!important;box-shadow:none!important;pointer-events:none!important;}
+}

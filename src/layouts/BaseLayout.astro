@@ -48,7 +48,7 @@ const jsonLdPayload={'@context':'https://schema.org','@graph':[...siteGraph,...(
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://api.cmwp.uz" crossorigin />
 <!-- JOY2_V246_FONT: non-blocking font stylesheet; noscript fallback. -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<link rel="preload" as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Joy²" />
@@ -209,6 +209,8 @@ html body > header.jj-sitebar.jj-ref-header[data-joy2-final-header] .jj-lang a[a
 <!-- JOY2_V238_RUNTIME_END -->
 </head>
 <body><slot /><script src="/js/joyjoy-money-display.js" defer></script>
+<!-- JOY2_V52_AGENT_TOOLS -->
+{!/^\/(?:admin(?:-login)?|api)(?:\/|$)/.test(Astro.url.pathname)&&<script is:inline src="/js/joy2-agent-tools-v52.js?v=52" defer></script>}
 <script is:inline>/* JOY2_SINGLE_CATALOG_INVEST_V1 site navigation */document.addEventListener('click',function(e){const a=e.target?.closest?.('a[href]');if(!a)return;let u;try{u=new URL(a.href,location.href)}catch{return}if(u.origin!==location.origin||!/^\/(?:uz\/|en\/)?projects\/?$/.test(u.pathname))return;e.preventDefault();const lang=document.documentElement.lang;location.assign((lang==='uz'?'/uz/':lang==='en'?'/en/':'/')+'?investment=1#catalog');},false);</script>
 <!-- JOY2_V49_MARKETING -->
 {!/^\/(?:admin(?:-login)?|api)(?:\/|$)/.test(Astro.url.pathname)&&<script is:inline src="/js/joy2-analytics-v49.js?v=493" data-ga4={import.meta.env.PUBLIC_JOY2_GA4_ID??''} data-ads={import.meta.env.PUBLIC_JOY2_ADS_ID??''} data-label={import.meta.env.PUBLIC_JOY2_ADS_LEAD_LABEL??''} data-metrica={import.meta.env.PUBLIC_JOY2_METRICA_ID??''} defer></script>}

@@ -54,9 +54,8 @@
  // V41: the initial viewport chooses the file before any media request.
  // A phone never downloads the desktop file, even if its MP4 decoder fails.
  const candidates=video?[
-  ...(desktop.matches?[{url:video.getAttribute('data-joy41-desktop'),type:'video/mp4'}]:[]),
-  {url:video.getAttribute('data-joy41-mobile'),type:'video/mp4'},
-  {url:video.getAttribute('data-joy41-fallback-mp4'),type:'video/mp4'},
+  // JOY2_V52_MEDIA_SINGLE_FALLBACK: one correctly detected H.264 source and one alternate codec.
+  {url:video.getAttribute(desktop.matches?'data-joy41-desktop':'data-joy41-mobile'),type:'video/mp4; codecs="avc1.64001f"'},
   {url:video.getAttribute('data-joy41-fallback-webm'),type:'video/webm'}
  ]:[];
  const choices=candidates.filter(x=>x.url&&video.canPlayType(x.type));
@@ -72,11 +71,13 @@
  function selectSource(index){
   if(!video||index>=choices.length)return false;
   sourceIndex=index;playEpoch++;playPending=false;cancelRetry();retries=0;lastAttempt=-Infinity;
-  video.muted=true;video.defaultMuted=true;video.preload='auto';video.src=choices[index].url;video.load();
+  video.muted=true;video.defaultMuted=true;video.preload='auto';video.src=choices[index].url;
   layer.dataset.joy35Format=choices[index].type;
   return true;
  }
  function fallback(){
+  // An autoplay rejection, a stall or a cancelled request is not a codec failure.
+  if(sourceIndex<0||![3,4].includes(video.error?.code)||sourceIndex+1>=choices.length)return false;
   if(selectSource(sourceIndex+1)){if(isVisible())play(true);return true;}
   return false;
  }
@@ -99,7 +100,7 @@
    if(epoch!==playEpoch)return;
    const message=e.name+': '+e.message;layer.dataset.joy35Playback=e.name;
    if(e.name!=='AbortError'&&message!==lastError){lastError=message;console.warn('JOY2 V35 playback:',message);}
-   if(e.name==='NotSupportedError'){fallback();}else retryLater();
+   if(e.name==='NotSupportedError'){if(!fallback())layer.dataset.joy35Playback='media-error';}else if(e.name!=='NotAllowedError'&&e.name!=='AbortError')retryLater();
   }).finally(()=>{if(epoch!==playEpoch)return;playPending=false;if(!isVisible())video.pause();});}
   catch(e){playPending=false;console.warn('JOY2 V35 playback:',e);retryLater();}
  }
@@ -162,6 +163,8 @@
  function queue(){if(!raf)raf=requestAnimationFrame(paint);}
  function measure(){
   geom=0;const w=root.clientWidth||innerWidth,d=desktop.matches;
+  // Do not measure the temporary layout before the featured card is constructed.
+  if(!d&&hero.querySelector('.joy2-hero-reserve-v52'))return;
   const b=body.getBoundingClientRect();scale=body.offsetWidth?b.width/body.offsetWidth:1;if(!Number.isFinite(scale)||scale<=0)scale=1;
   origin=b.top+scrollY;
   // Keep phone height stable during browser-toolbar and keyboard changes; recalculate on real width/orientation changes.
@@ -212,7 +215,7 @@
   video.addEventListener('playing',()=>{lastError='';retries=0;cancelRetry();layer.dataset.joy35Playback='playing';if(!isVisible())video.pause();});
   video.addEventListener('pause',()=>{layer.dataset.joy35Playback='paused';retryLater();});
   for(const e of ['loadedmetadata','loadeddata','canplay','canplaythrough'])video.addEventListener(e,()=>{lastAttempt=-Infinity;visibility();play();});
-  video.addEventListener('error',()=>{console.warn('JOY2 V35 media error',video.currentSrc,video.error?.code,video.error?.message);if(!fallback())layer.dataset.joy35Playback='media-error';});
+  video.addEventListener('error',()=>{if(sourceIndex<0||!video.error)return;console.warn('JOY2 V35 media error',video.currentSrc,video.error.code,video.error.message);if(!fallback())layer.dataset.joy35Playback='media-error';});
   video.addEventListener('stalled',retryLater);
   // A real user gesture can unlock browser autoplay; no UI button is added.
   for(const e of ['pointerdown','keydown','touchend','wheel'])window.addEventListener(e,()=>play(true),{passive:true});
@@ -225,5 +228,6 @@
  if('ResizeObserver'in window){const ro=new ResizeObserver(schedule);ro.observe(header);ro.observe(hero);if(heading)ro.observe(heading);}
  // The real card carousel is inserted asynchronously. Watch only direct children; never clone or replace it.
  new MutationObserver(()=>{schedule();queue();}).observe(hero,{childList:true});
+ window.addEventListener('joy2:hero-ready-v52',()=>{if(geom)cancelAnimationFrame(geom);measure();});
  document.fonts?.ready?.then(()=>{fitKey='';schedule();});measure();
 })();

@@ -107,6 +107,8 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedProper
 <div class="jj-sitebar-right"><button class="jj-saved-link" id="jj-saved-only" type="button" aria-label={copy.favorites} aria-pressed="false"><JoyIcon name="heart"/><span>{copy.favorites}</span><small id="jj-saved-count">0</small></button>
   <div class="jj-lang" aria-label="Language"><a href={category?'/'+categoryPath:projects?'/projects/':'/'} lang="ru" aria-current={lang==='ru'?'page':undefined}>RU</a><a href={category?'/uz/'+categoryPath:projects?'/uz/projects/':'/uz/'} lang="uz" aria-current={lang==='uz'?'page':undefined}>UZ</a><a href={category?'/en/'+categoryPath:projects?'/en/projects/':'/en/'} lang="en" aria-current={lang==='en'?'page':undefined}>EN</a></div></div>
 </div></header>
+{/* JOY2_V52_CATALOG: set mobile geometry before the hero markup is painted. */}
+{!projects&&!category&&<script is:inline>if(matchMedia('(max-width:999px)').matches)document.body.setAttribute('data-joy27-mobile','');</script>}
 <main class:list={[{"jj-ref-home":!projects,"joy2-category-catalog-v12":!!category,"joy2-home-video-v25":!projects&&!category}]}>
   <!-- JOY2_HOME_REFERENCE_V1 -->
   {category?<section class="jj-shell joy2-category-intro-v12">
@@ -122,6 +124,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedProper
     <div class="jj-ref-actions"><a id="joy2-hero-invest-cta-v11" data-joy2-v140-border="white" class="jj-ref-cta" href={base+"?investment=1#catalog"} data-patch="JOY2_HERO_THIN_OUTLINE_V116" data-border-patch="JOY2_HERO_BORDER_3PX_V116" style="border:0!important;box-sizing:border-box!important;background:linear-gradient(#FAF6F2,#FAF6F2)!important;background-image:linear-gradient(#FAF6F2,#FAF6F2)!important;color:#101112!important;box-shadow:inset 0 0 0 3px #fff,0 22px 44px rgba(19,22,29,.23),0 7px 15px rgba(19,22,29,.10)!important;"><span class="joy2-hero-cta-label">{lang==='ru'?'Инвестиционные объекты':lang==='uz'?'Investitsiya obyektlari':'Investment properties'}</span> <svg id="joy2-invest-arrow-v11" class="joy2-cta-real-arrow" style="color:#C6DA8A!important;stroke:#C6DA8A!important;" data-joy2-direct-arrow="invest" xmlns="http://www.w3.org/2000/svg" width="56" height="40" viewBox="0 0 56 40" fill="none" aria-hidden="true"><path d="M5 20H50M35 5L50 20L35 35" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="jj-ref-cta jj-ref-cta-secondary" href="#catalog"><span class="joy2-hero-cta-label">{lang==='ru'?'Все объекты':lang==='uz'?'Barcha obyektlar':'All properties'}</span> <svg class="joy2-cta-real-arrow" data-joy2-direct-arrow="all" xmlns="http://www.w3.org/2000/svg" width="56" height="40" viewBox="0 0 56 40" fill="none" aria-hidden="true"><path d="M5 20H50M35 5L50 20L35 35" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   
     </div>
+    {!category&&joy2UnifiedCardDataV1.some(x=>x.investment)&&<div class="jj-hero-right-v2 joy2-hero-reserve-v52" aria-hidden="true"></div>}
   </section>:<section class="jj-intro jj-shell">
     <!-- JOY2_PROJECT_NAV_CLEANUP_V1 -->
     <div class="jj-intro-copy"><p class="jj-crumb jj-project-back"><a href={base} aria-label={lang==='ru'?'На главную':lang==='uz'?'Bosh sahifaga':'Back to home'}><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg><span>{lang==='ru'?'На главную':lang==='uz'?'Bosh sahifaga':'Back to home'}</span></a></p><h1 class="jj-market-heading"><span class="jj-market-full">{projects?investmentText.projects:investmentText.heading}</span><span class="jj-market-short">{projects?investmentText.projects:lang==='ru'?'Недвижимость и инвестиции':lang==='en'?'Property and investment':'Ko‘chmas mulk va investitsiyalar'}</span></h1><p class="jj-intro-text">{projects?investmentText.projectIntro:investmentText.intro}</p></div>
@@ -136,7 +139,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedProper
       {type:'warehouse',ru:'Склады',uz:'Omborlar',en:'Warehouses',photo:sourceListings.find(x=>x.type==='warehouse')?.images?.[0]},
       {type:'land',ru:'Участки',uz:'Yer uchastkalari',en:'Land',photo:sourceListings.find(x=>x.type==='land')?.images?.[0]}
     ] as const).map(item=><a class="jj-ref-panel" href="#catalog" data-jj-hero-type={item.type} aria-label={lang==='ru'?item.ru:lang==='uz'?item.uz:item.en}>
-      {item.photo?<img src={item.photo} alt="" loading="lazy" decoding="async" fetchpriority="low"/>:<span class="jj-category-empty">{noCategoryObjects}</span>}
+      {item.photo?<img data-joy52-card-image="1" src={item.photo} alt="" loading="lazy" decoding="async" fetchpriority="low"/>:<span class="jj-category-empty">{noCategoryObjects}</span>}
       <strong>{lang==='ru'?item.ru:lang==='uz'?item.uz:item.en}<small> · {categoryCount(item.type)}</small></strong>
     </a>)}
   </nav>}
@@ -173,7 +176,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedProper
     data-search={(item.title+' '+item.city+' '+item.district+' '+item.address+' '+item.description+' '+sourceListings[index].title+' '+sourceListings[index].address).toLocaleLowerCase()}
     data-type={item.type} data-status={item.status} data-area={item.units?.length?Math.min(...item.units.filter(u=>u.published!==false&&u.area>0).map(u=>u.area),item.area):item.area}
     data-price={item.units?.length?((v)=>v.length?Math.min(...v):(item.priceUsd??''))(item.units.filter(u=>u.published!==false).map(u=>Number(u.area)*Number(u.pricePerSqm)).filter(n=>Number.isFinite(n)&&n>0)):item.priceUsd??''}>
-    <a class="jj-property-card-image" href={base+'listing/'+encodeURIComponent(item.slug)+'/'}>{item.images?.[0]?<img src={item.images[0]} alt={item.title} width="800" height="560" loading="lazy" decoding="async" fetchpriority="low"/>:<span class="jj-image-placeholder joy2-placeholder-logo-v14" role="img" aria-label="Joy²"></span>}{isPublishedProject(sourceListings[index])&&<span class="jj-invest-ribbon">{lang==='ru'?'Инвестиционный расчёт':lang==='uz'?'Investitsiya hisobi bor':'Investment analysis'}</span>}{item.status&&<span class="jj-label-status">{copy[item.status]}</span>}{/* JOY2_TENANCY_RIBBON_V13 */}{(sourceListings[index].tenancyStatus==='leased'||sourceListings[index].units?.some(u=>u.tenancyStatus==='leased'&&u.investment?.published===true))?<span class="jj-tenancy-ribbon">{lang==='ru'?'С арендаторами':lang==='uz'?'Ijarachilar bilan':'Tenanted'}</span>:(sourceListings[index].tenancyStatus==='preliminary'||sourceListings[index].units?.some(u=>u.tenancyStatus==='preliminary'&&u.investment?.published===true))?<span class="jj-tenancy-ribbon is-preliminary">{lang==='ru'?'Предварительные условия':lang==='uz'?'Dastlabki shartlar':'Preliminary terms'}</span>:null}</a>
+    <a class="jj-property-card-image" href={base+'listing/'+encodeURIComponent(item.slug)+'/'}>{item.images?.[0]?<img data-joy52-card-image="1" src={item.images[0]} alt={item.title} width="800" height="560" loading="lazy" decoding="async" fetchpriority="low"/>:<span class="jj-image-placeholder joy2-placeholder-logo-v14" role="img" aria-label="Joy²"></span>}{isPublishedProject(sourceListings[index])&&<span class="jj-invest-ribbon">{lang==='ru'?'Инвестиционный расчёт':lang==='uz'?'Investitsiya hisobi bor':'Investment analysis'}</span>}{item.status&&<span class="jj-label-status">{copy[item.status]}</span>}{/* JOY2_TENANCY_RIBBON_V13 */}{(sourceListings[index].tenancyStatus==='leased'||sourceListings[index].units?.some(u=>u.tenancyStatus==='leased'&&u.investment?.published===true))?<span class="jj-tenancy-ribbon">{lang==='ru'?'С арендаторами':lang==='uz'?'Ijarachilar bilan':'Tenanted'}</span>:(sourceListings[index].tenancyStatus==='preliminary'||sourceListings[index].units?.some(u=>u.tenancyStatus==='preliminary'&&u.investment?.published===true))?<span class="jj-tenancy-ribbon is-preliminary">{lang==='ru'?'Предварительные условия':lang==='uz'?'Dastlabki shartlar':'Preliminary terms'}</span>:null}</a>
     {/* JOY2_CONTACTS_TELEGRAM_V2: Telegram instead of favorites on property card. */}
     {joy2TgHref(sourceListings[index])?<a class="jj-save jj-telegram-link" href={joy2TgHref(sourceListings[index])} target="_blank" rel="noopener noreferrer" aria-label={lang==='ru'?'Написать в Telegram':lang==='uz'?'Telegram orqali yozish':'Message on Telegram'} title="Telegram" onclick="event.stopPropagation()"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.4c-.3-.25-.75-.29-1.2-.1L2.6 10.1c-1.1.42-1.08 1.09-.2 1.36l4.55 1.42 1.76 5.42c.2.57.34.78.68.78.28 0 .45-.13.68-.35l2.17-2.11 4.52 3.34c.86.48 1.5.22 1.72-.8l3.06-14.32c.11-.56.02-1.06-.04-1.44ZM8 12.51l10.98-6.9-8.54 8.16-.33 3.52-2.11-4.78Z"/></svg></a>:<span class="jj-save jj-telegram-unavailable" title={lang==='ru'?'Telegram не указан':lang==='uz'?'Telegram ko‘rsatilmagan':'Telegram unavailable'} aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.4c-.3-.25-.75-.29-1.2-.1L2.6 10.1c-1.1.42-1.08 1.09-.2 1.36l4.55 1.42 1.76 5.42c.2.57.34.78.68.78.28 0 .45-.13.68-.35l2.17-2.11 4.52 3.34c.86.48 1.5.22 1.72-.8l3.06-14.32c.11-.56.02-1.06-.04-1.44ZM8 12.51l10.98-6.9-8.54 8.16-.33 3.52-2.11-4.78Z"/></svg></span>}
     <div class="jj-property-card-main jj-canonical-main">
@@ -197,14 +200,14 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedProper
 
 
 </main>
-{!projects&&!category&&<><div class="joy2-video-layer-v25" aria-hidden="true"><video poster="/videos/tashkent-hero-poster-v32.webp" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true" data-joy41-desktop="/videos/tashkent-hero-desktop-v41.mp4" data-joy41-mobile="/videos/tashkent-hero-mobile-v41.mp4" data-joy41-fallback-mp4="/videos/tashkent-hero-loop-v34.mp4" data-joy41-fallback-webm="/videos/tashkent-hero-loop-v34.webm"></video></div><script is:inline src="/js/joy2-home-video-v25.js?v=46.1" defer></script></>}
+{!projects&&!category&&<><div class="joy2-video-layer-v25" aria-hidden="true"><video poster="/videos/tashkent-hero-poster-v32.webp" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true" data-joy41-desktop="/videos/tashkent-hero-desktop-v41.mp4" data-joy41-mobile="/videos/tashkent-hero-mobile-v41.mp4" data-joy41-fallback-mp4="/videos/tashkent-hero-loop-v34.mp4" data-joy41-fallback-webm="/videos/tashkent-hero-loop-v34.webm"></video></div><script is:inline src="/js/joy2-home-video-v25.js?v=52" defer></script></>}
 <script is:inline src="/js/joy2-hero-subtitle-anchor-v143.js" defer></script>
 <!-- JOY2_CATALOG_FOUR_LIME_V2 -->
 
 <JoyEditorialFooter lang={lang}/>
 {projects&&<script type="application/json" id="jj-project-fx-data" set:html={JSON.stringify(sourceListings.filter(isPublishedProject).map(x=>({slug:x.slug,investment:x.investment}))).replace(/</g,'\\u003c')}></script>}
 {projects&&<script src="/js/joyjoy-project-fx.js" type="module"></script>}
-<script type="application/json" id="joy2-unified-card-data-v1" set:html={JSON.stringify(joy2UnifiedCardDataV1).replace(/</g,"\u003c")}></script>
+<script type="application/json" id="joy2-unified-card-data-v1" set:html={JSON.stringify(joy2UnifiedCardDataV1).replace(/</g,"\\u003c")}></script>
 <script type="application/json" id="jj-hero-investment-ranks" set:html={JSON.stringify(Object.fromEntries(sourceListings.map(p=>{const r=bestPublishedPropertyInvestment(p);return [p.slug,{investment:!!r,irr:r?.irrPercent??null,profit:r?.netProfit??null}]}))).replace(/</g,'\\u003c')}></script>
 <script type="application/json" id="jj-map-data" set:html={JSON.stringify(mapData).replace(/</g,'\\u003c')}></script>
 <script type="application/json" id="jj-i18n-data" set:html={JSON.stringify({found:copy.found,mapMissing:copy.mapMissing,mapFailed:copy.mapFailed,noCoords:labels.mapHelp,price:copy.price,detail:copy.detail,total:listings.length,lang})}></script>
@@ -267,7 +270,7 @@ document.addEventListener('click',event=>{
 
 <script src="/js/joyjoy-unslop-stage1.js" defer></script>
 <script src="/js/joyjoy-maplibre.js?v=46" defer></script>
-<script src="/js/joy2-catalog-refine.js?v=17" defer></script>
+<script src="/js/joy2-catalog-refine.js?v=52" defer></script>
 <script src="/js/joy2-filter-unified-v81.js" defer></script>
 <script src="/js/joy2-invest-navigation-v3.js?v=258" defer></script>
 <script src="/js/joy2-filter-overlay-close.js" defer></script>
@@ -283,7 +286,7 @@ document.addEventListener('click',event=>{
 
 <link rel="stylesheet" href="/css/joy2-featured-lead-v1.css?v=13" />
 <script is:inline src="/js/joy2-featured-lead-v1.js?v=491" defer></script>
-<script src="/js/joy2-hero-investment-original-cards-v2.js?v=260.28" defer></script>
+<script src="/js/joy2-hero-investment-original-cards-v2.js?v=52" defer></script>
 <!-- JOY2_INVEST_BUTTON_V11_INLINE -->
 <style is:global>
 html body main.jj-ref-home #joy2-hero-invest-cta-v11,html body main.jj-ref-home #joy2-hero-invest-cta-v11:hover{background:#fff!important;background-image:linear-gradient(#FAF6F2,#FAF6F2)!important;color:#101112!important;box-shadow:0 12px 19px #737b8c2e,0 2px 3px #fff9!important;}
