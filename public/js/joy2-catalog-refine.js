@@ -112,13 +112,19 @@
   if(!form||form.dataset.joy2ActiveOutline)return;
   form.dataset.joy2ActiveOutline='1';
   const style=document.createElement('style');
-  style.textContent='#jj-filters #jj-active-filters{display:none!important} #jj-filters .jj-rf-top [data-joy2-active-filter="1"]{outline:2px solid #151515!important;outline-offset:-2px!important} #jj-filters .jj-rf-caption{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+  style.textContent='#jj-filters #jj-active-filters{display:none!important} #jj-filters .jj-rf-top .jj-rf-trigger[data-joy2-active-filter="1"]{outline:2px solid #151515!important;outline-offset:-2px!important} #jj-filters .jj-rf-caption{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
   document.head.append(style);
   const get=id=>document.getElementById(id);
   const lang=(document.documentElement.lang||'ru').slice(0,2);
   const words=lang==='en'?{type:'Property type',price:'Price, $',area:'Area, m²',status:'Construction status',from:'From',to:'Up to'}:lang==='uz'?{type:'Mulk turi',price:'Narx, $',area:'Maydon, m²',status:'Qurilish holati',from:'Dan',to:'Gacha'}:{type:'Тип недвижимости',price:'Цена, $',area:'Площадь, м²',status:'Стадия строительства',from:'От',to:'До'};
   const fmt=n=>Number(n).toLocaleString(lang==='en'?'en-US':'ru-RU');
-  function range(minId,maxId,unit){const a=get(minId)?.value||'',b=get(maxId)?.value||'';return a&&b?fmt(a)+'–'+fmt(b)+' '+unit:a?words.from+' '+fmt(a)+' '+unit:b?words.to+' '+fmt(b)+' '+unit:'';}
+  /* JOY2_FILTER_LABELS_V17: display preset names rather than their integer lower bounds. */
+  function range(minId,maxId,unit){
+   const a=get(minId)?.value||'',b=get(maxId)?.value||'';
+   if(!b && minId==='jj-price-min' && a==='500001')return lang==='en'?'Over $500k':lang==='uz'?'500 ming $ dan yuqori':'Больше 500 тыс. $';
+   if(!b && minId==='jj-area-min' && a==='1001')return lang==='en'?'Over 1,000 m²':lang==='uz'?'1 000 m² dan yuqori':'Больше 1 000 м²';
+   return a&&b?fmt(a)+'–'+fmt(b)+' '+unit:a?words.from+' '+fmt(a)+' '+unit:b?words.to+' '+fmt(b)+' '+unit:'';
+  }
   function mark(el,on){if(!el)return;const v=on?'1':'0';if(el.dataset.joy2ActiveFilter!==v)el.dataset.joy2ActiveFilter=v;}
   function caption(wrap,value,fallback){const btn=wrap?.querySelector('.jj-rf-trigger'),label=btn?.querySelector('.jj-rf-caption');if(!label)return;const text=value||fallback;if(label.textContent!==text)label.textContent=text;mark(btn,!!value);}
   function selected(id){const el=get(id);return el?.value?el.selectedOptions[0]?.textContent?.trim()||'':'';}
