@@ -5466,3 +5466,57 @@ html body header.jj-detail-sitebar .jj-lang a[aria-current]{border-radius:8px!im
  html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6 > .jj-property-card{box-shadow:0 0 0 1px rgba(255,255,255,.9)!important;}
  html body main.jj-ref-home #joy2-mobile-desktop-controls-v191 .jj-rf-invest{border-radius:10px!important;}
 }
+
+/* JOY2_CATALOG_POLISH_V14: catalog toolbar and inset CTA outline. No card dimensions, data or filter logic changes. */
+/* Both CTAs retain their own text width. The right outline is drawn inside the button. */
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-left-v2 .jj-ref-actions > a.jj-ref-cta{
+ box-sizing:border-box!important;border:0!important;
+}
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-left-v2 .jj-ref-actions > #joy2-hero-invest-cta-v11{
+ border:0!important;box-shadow:inset 0 0 0 3px #fff,0 22px 44px rgba(19,22,29,.23),0 7px 15px rgba(19,22,29,.10)!important;
+}
+/* Neutral placeholder for unpublished photos; original logo, not the old text wordmark. */
+html body main.jj-ref-home .jj-property-card-image > .joy2-placeholder-logo-v14{
+ background-color:#EEEEEE!important;background-image:url('/joy2-logo.svg')!important;
+ background-position:center!important;background-repeat:no-repeat!important;background-size:min(32%,124px) auto!important;
+ display:block!important;width:100%!important;height:100%!important;min-width:0!important;
+}
+/* The placeholder already fills the photo area; no other card styling is changed. */
+@media(min-width:901px){
+ html body main.jj-ref-home #catalog > .jj-shell{
+  box-sizing:border-box!important;width:calc(100% - 8%)!important;max-width:1720px!important;margin-inline:auto!important;
+  padding-inline:0!important;
+ }
+ html body main.jj-ref-home #catalog #jj-filters.jj-filter-form{
+  padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;background-image:none!important;
+ }
+ html body main.jj-ref-home #catalog #jj-filters > .jj-rf-top{
+  padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;background-image:none!important;
+ }
+ html body main.jj-ref-home #catalog .jj-catalog-head h2{
+  font-family:Arial,Helvetica,sans-serif!important;font-weight:700!important;
+  color:#32363A!important;
+ }
+ html body main.jj-ref-home #catalog-results .jj-catalog-toolbar{align-items:center!important;}
+ html body main.jj-ref-home #catalog-results .jj-listing-heading{align-items:center!important;}
+ html body main.jj-ref-home #catalog-results .jj-results-title{align-self:center!important;}
+ html body main.jj-ref-home #catalog-results .jj-results-title #jj-count{
+  font-size:13px!important;line-height:1.4!important;margin:0!important;color:#606976!important;
+ }
+ html body main.jj-ref-home #catalog-results .jj-view-switch{
+  background:#EEEEEE!important;background-image:none!important;border-radius:10px!important;
+ }
+ html body main.jj-ref-home #catalog-results .jj-view-switch > button{
+  border-radius:8px!important;
+ }
+ html body main.jj-ref-home #catalog-results .jj-view-switch > button[aria-pressed=true]{
+  background:#fff!important;color:#32363A!important;outline:1px solid #C6DA8A!important;outline-offset:-1px!important;
+ }
+}
+@media(min-width:1000px){
+ /* Match the existing V233 catalog grid's exact width; do not resize the grid. */
+ html body main.jj-ref-home #catalog > .jj-shell{width:calc(100% - 48px)!important;max-width:1600px!important;}
+}
+/* JOY2_CATALOG_POLISH_V14_END */
