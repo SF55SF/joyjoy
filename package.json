@@ -10,7 +10,9 @@
     "seo:check": "node scripts/joy2-seo-check.mjs",
     "security:check": "node scripts/joy2-security-check-v44.mjs && node scripts/joy2-worker-smoke.mjs && node scripts/joy2-security-check-v45.mjs",
     "security:audit": "npm audit --omit=dev --audit-level=high",
-    "finance:check": "node scripts/joyjoy-investment-check.mjs"
+    "finance:check": "node scripts/joyjoy-investment-check.mjs",
+    "verify:release": "node scripts/joy2-verify-release-v51.mjs",
+    "repo:check": "node scripts/joy2-repo-check-v51.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

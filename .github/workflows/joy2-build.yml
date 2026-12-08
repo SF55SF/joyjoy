@@ -14,6 +14,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm run security:check
-      - run: npm run finance:check
-      - run: npm run build
+      # JOY2_V51_PRODUCTION_STABILITY
+      - run: npm run repo:check -- --report-only
+      - run: npm run verify:release

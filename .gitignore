@@ -3,3 +3,21 @@ node_modules
 # JOYJOY_REBRAND_V2 - generated artifacts
 dist/
 .astro/
+
+# JOY2_V51_PRODUCTION_STABILITY: keep generated output and local patch backups out of Git.
+/dist/
+/.astro/
+/.joy2-backups/
+/.joy2-*.log
+/.joy2-*.pid
+*.bak
+*.bak.*
+*.backup-*
+*.v[0-9]*-backup
+*.joy2-v*-backup
+/.env
+/.env.*
+!/.env.example
+/.dev.vars
+/.dev.vars.*
+!/.dev.vars.example
