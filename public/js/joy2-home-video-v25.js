@@ -9,6 +9,36 @@
  const put=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v)};
  const scroll=()=>Math.max(0,window.scrollY-origin);
  const stage=()=>hero.querySelector(':scope>.jj-hero-stage-v6');
+ // V33: only the Uzbek mobile card. Restore original inline declarations before
+ // measuring, so fitting never compounds and never leaks into desktop.
+ const fitSaved=new Map();let fitKey='',fitCard=null;
+ function resetUzFit(){for(const [el,props] of fitSaved){for(const [name,value,priority] of props){if(value)el.style.setProperty(name,value,priority);else el.style.removeProperty(name);}}fitSaved.clear();fitKey='';fitCard=null;}
+ function fitUzCard(card){
+  if(desktop.matches||!/^uz(?:-|$)/i.test(root.lang)||!card?.matches('.joy2-featured-lead-card')||!card.offsetWidth){if(fitSaved.size)resetUzFit();return;}
+  const key=root.clientWidth+':'+card.offsetWidth+':'+document.fonts?.status;
+  if(fitCard===card&&fitKey===key)return;
+  resetUzFit();fitCard=card;fitKey=key;
+  function set(el,name,value){if(!fitSaved.has(el))fitSaved.set(el,[]);const saved=fitSaved.get(el);if(!saved.some(x=>x[0]===name))saved.push([name,el.style.getPropertyValue(name),el.style.getPropertyPriority(name)]);el.style.setProperty(name,value,'important');}
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)return;
+  function fit(el,lines=1,box=el){
+   if(!el.textContent.trim()||!box.offsetWidth)return;
+   const cs=getComputedStyle(el),bs=getComputedStyle(box),size=parseFloat(cs.fontSize);if(!size)return;
+   const width=box.clientWidth-parseFloat(bs.paddingLeft||0)-parseFloat(bs.paddingRight||0);if(width<=0)return;
+   const string=el.textContent.trim().replace(/\s+/g,' '),spacing=parseFloat(cs.letterSpacing)||0;
+   function measure(text,n){ctx.font=`${cs.fontStyle} ${cs.fontWeight} ${n}px ${cs.fontFamily}`;return ctx.measureText(text).width+Math.max(0,text.length-1)*spacing;}
+   function fits(n){if(lines===1)return measure(string,n)<=width-1;let row='',count=1;for(const word of string.split(' ')){if(measure(word,n)>width-1)return false;const next=row?row+' '+word:word;if(measure(next,n)>width-1){count++;row=word;}else row=next;}return count<=lines;}
+   if(fits(size))return;
+   const floor=Math.min(size,Math.max(8,size*.84));let chosen=size;while(chosen>floor&&!fits(chosen))chosen=Math.max(floor,chosen-.25);
+   if(chosen<size-.05){set(el,'font-size',chosen.toFixed(2)+'px');if(el.matches('.joy2-lead-consent'))el.querySelectorAll('a').forEach(a=>set(a,'font-size','inherit'));}
+   // Preserve the full consent text even on very narrow phones or enlarged text.
+   if(el.matches('.joy2-lead-consent')&&!fits(chosen)){set(el,'white-space','normal');set(el,'overflow-wrap','anywhere');el.querySelectorAll('a').forEach(a=>{set(a,'white-space','normal');set(a,'overflow-wrap','anywhere');});}
+  }
+  // The normal RU/EN geometry is not changed. Only text that exceeds its normal slot is reduced.
+  card.querySelectorAll('h3 a').forEach(el=>fit(el,2,el.closest('h3')));
+  card.querySelectorAll('.jj-property-address').forEach(el=>fit(el,2));
+  card.querySelectorAll('.jj-canonical-price-row small,.jj-canonical-price-row b,.jj-canonical-bottom small,.jj-canonical-bottom strong,.jj-match-metric-label,.jj-match-metric-value').forEach(el=>fit(el,1,el.parentElement));
+  card.querySelectorAll('.joy2-lead-submit,.joy2-lead-consent').forEach(el=>fit(el));
+ }
  const actions=hero.querySelector('.jj-ref-actions');
  const activeCard=()=>stage()?.querySelector('.jj-hero-slide-v6:not([hidden])>.jj-property-card')||stage()?.querySelector('.jj-property-card')||stage();
  // Visibility is based on the current viewport, not the stable animation height on phones.
@@ -86,7 +116,7 @@
   body.toggleAttribute('data-joy27-mobile',!d);
   const hr=hero.getBoundingClientRect(),heroTop=hr.top+scrollY-origin;
   if(d){
-   stage()?.removeAttribute('inert');if(actions)actions.inert=false;
+   resetUzFit();stage()?.removeAttribute('inert');if(actions)actions.inert=false;
    put(body,'--joy2-video-copy-top','0px');
    if(heading&&subtitle){const a=heading.getBoundingClientRect(),s=subtitle.getBoundingClientRect(),head=header.getBoundingClientRect();const baseline=origin-scrollY+h*.5;const shift=Math.min(0,Math.max(baseline-20-s.bottom,head.bottom+12-a.top));put(body,'--joy2-video-copy-top',px(shift/scale));}
    // Lift the existing buttons to 20px below the top edge of the film; keep their horizontal geometry.
@@ -94,12 +124,12 @@
    const from=space.getBoundingClientRect().top+scrollY-origin;put(space,'height',px(Math.max(0,h*1.5-from)/scale));
    put(body,'--joy2-video-beige-height',px(Math.max(h*1.5,from)/scale));
   }else{
-   // V31: fixed 12 CSS-pixel gap from the actual title, independent of viewport height/language.
+   // V33: fixed 24 CSS-pixel gap from the actual title, independent of viewport height/language.
    const head=header.getBoundingClientRect(),titleTop=Math.max(12,head.bottom-hr.top+12);
    put(body,'--joy27-title-top',px(titleTop/scale));
    const headingBottom=heading?.getBoundingClientRect().bottom??(hr.top+titleTop+90);
-   const desiredTop=headingBottom+scrollY-origin+12;
-   const card=activeCard(),cr=card?.getBoundingClientRect();
+   const desiredTop=headingBottom+scrollY-origin+24;
+   const card=activeCard();fitUzCard(card);const cr=card?.getBoundingClientRect();
    const currentPad=parseFloat(getComputedStyle(hero).paddingTop)||0;
    const cardDocTop=cr&&cr.height>0?cr.top+scrollY-origin:heroTop+currentPad*scale;
    const delta=(desiredTop-cardDocTop)/scale;
@@ -135,5 +165,5 @@
  if('ResizeObserver'in window){const ro=new ResizeObserver(schedule);ro.observe(header);ro.observe(hero);if(heading)ro.observe(heading);}
  // The real card carousel is inserted asynchronously. Watch only direct children; never clone or replace it.
  new MutationObserver(()=>{schedule();queue();}).observe(hero,{childList:true});
- document.fonts?.ready?.then(schedule);measure();
+ document.fonts?.ready?.then(()=>{fitKey='';schedule();});measure();
 })();

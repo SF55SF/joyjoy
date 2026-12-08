@@ -5657,45 +5657,10 @@ html body:has(>main.joy2-home-video-v25)>header.jj-ref-header{opacity:var(--joy2
  html body #jj-clear-empty#jj-clear-empty#jj-clear-empty{display:none!important;visibility:hidden!important;pointer-events:none!important;}
 }
 
-/* JOY2_HOME_MOBILE_CARD_V31 — identical card geometry in RU/UZ/EN, homepage only. */
+/* JOY2_HOME_MOBILE_CARD_V33 — restore compact pre-V31 card; preserve mobile padding owner. */
 @media(max-width:999px){
  html body[data-joy27-mobile] >main.jj-ref-home.joy2-home-video-v25>section.jj-ref-hero.jj-hero-layout-v2:has(>.jj-hero-stage-v6[data-joy2-lead]){
   padding-top:var(--joy27-card-pad,140px)!important;
   padding-bottom:12px!important;
  }
-}
-@media(max-width:900px){
- /* Keep the existing 390px design canvas and responsive stage zoom. Reserve
-    identical row heights instead of allowing translations to resize the card. */
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .jj-hero-slide-v6>.jj-property-card.joy2-featured-lead-card{
-  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
-  width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
- }
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card>.jj-property-card-image{
-  flex:0 0 220px!important;height:220px!important;min-height:220px!important;max-height:220px!important;aspect-ratio:auto!important;
- }
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card>.jj-property-card-main{
-  box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:20px 52px 76px 51px 82px auto!important;grid-auto-rows:auto!important;
-  align-content:start!important;align-items:stretch!important;gap:8px!important;
-  height:auto!important;min-height:0!important;max-height:none!important;padding:16px 16px 17px!important;
- }
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .jj-card-overline{grid-row:1!important;}
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card h3{grid-row:2!important;}
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .jj-property-summary{grid-row:3!important;}
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .jj-canonical-address{grid-row:4!important;}
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .jj-canonical-bottom{grid-row:5!important;}
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form{
-  grid-row:6!important;grid-template-rows:43px 43px 48px 32px!important;grid-auto-rows:auto!important;
-  gap:11px!important;align-content:start!important;align-items:stretch!important;
-  height:auto!important;min-height:0!important;max-height:none!important;
- }
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form>.joy2-lead-field{box-sizing:border-box!important;height:43px!important;min-height:43px!important;max-height:43px!important;}
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form>.joy2-lead-submit{box-sizing:border-box!important;height:46px!important;min-height:46px!important;max-height:46px!important;padding:6px 10px!important;}
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-consent{
-  --joy31-consent-wrap:normal;--joy31-consent-overflow:anywhere;
-  align-self:center!important;margin-block:0!important;
- }
- html body[data-joy27-mobile] main.jj-ref-home.joy2-home-video-v25>.jj-ref-hero .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-consent a{white-space:normal!important;overflow-wrap:anywhere!important;}
- /* Validation messages may add a row: never conceal an error to enforce geometry. */
 }
