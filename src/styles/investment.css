@@ -5600,7 +5600,7 @@ html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{
  height:var(--joy27-film-height,100svh)!important;min-height:0!important;max-height:none!important;
  margin:0!important;z-index:0!important;overflow:hidden;pointer-events:none;overflow-anchor:none;
  clip-path:var(--joy27-clip,inset(0 3.5% 50% 3.5%));will-change:clip-path;
- background:#FAF6F2 url('/videos/tashkent-hero-poster.webp') center top/cover no-repeat;
+ background:#FAF6F2 url('/videos/tashkent-hero-poster-v32.webp') center top/cover no-repeat;
 }
 html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25>video{
  display:block!important; width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;object-position:center top;visibility:visible; margin:0!important;padding:0!important;border:0!important;
