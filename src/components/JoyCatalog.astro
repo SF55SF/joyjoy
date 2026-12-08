@@ -5,7 +5,7 @@ import {isPublishedProject,calculateInvestment,hasPublishedInvestment,hasPublish
 import {investmentCopy} from '../../public/js/joyjoy-investment-copy.js';
 import { localizeListing } from '../data/listing-translations';
 import JoyIcon from './JoyIcon.astro';
-import JoyCategoryLinks from './JoyCategoryLinks.astro';
+import JoyEditorialFooter from './JoyEditorialFooter.astro';
 import JoyInvestmentRows from './JoyInvestmentRows.astro';
 import { buildJoyCardMeta } from '../lib/joy-card-meta.js';
 // JOY2_INVESTMENT_DIRECTORY_V19
@@ -237,8 +237,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
 <script is:inline src="/js/joy2-hero-subtitle-anchor-v143.js" defer></script>
 <!-- JOY2_CATALOG_FOUR_LIME_V2 -->
 
-<div class="jj-shell joy2-footer-categories-v12"><JoyCategoryLinks lang={lang} compact/></div>
-<footer class="jj-bottom"><div class="jj-shell"><a href={base+'guides/'}>{lang==='ru'?'Полезные материалы':lang==='en'?'Property guides':'Qo‘llanmalar'}</a><a href={base+'analytics/'}>{lang==='ru'?'Аналитика каталога':lang==='en'?'Catalog analytics':'Katalog tahlili'}</a><a href={base} class="jj-wordmark" aria-label="Joy squared"><img class="jj-brand-logo" src="/joy2-logo.svg" alt="Joy²" width="116" height="48" /></a><p class="jj-footer-disclaimer">{lang==='ru'?"Информация на сайте носит исключительно ознакомительный характер и не является финансовой или инвестиционной рекомендацией. Все расчёты основаны на индикативных параметрах и прогнозных допущениях. Фактические результаты и доходность могут отличаться от представленных значений.":lang==='en'?"The information on this website is for informational purposes only and does not constitute financial or investment advice. All calculations are based on indicative parameters and forecast assumptions. Actual results and returns may differ from the figures presented.":"Saytdagi ma’lumotlar faqat tanishish uchun taqdim etilgan bo‘lib, moliyaviy yoki investitsiyaviy tavsiya hisoblanmaydi. Barcha hisob-kitoblar indikativ parametrlar va prognoz farazlariga asoslangan. Haqiqiy natijalar va daromadlilik ko‘rsatilgan qiymatlardan farq qilishi mumkin."}</p><span>© {new Date().getFullYear()}</span></div></footer>
+<JoyEditorialFooter lang={lang}/>
 {projects&&<script type="application/json" id="jj-project-fx-data" set:html={JSON.stringify(sourceListings.filter(isPublishedProject).map(x=>({slug:x.slug,investment:x.investment}))).replace(/</g,'\\u003c')}></script>}
 {projects&&<script src="/js/joyjoy-project-fx.js" type="module"></script>}
 <script type="application/json" id="joy2-unified-card-data-v1" set:html={JSON.stringify(joy2UnifiedCardDataV1).replace(/</g,"\u003c")}></script>

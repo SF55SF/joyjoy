@@ -6,6 +6,7 @@ const names={ru:['Офисы','Ритейл','Склады','Земельные 
 ---
 <nav class:list={["joy261-links",{"joy2-category-links-compact-v12":compact}]} aria-label={lang==='ru'?'Категории недвижимости':lang==='uz'?'Mulk toifalari':'Property categories'}>
 {Object.keys(categories).map((key,i)=><a href={base+key+'/'}>{names[i]}</a>)}
+<slot />
 </nav>
 <style>
 .joy261-links{display:flex;flex-wrap:wrap;gap:12px 22px;padding:16px 0;font-size:14px;line-height:1.5}.joy261-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}
