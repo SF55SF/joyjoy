@@ -114,18 +114,56 @@ html body > header.jj-sitebar.jj-ref-header[data-joy2-final-header] .jj-lang a[a
    Preserve the 1760px composition and V235/V236 hero-card positioning. */
 (()=>{
  let pending=false;
+ let boundaryPending=false;
+ function queueBoundary(){
+  if(boundaryPending)return;
+  boundaryPending=true;
+  requestAnimationFrame(()=>{
+   boundaryPending=false;
+   const body=document.body;
+   if(!body?.hasAttribute('data-joy2-desktop-fit-v16'))return;
+   const catalog=body.querySelector('main.jj-ref-home > #catalog');
+   if(!catalog)return;
+   const br=body.getBoundingClientRect();
+   const scale=body.offsetWidth?br.width/body.offsetWidth:1;
+   const h=(catalog.getBoundingClientRect().top-br.top)/scale;
+   if(Number.isFinite(h)&&h>0){
+    const value=Math.ceil(h*100)/100+'px';
+    if(body.style.getPropertyValue('--joy2-v16-background-height')!==value)body.style.setProperty('--joy2-v16-background-height',value);
+   }
+  });
+ }
  function fit(){
   pending=false;
   const body=document.body;if(!body)return;
   const w=window.innerWidth||document.documentElement.clientWidth;
-  const enabled=w>=1000&&w<1760;
+  const root=document.documentElement;
+  const available=Math.min(w,root.clientWidth||w);
+  const hero=body.querySelector('main.jj-ref-home:not(.joy2-category-catalog-v12) > .jj-ref-hero');
+  const desktop=!!hero&&w>=1000;
+  body.toggleAttribute('data-joy2-desktop-fit-v16',desktop);
+  const enabled=desktop||(w>=1000&&w<1760);
   body.classList.toggle('joy2-v233-fit',enabled);
-  if(enabled){
-   const available=body.querySelector('footer.joy2-footer-v15')?Math.min(w,document.documentElement.clientWidth||w):w;
-   const ratio=body.querySelector('footer.joy2-footer-v15')?Math.floor(available/1760*10000)/10000:Math.round(w/1760*10000)/10000;
+  if(desktop){
+   // 1760 x 850 CSS-pixel reference canvas, estimated from the approved desktop view.
+   // Scale by width and height, but do not excessively shrink on very short windows.
+   const widthScale=available/1760;
+   const heightScale=(root.clientHeight||window.innerHeight||850)/850;
+   const ratio=Math.max(0.01,Math.floor(Math.min(widthScale,Math.max(widthScale*0.75,heightScale))*10000)/10000);
    body.style.setProperty('--joy2-v233-ratio',String(ratio));
+   body.style.setProperty('--joy2-v16-canvas-width',(Math.floor(available/ratio*100)/100)+'px');
+   const actual=body.offsetWidth?body.getBoundingClientRect().width/body.offsetWidth:ratio;
+   const start=hero.getBoundingClientRect().top-body.getBoundingClientRect().top;
+   body.style.setProperty('--joy2-v16-hero-height',Math.max(0,((root.clientHeight||window.innerHeight)-start)/actual)+'px');
+   queueBoundary();
+  }else{
+   for(const prop of ['--joy2-v16-canvas-width','--joy2-v16-hero-height','--joy2-v16-background-height'])body.style.removeProperty(prop);
+   if(enabled){
+    const usable=body.querySelector('footer.joy2-footer-v15')?available:w;
+    const ratio=body.querySelector('footer.joy2-footer-v15')?Math.floor(usable/1760*10000)/10000:Math.round(w/1760*10000)/10000;
+    body.style.setProperty('--joy2-v233-ratio',String(ratio));
+   }else body.style.removeProperty('--joy2-v233-ratio');
   }
-  else body.style.removeProperty('--joy2-v233-ratio');
  }
  function schedule(){
   if(pending)return;
@@ -139,6 +177,17 @@ html body > header.jj-sitebar.jj-ref-header[data-joy2-final-header] .jj-lang a[a
   if(document.querySelector('footer.joy2-footer-v15')){
    window.addEventListener('load',schedule,{once:true});
    if(typeof ResizeObserver!=='undefined'){let last=document.documentElement.clientWidth;new ResizeObserver(()=>{const width=document.documentElement.clientWidth;if(width!==last){last=width;schedule();}}).observe(document.documentElement);}
+  }
+  const hero=document.querySelector('main.jj-ref-home:not(.joy2-category-catalog-v12) > .jj-ref-hero');
+  if(hero){
+   window.addEventListener('load',queueBoundary,{once:true});
+   document.fonts?.ready?.then(queueBoundary);
+   if(typeof ResizeObserver!=='undefined'){
+    const observer=new ResizeObserver(queueBoundary);
+    observer.observe(hero);
+    const header=document.querySelector('header.jj-ref-header');
+    if(header)observer.observe(header);
+   }
   }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();

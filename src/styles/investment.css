@@ -5520,3 +5520,31 @@ html body main.jj-ref-home .jj-property-card-image > .joy2-placeholder-logo-v14{
  html body main.jj-ref-home #catalog > .jj-shell{width:calc(100% - 48px)!important;max-width:1600px!important;}
 }
 /* JOY2_CATALOG_POLISH_V14_END */
+
+/* JOY2_HERO_VIEWPORT_V16 — desktop homepage only. Existing catalog, form and mobile styles retained. */
+@media(min-width:1000px){
+ html body.joy2-v233-fit[data-joy2-desktop-fit-v16]{
+  width:var(--joy2-v16-canvas-width,1760px)!important;
+  min-width:var(--joy2-v16-canvas-width,1760px)!important;
+  max-width:none!important;zoom:var(--joy2-v233-ratio,1)!important;
+ }
+ /* The background stops at the actual beginning of #catalog, not a separately zoomed 100svh. */
+ html body[data-joy2-desktop-fit-v16]:has(>main.jj-ref-home:not(.joy2-category-catalog-v12))::before{
+  height:var(--joy2-v16-background-height,calc(100svh / var(--joy2-v233-ratio,1)))!important;
+  min-height:0!important;max-height:none!important;
+  background-size:cover!important;background-position:center top!important;
+ }
+ html body[data-joy2-desktop-fit-v16] main.jj-ref-home:not(.joy2-category-catalog-v12)>section.jj-ref-hero.jj-hero-layout-v2,
+ html body[data-joy2-desktop-fit-v16].joy2-v233-fit main.jj-ref-home:not(.joy2-category-catalog-v12)>section.jj-ref-hero.jj-hero-layout-v2:has(>.jj-hero-stage-v6[data-joy2-lead]){
+  box-sizing:border-box!important;min-height:var(--joy2-v16-hero-height,calc(100svh / var(--joy2-v233-ratio,1) - 98px))!important;
+  height:auto!important;max-height:none!important;
+  width:min(1624px,calc(100% - 136px))!important;max-width:1624px!important;
+  margin-inline:auto!important;margin-block:0!important;
+  column-gap:50px!important;
+ }
+ /* Use the approved large-desktop font sizes before proportional scaling. */
+ html body[data-joy2-desktop-fit-v16] main.jj-ref-home:not(.joy2-category-catalog-v12)>.jj-ref-hero.jj-hero-layout-v2 .jj-hero-left-v2>h1{font-size:86.4px!important;}
+ html body[data-joy2-desktop-fit-v16] main.jj-ref-home:not(.joy2-category-catalog-v12)>.jj-ref-hero.jj-hero-layout-v2 .jj-hero-left-v2>p.joy2-subtitle-aligned-v67{font-size:20.8px!important;}
+ html body[data-joy2-desktop-fit-v16] main.jj-ref-home:not(.joy2-category-catalog-v12)>#catalog.jj-filter-shell{margin-top:0!important;}
+}
+/* JOY2_HERO_VIEWPORT_V16_END */
