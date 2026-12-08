@@ -63,7 +63,7 @@
       const minimum=parseFloat(getComputedStyle(hero).minHeight)||0;
       hero.style.setProperty('--joy2-v249-min-height',minimum+'px');
       stage.style.setProperty('width','390px','important');
-      stage.style.setProperty('zoom',String(Math.min(1,hero.clientWidth/390)),'important');
+      stage.style.setProperty('zoom',String(0.8*Math.min(1,hero.clientWidth/390)),'important');
       // All three original cards are measured in one synchronous pass before
       // paint. Images have reserved geometry; no hidden photo is requested.
       stage.setAttribute('data-joy2-v249-measuring','');
@@ -288,6 +288,39 @@
     const mobile=mobileController({hero,stage,viewport,slides,getCurrent:()=>current,setCurrent:value=>{current=value;}});
     function changeMode(){if(mobileMedia.matches){pause();if(animationTimer){clearTimeout(animationTimer);animationTimer=undefined;busy=false;}mobile.enter();}else{mobile.leave();play();}}
     mobileMedia.addEventListener('change',changeMode);changeMode();
+    /* JOY2_LEAD_HERO_CENTER_V4: measure actual rendered edges, including header. */
+    const desktopCenter=matchMedia('(min-width:1000px)');
+    let centerPending=false;
+    function centerLead(){
+      centerPending=false;
+      if(!desktopCenter.matches){stage.style.removeProperty('top');return;}
+      const card=stage.querySelector('.jj-hero-slide-v6:not([hidden]) > .joy2-featured-lead-card');
+      if(!card)return;
+      stage.style.setProperty('position','relative','important');
+      stage.style.setProperty('top','0px','important');
+      const header=document.querySelector('header.jj-ref-header');
+      const h=hero.getBoundingClientRect(), c=card.getBoundingClientRect();
+      const top=header?header.getBoundingClientRect().top:h.top;
+      const edge=16;
+      const screenBottom=Math.min(h.bottom,top+document.documentElement.clientHeight);
+      // On short screens keep the natural flow; never crop the card to fit.
+      const bottom=screenBottom-top>=c.height+2*edge?screenBottom:h.bottom;
+      if(bottom-top<c.height+2*edge)return;
+      const delta=(top+bottom-c.top-c.bottom)/2;
+      const zoom=stage.offsetWidth?stage.getBoundingClientRect().width/stage.offsetWidth:1;
+      if(Number.isFinite(delta)&&Number.isFinite(zoom)&&zoom>0)stage.style.setProperty('top',(delta/zoom).toFixed(2)+'px','important');
+    }
+    function queueCenter(){if(!centerPending){centerPending=true;requestAnimationFrame(centerLead);}}
+    window.addEventListener('resize',queueCenter,{passive:true});
+    window.addEventListener('pageshow',queueCenter);
+    desktopCenter.addEventListener('change',queueCenter);
+    if(typeof ResizeObserver==='function'){
+      const observer=new ResizeObserver(queueCenter);observer.observe(hero);observer.observe(stage);
+      const header=document.querySelector('header.jj-ref-header');if(header)observer.observe(header);
+    }
+    document.fonts?.ready.then(queueCenter);
+    queueCenter();
+
   }
   const scheduleInit=()=>mobileMedia.matches?requestAnimationFrame(init):requestAnimationFrame(()=>requestAnimationFrame(init));
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scheduleInit,{once:true});

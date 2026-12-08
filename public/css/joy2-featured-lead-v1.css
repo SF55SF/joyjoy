@@ -69,3 +69,10 @@ html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-t
 }
 html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-toast[hidden]{display:none!important;}
 html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-toast:before{content:'✓';flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#b8ff28;color:#15191e;font-size:16px;}
+
+/* JOY2_LEAD_HERO_CENTER_V4 */
+@media(max-width:900px){
+ html[data-joy2-mobile-hero-v249] body main.jj-ref-home > section.jj-ref-hero.jj-hero-layout-v2 > .jj-hero-right-v2.jj-hero-stage-v6[data-joy2-lead]{
+   align-self:center!important;margin-inline:auto!important;
+ }
+}
