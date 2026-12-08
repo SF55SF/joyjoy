@@ -22,7 +22,7 @@
    const title=meta.title||txt(document.querySelector('.jj-detail-heading h1'))||'Joy²';
    const addr=meta.address||txt(document.querySelector('.jj-detail-heading p'));
    const cards=[...drawer.querySelectorAll('.jj-rinv-kpis > div, .j2sp-fin-metrics > div')].slice(0,4).map(card=>({label:txt(q(card,'small'))||'',value:txt(q(card,'strong'))||'—'}));
-   const params=[...drawer.querySelectorAll('.jj-rinv-inputs > div, .j2sp-params > div')].slice(0,14).map(card=>({label:txt(q(card,'dt'))||'',value:txt(q(card,'dd'))||'—'}));
+   const params=[...drawer.querySelectorAll('.j2sp-payback, .jj-rinv-inputs > div, .j2sp-params > div')].slice(0,14).map(card=>({label:txt(q(card,'dt'))||'',value:txt(q(card,'dd'))||'—'})); if(drawer.hasAttribute('data-joy2-new-finance')&&drawer.querySelector('.j2sp-payback')){const item=params[0];if(item)item.label+=' · '+(lang==='ru'?'без продажи и индексации':lang==='uz'?'sotish va indeksatsiyasiz':'no sale or escalation');}
    const cash=[...drawer.querySelectorAll('.jj-rinv-flow-strip > .jj-rinv-year, .j2sp-flow-data > div')].slice(0,16).map(card=>({year:txt(q(card,'.jj-rinv-year-label, span')).replace(/^Год\s*|^Year\s*|^Yil\s*/i,''),number:txt(q(card,'strong')),units:txt(q(card,'.jj-rinv-thousands'))}));
    const phone=String(meta.contact?.phone||'').trim();
    const contactName=String(meta.contact?.name||'').trim();
