@@ -7,7 +7,12 @@ const title=Astro.props.title??'JoyJoy — коммерческая недвиж
 const description=Astro.props.description??'Продажа коммерческой недвижимости: офисы, торговые и складские помещения в Узбекистане.';
 const rawSite=import.meta.env.PROD?'https://joyjoy.uz':'';
 const origin=/^https:\/\/[^/]+\.[^/]+$/.test(rawSite)?rawSite:'';
-const canonical=origin?new URL(Astro.url.pathname,origin).toString():undefined;
+// JOY2_V50_SEO: only indexable pages advertise canonical and language alternatives.
+const routePath=Astro.url.pathname;
+const privateOrRedirect=/^\/(?:admin(?:-login)?|api)(?:\/|$)/.test(routePath)||/^\/(?:en\/|uz\/)?projects(?:\/|$)/.test(routePath);
+const robots=privateOrRedirect?'noindex,nofollow,noarchive':(Astro.props.robots??(origin?'index,follow':'noindex,follow'));
+const indexable=!!origin&&!/\bnoindex\b/i.test(robots);
+const canonical=indexable?new URL(routePath,origin).toString():undefined;
 const image=Astro.props.image;
 // JOY2_V244_STAGE2: search engines receive site and property structured data.
 const seoJsonLd=Astro.props.seoJsonLd;
@@ -28,7 +33,7 @@ const jsonLdPayload={'@context':'https://schema.org','@graph':[...siteGraph,...(
 <script type="application/ld+json" set:html={JSON.stringify(jsonLdPayload).replace(/</g,'\\u003c')} />
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="robots" content={Astro.props.robots??(origin?'index,follow':'noindex,follow')} />
+<meta name="robots" content={robots} />
 <meta name="theme-color" content="#ffffff" />
 <!-- JOY2_V126_PRELOAD_BACKGROUND -->
 <!-- JOY2_V247_TARGETED_PRELOAD: no homepage background preload on property/admin pages -->
@@ -45,7 +50,7 @@ const jsonLdPayload={'@context':'https://schema.org','@graph':[...siteGraph,...(
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="JoyJoy" />
+<meta property="og:site_name" content="Joy²" />
 <meta property="og:title" content={title} />
 <!-- JOY2_V240_SEO_META_START -->
 <meta property="og:description" content={description} />
@@ -58,7 +63,7 @@ const jsonLdPayload={'@context':'https://schema.org','@graph':[...siteGraph,...(
 <!-- JOY2_V240_SEO_META_END -->
 {canonical&&<><link rel="canonical" href={canonical}/><meta property="og:url" content={canonical}/></>}
 
-{origin&&<><link rel="alternate" hreflang="ru" href={new URL(Astro.url.pathname.replace(/^\/(uz|en)\//,'/'),origin).toString()}/><link rel="alternate" hreflang="uz" href={new URL('/uz/'+Astro.url.pathname.replace(/^\/(uz|en)\//,'/').replace(/^\//,''),origin).toString()}/><link rel="alternate" hreflang="en" href={new URL('/en/'+Astro.url.pathname.replace(/^\/(uz|en)\//,'/').replace(/^\//,''),origin).toString()}/><link rel="alternate" hreflang="x-default" href={new URL(Astro.url.pathname.replace(/^\/(uz|en)\//,'/'),origin).toString()}/></>}
+{indexable&&<><link rel="alternate" hreflang="ru" href={new URL(Astro.url.pathname.replace(/^\/(uz|en)\//,'/'),origin).toString()}/><link rel="alternate" hreflang="uz" href={new URL('/uz/'+Astro.url.pathname.replace(/^\/(uz|en)\//,'/').replace(/^\//,''),origin).toString()}/><link rel="alternate" hreflang="en" href={new URL('/en/'+Astro.url.pathname.replace(/^\/(uz|en)\//,'/').replace(/^\//,''),origin).toString()}/><link rel="alternate" hreflang="x-default" href={new URL(Astro.url.pathname.replace(/^\/(uz|en)\//,'/'),origin).toString()}/></>}
 <link rel="manifest" href="/site.webmanifest?v=joy2-icon-20261117" />
 <meta name="apple-mobile-web-app-title" content="Joy²" />
 <!-- JOY2_HOME_START_TOP_V12_START -->

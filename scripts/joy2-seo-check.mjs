@@ -21,3 +21,6 @@ const publicData=JSON.parse(file('dist/data/properties.json'));
 must(Array.isArray(publicData.properties),'invalid public properties feed');
 for(const p of publicData.properties){must(!('investment' in p)&&!('contacts' in p)&&!('published' in p),'unexpected private fields');for(const lang of ['ru','uz','en'])must(p.languages?.[lang]?.url?.startsWith('https://joyjoy.uz/'),'invalid property link');}
 console.log('JOY2 V260 PUBLIC CATALOG CHECK OK');
+
+// JOY2_V50_SEO
+await import('./joy2-seo-check-v50.mjs');

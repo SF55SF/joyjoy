@@ -14,7 +14,25 @@ export function propertySeo(listing,lang='ru'){
   const types={office:{ru:'Офис',uz:'Ofis',en:'Office'},retail:{ru:'Торговое помещение',uz:'Savdo maydoni',en:'Retail'},warehouse:{ru:'Склад',uz:'Ombor',en:'Warehouse'},land:{ru:'Земельный участок',uz:'Yer uchastkasi',en:'Land'}};
   const propertyType=types[listing.type]?.[lang]||listing.type;
   place.additionalProperty=[{'@type':'PropertyValue',name:'Property type',value:propertyType},...(Number.isFinite(listing.area)&&listing.area>0?[{'@type':'PropertyValue',name:'Area',value:listing.area,unitCode:'MTK'}]:[])];
-  const amount=listing.priceUsd;
+  // JOY2_V50_SEO: one advertised unit can have a factual total price; never present a multi-unit asking price as the price of the whole building.
+  const units=Array.isArray(listing.units)?listing.units.filter(u=>u&&u.published!==false):[];
+  const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
+  const area=units.length===1?units[0].area:units.length===0?listing.area:null;
+  place.additionalProperty=place.additionalProperty.filter(p=>p.name!=='Area');
+  if(positive(area))place.additionalProperty.push({'@type':'PropertyValue',name:'Area',value:area,unitCode:'MTK'});
+  const amount=units.length===1?(positive(units[0].area)&&positive(units[0].pricePerSqm)?units[0].area*units[0].pricePerSqm:null):units.length===0?listing.priceUsd:null;
   if(typeof amount==='number'&&Number.isFinite(amount)&&amount>0){page.mainEntity={'@type':'Offer',url,priceCurrency:'USD',price:amount,itemOffered:place};}
-  return {image,structuredData:page,location};
+  const home={ru:'Главная',uz:'Bosh sahifa',en:'Home'}[lang]||'Home';
+  const categories={office:{path:'offices',ru:'Офисы',uz:'Ofislar',en:'Offices'},retail:{path:'retail',ru:'Торговые помещения',uz:'Savdo maydonlari',en:'Retail'},warehouse:{path:'warehouses',ru:'Склады',uz:'Omborlar',en:'Warehouses'},land:{path:'land',ru:'Земельные участки',uz:'Yer uchastkalari',en:'Land'}};
+  const category=categories[listing.type];
+  const trail=[{name:home,item:base+prefix+'/'},...(category?[{name:category[lang]||category.en,item:base+prefix+'/'+category.path+'/'}]:[]),{name:text(listing.title),item:url}];
+  const breadcrumb={'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:trail.map((x,i)=>({'@type':'ListItem',position:i+1,...x}))};
+  page.breadcrumb={'@id':breadcrumb['@id']};
+  const normalize=v=>text(v).replace(/\s+/g,' ');
+  const city=normalize(listing.city),name=normalize(listing.title);
+  const title=[name,city&&!name.toLowerCase().includes(city.toLowerCase())?city:''].filter(Boolean).join(' · ')+' — Joy²';
+  const raw=normalize(listing.description)||[name,city,propertyType].filter(Boolean).join(' · ');
+  const cut=Array.from(raw);let description=raw;
+  if(cut.length>170){const part=cut.slice(0,167).join('');const boundary=part.lastIndexOf(' ');description=(boundary>115?part.slice(0,boundary):part).trimEnd()+'…';}
+  return {image,structuredData:[page,breadcrumb],location,title,description};
 }

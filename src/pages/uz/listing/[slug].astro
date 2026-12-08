@@ -12,4 +12,4 @@ export function getStaticPaths() {
 const listing = localizeListing(Astro.props.listing, 'uz');
 const seo=propertySeo(listing,'uz');
 ---
-<BaseLayout lang="uz" title={listing.title+' — JoyJoy'} description={listing.description} image={seo.image} seoJsonLd={seo.structuredData}><JoyDetail listing={listing} lang="uz" /></BaseLayout>
+<BaseLayout lang="uz" title={seo.title} description={seo.description} image={seo.image} seoJsonLd={seo.structuredData}><JoyDetail listing={listing} lang="uz" /></BaseLayout>
