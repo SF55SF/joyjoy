@@ -95,6 +95,11 @@
   window.addEventListener('joyjoy:map-resize',()=>{if(map)setTimeout(()=>{map.resize();render()},150)});
   window.addEventListener('joyjoy:clear-map-bounds',clearRegion);
   if(search)search.addEventListener('click',()=>{if(!map||!items.length)return;const b=map.getBounds();regionApplied=true;search.hidden=true;window.dispatchEvent(new CustomEvent('joyjoy:apply-map-bounds',{detail:{north:b.getNorth(),south:b.getSouth(),east:b.getEast(),west:b.getWest()}}))});
+  // JOY2_V46_LAZY_MAP: keep filter listeners active; load the library near the viewport.
+  let started=false, observer=null;
+  function startMap(){
+  if(started)return;
+  started=true;observer?.disconnect();
   const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/maplibre-gl@5.3.0/dist/maplibre-gl.css';document.head.append(css);
   const script=document.createElement('script');script.src='https://unpkg.com/maplibre-gl@5.3.0/dist/maplibre-gl.js';script.async=true;
   script.onerror=()=>tell(t.mapFailed||'Не удалось загрузить карту');
@@ -112,4 +117,13 @@
     }catch(error){console.warn('JoyJoy map initialization error',error);tell(t.mapFailed||'Не удалось открыть карту')}
   };
   document.head.append(script);
+  }
+  function nearMap(){const r=container.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>=-400&&r.top<=(window.innerHeight||document.documentElement.clientHeight)+400;}
+  if('IntersectionObserver' in window){
+    observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting&&nearMap()))startMap();},{rootMargin:'400px 0px'});
+    observer.observe(container);
+  }else if(nearMap())startMap();else window.addEventListener('scroll',()=>{if(nearMap())startMap();},{passive:true});
+  window.addEventListener('joyjoy:map-resize',()=>{if(nearMap())startMap();});
+  container.addEventListener('pointerdown',startMap,{once:true,passive:true});
+  container.addEventListener('focusin',startMap,{once:true});
 })();

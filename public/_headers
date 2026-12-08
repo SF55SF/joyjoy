@@ -37,3 +37,15 @@
 /admin-login
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow, noarchive
+
+# JOY2_V46_MEDIA_CACHE: versioned media only; no admin, API or HTML caching.
+/videos/tashkent-hero-desktop-v41.mp4
+  Cache-Control: public, max-age=604800
+/videos/tashkent-hero-mobile-v41.mp4
+  Cache-Control: public, max-age=604800
+/videos/tashkent-hero-poster-v32.webp
+  Cache-Control: public, max-age=604800
+/videos/tashkent-hero-loop-v34.mp4
+  Cache-Control: public, max-age=604800
+/videos/tashkent-hero-loop-v34.webm
+  Cache-Control: public, max-age=604800

@@ -44,8 +44,10 @@
  // Visibility is based on the current viewport, not the stable animation height on phones.
  function isVisible(){
   const vh=root.clientHeight||innerHeight;
-  const top=filmTop-visualScroll,bottom=top+h-clamp((1-progress)*filmTop/h)*h;
-  return h>0&&bottom>0&&top<vh&&!document.hidden;
+  if(!h||document.hidden)return false;
+  const rect=layer.getBoundingClientRect(),edge=space.getBoundingClientRect().bottom;
+  const bottom=Math.min(edge,rect.top+rect.height*(1-clamp((1-progress)*filmTop/h)));
+  return bottom>Math.max(0,rect.top)&&rect.top<vh;
  }
  // Playback is independent of the reduced-motion scroll-animation preference.
  // Explicit source selection avoids relying on native fallback after a decoder error.
@@ -58,6 +60,14 @@
   {url:video.getAttribute('data-joy41-fallback-webm'),type:'video/webm'}
  ]:[];
  const choices=candidates.filter(x=>x.url&&video.canPlayType(x.type));
+ // JOY2_V46_DEFER_MEDIA: render the poster first; no media download offscreen.
+ let mediaReady=false;
+ const saveData=()=>navigator.connection?.saveData===true;
+ function allowMedia(){if(mediaReady)return;mediaReady=true;play();}
+ function afterFirstPaint(){requestAnimationFrame(()=>requestAnimationFrame(allowMedia));}
+ // Bound the delay even when unrelated images or a third-party request stall load.
+ if(document.readyState==='complete')afterFirstPaint();else window.addEventListener('load',afterFirstPaint,{once:true});
+ setTimeout(allowMedia,1200);
  function cancelRetry(){if(retryTimer){clearTimeout(retryTimer);retryTimer=0;}}
  function selectSource(index){
   if(!video||index>=choices.length)return false;
@@ -76,6 +86,11 @@
  }
  function play(force=false){
   if(!video||!isVisible()||!video.paused||playPending)return;
+  // Data-saving users keep the poster; normal users retain muted autoplay.
+  if(saveData()){layer.dataset.joy35Playback='data-saver';return;}
+  if(!mediaReady&&!force)return;
+  if(force)mediaReady=true;
+  if(sourceIndex<0&&!selectSource(0))return;
   if(video.error){if(!fallback())layer.dataset.joy35Playback='media-error';return;}
   const now=performance.now();if(!force&&now-lastAttempt<600)return;
   lastAttempt=now;video.defaultMuted=true;video.muted=true;video.playsInline=true;
@@ -93,6 +108,18 @@
   if(!now){inView=false;cancelRetry();if(video&&!video.paused)video.pause();return;}
   if(!inView){inView=true;retries=0;lastAttempt=-Infinity;play();}
  }
+ // JOY2_V46_BOUNDED_FILM: the spring controls the reveal, never the catalog boundary.
+ // The spacer is the final document-flow element belonging to the film.
+ function boundedClip(natural,top,height,edge){
+  return height>0?clamp(Math.max(natural,(top+height-edge)/height)):1;
+ }
+ function clipFilm(){
+  if(!h)return;
+  const rect=layer.getBoundingClientRect(),edge=space.getBoundingClientRect().bottom;
+  const p=progress,inset=desktop.matches?3.5*(1-ease(p)):3.5;
+  const bottom=edge<=0?1:boundedClip(clamp((1-p)*filmTop/h),rect.top,rect.height,edge);
+  put(layer,'--joy27-clip',`inset(0 ${inset.toFixed(4)}% ${(bottom*100).toFixed(4)}% ${inset.toFixed(4)}%)`);
+ }
  function paint(t){
   raf=0;if(!h)return;
   // Smooth the video viewport position, not the browser scroll or playback.
@@ -101,7 +128,7 @@
   const y=scroll(),limit=filmTop+h+2,target=Math.min(y,limit);
   const dt=previousTime?Math.min(100,Math.max(0,t-previousTime))/1000:1/60;previousTime=t;
   const responseMs=460,omega=4.75/(responseMs/1000);
-  if(reduced.matches||y>limit+h*.5){visualScroll=target;velocity=0;}else{
+  if(reduced.matches||space.getBoundingClientRect().bottom<=0||y>limit+h*.5){visualScroll=target;velocity=0;}else{
    const delta=visualScroll-target,carry=velocity+omega*delta,decay=Math.exp(-omega*dt);
    visualScroll=target+(delta+carry*dt)*decay;
    velocity=(velocity-omega*carry*dt)*decay;
@@ -112,8 +139,8 @@
   put(layer,'--joy34-shift',px(-visualScroll/scale));
   // As in the reference, the desktop side edges reach full width early.
   // The vertical reveal continues afterwards; mobile never changes width.
-  const p=progress,alpha=1-ease(clamp((p-.08)/.84)),inset=desktop.matches?3.5*(1-ease(p)):3.5;
-  put(layer,'--joy27-clip',`inset(0 ${inset.toFixed(4)}% ${(clamp((1-p)*filmTop/h)*100).toFixed(4)}% ${inset.toFixed(4)}%)`);
+  const p=progress,alpha=1-ease(clamp((p-.08)/.84));
+  clipFilm();
   if(desktop.matches){
    put(body,'--joy27-copy-alpha',alpha.toFixed(4));
    // Don't hide a form being edited; once focus leaves, restore the scroll state.
@@ -192,9 +219,9 @@
   document.addEventListener('visibilitychange',()=>{visibility();if(!document.hidden){lastAttempt=-Infinity;play(true);}});
   reduced.addEventListener('change',queue);
   if('IntersectionObserver' in window)new IntersectionObserver(()=>{visibility();play();},{threshold:0}).observe(layer);
-  if(choices.length)selectSource(0);
+  // V46: source is selected in play(), only when visible and ready.
  }
- window.addEventListener('scroll',()=>{queue();if(inView)play();},{passive:true});window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',()=>{schedule();play();});desktop.addEventListener('change',schedule);window.addEventListener('load',schedule,{once:true});hero.addEventListener('focusout',queue);
+ window.addEventListener('scroll',()=>{clipFilm();queue();visibility();if(inView)play();},{passive:true});window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',()=>{schedule();play();});desktop.addEventListener('change',schedule);window.addEventListener('load',schedule,{once:true});hero.addEventListener('focusout',queue);
  if('ResizeObserver'in window){const ro=new ResizeObserver(schedule);ro.observe(header);ro.observe(hero);if(heading)ro.observe(heading);}
  // The real card carousel is inserted asynchronously. Watch only direct children; never clone or replace it.
  new MutationObserver(()=>{schedule();queue();}).observe(hero,{childList:true});

@@ -105,4 +105,4 @@ const pdfMeta=JSON.stringify({title:listing.title,address:[listing.city,address]
 <script type="application/json" id="joy2-pdf-object-data" set:html={pdfMeta}></script>
 <script src="/js/joy2-detail-split-v20.js?v=24" defer></script>
 <script src="/js/joy2-investment-print.js?v=38" defer></script>
-{hasMap&&<><script type="application/json" id="jj-map-data" set:html={JSON.stringify(mapData).replace(/</g,'\\u003c')}></script><script type="application/json" id="jj-i18n-data" set:html={JSON.stringify({noCoords:extra.noMap,price:c.request,detail:c.desc,mapMissing:extra.noMap,mapFailed:extra.mapFailed})}></script><script src="/js/joyjoy-maplibre.js" defer></script></>}
+{hasMap&&<><script type="application/json" id="jj-map-data" set:html={JSON.stringify(mapData).replace(/</g,'\\u003c')}></script><script type="application/json" id="jj-i18n-data" set:html={JSON.stringify({noCoords:extra.noMap,price:c.request,detail:c.desc,mapMissing:extra.noMap,mapFailed:extra.mapFailed})}></script><script src="/js/joyjoy-maplibre.js?v=46" defer></script></>}
