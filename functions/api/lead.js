@@ -1,5 +1,7 @@
 // JOY2_V45_TURNSTILE
 import {verifyLeadChallenge} from '../_turnstile-v45.js';
+// JOY2_V49_MARKETING
+import {attributionLines} from '../joy2-attribution-v49.js';
 
 /* JOY2_FEATURED_LEAD_V1 */
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
@@ -20,6 +22,6 @@ export async function onRequestPost({request,env}){
  try{const property=await env.ASSETS.fetch(new Request(new URL(path,url),{method:'HEAD',redirect:'manual'}));if(!property.ok)return reply({ok:false,code:'LEAD_PROPERTY_NOT_FOUND'},400);}catch{return reply({ok:false,code:'LEAD_ASSET_FAILED'},503);}
  const token=String(env.TELEGRAM_BOT_TOKEN).trim(),chat=String(env.TELEGRAM_CHAT_ID).trim();if(!/^\d+:[A-Za-z0-9_-]+$/.test(token))return reply({ok:false,code:'LEAD_TOKEN_FORMAT'},503);
  if(!/^-[1-9]\d+$/.test(chat))return reply({ok:false,code:'LEAD_CHAT_FORMAT'},503);
- const stamp=new Date().toISOString();const message=['JOY² — новая заявка','Объект: '+slug,'https://joyjoy.uz'+path,'Имя: '+name,'Телефон: '+phone,'Язык: '+lang,'Согласие: joy2-lead-v1','Дата (UTC): '+stamp].join('\n');
+ const stamp=new Date().toISOString();const message=['JOY² — новая заявка','Объект: '+slug,'https://joyjoy.uz'+path,'Имя: '+name,'Телефон: '+phone,'Язык: '+lang,'Согласие: joy2-lead-v1','Дата (UTC): '+stamp,...attributionLines(data.attribution)].join('\n');
  try{const response=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:chat,text:message,link_preview_options:{is_disabled:true}}),signal:AbortSignal.timeout(10000)});const result=await response.json();if(!response.ok||result.ok!==true){const code=({400:'LEAD_TELEGRAM_BAD_REQUEST',401:'LEAD_TELEGRAM_AUTH',403:'LEAD_TELEGRAM_FORBIDDEN',404:'LEAD_TELEGRAM_AUTH',429:'LEAD_TELEGRAM_LIMIT'})[result?.error_code]||'LEAD_TELEGRAM_REJECTED';return reply({ok:false,code},502);}return reply({ok:true});}catch{return reply({ok:false,code:'LEAD_TELEGRAM_NETWORK'},502);}
 }
