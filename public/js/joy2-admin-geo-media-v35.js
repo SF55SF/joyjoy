@@ -16,7 +16,7 @@
     const make = (tag,cls,text) => {const n = document.createElement(tag); if(cls)n.className=cls;if(text)n.textContent=text;return n};
     const changed = el => {el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
     const slug = () => find('slug')?.value.trim() || 'new';
-    let drafts = {main:[],extra:[],plan:[]};
+    let drafts = {main:[],plan:[]};
     // Keep the original fields for older editor scripts and property JSON compatibility.
     for (const key of ['district','lat','lng']) {
       const el=find(key);
@@ -82,9 +82,9 @@
     let plans=find('planImages');
     if(!plans){plans=document.createElement('textarea');plans.name='planImages';plans.hidden=true;form.append(plans)}
     const mediaBox=make('section','jj-admin-v35-media jj-admin-wide');mediaBox.append(make('h3',null,'Изображения объекта'));
-    mediaBox.append(make('p','jj-v35-hint','Выберите файлы для каждого окна. Фотографии автоматически кадрируются по центру; планировки вписываются целиком. Все файлы сжимаются в JPEG. Предпросмотр — 20% размера обработанного файла.'));
+    mediaBox.append(make('p','jj-v35-hint','Одно главное фото объекта. Новая фотография заменяет предыдущую. Пропорции сохраняются. Планировки загружаются отдельно.'));
     const grids=make('div','jj-v35-media-grid');mediaBox.append(grids);
-    const categories=[['main','Главное фото','Одно изображение · 1200 × 675'],['extra','Дополнительные фото','Несколько изображений · 1200 × 675'],['plan','Планировка','Без обрезания чертежа · до 1200 × 900']];
+    const categories=[['main','Главное фото','Одно изображение · до 2000 px'],['plan','Планировка','Без обрезания чертежа · до 1200 × 900']];
     const viewers={};const notices={};
     for(const [kind,name,description] of categories){
       const card=make('div','jj-v35-media-card'); card.append(make('h4',null,name),make('p',null,description));
@@ -95,7 +95,8 @@
       input.addEventListener('change',async()=>{const files=[...input.files];input.value='';if(!files.length)return;notice.textContent='Подготавливаем изображения…';
         try{
           const values=[];
-          for(const file of files){if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Поддерживаются только JPG, PNG и WebP');
+          if(kind==='main')drafts.main=[];
+          for(const file of (kind==='main'?files.slice(0,1):files)){if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Поддерживаются только JPG, PNG и WebP');
             const processed=await prepare(file,kind);let resultUrl=processed.dataUrl;
             if(!localMode){
               const propertySlug=slug();if(propertySlug==='new')throw Error('Сначала сохраните новый объект');
@@ -103,11 +104,10 @@
               let data={};try{data=await response.json()}catch{}
               if(!response.ok||!data.path)throw Error(data.error||'Не удалось загрузить изображение'); resultUrl=data.path;
             }
-            values.push(resultUrl);drafts[kind].push(processed.dataUrl);
+            values.push(resultUrl);if(localMode)drafts[kind].push(processed.dataUrl);
           }
           if(!localMode){
-            if(kind==='main'){const all=lineValues('images');imagesField.value=[values[0],...all.filter(v=>v!==values[0])].join('\n');}
-            if(kind==='extra'){const all=lineValues('images');imagesField.value=[...all,...values.filter(v=>!all.includes(v))].join('\n');}
+            if(kind==='main'){imagesField.value=values[0]||'';}
             if(kind==='plan'){const all=lineValues('planImages');plans.value=[...all,...values.filter(v=>!all.includes(v))].join('\n');}
             changed(kind==='plan'?plans:imagesField);
           }
@@ -117,7 +117,8 @@
     }
     async function prepare(file,kind){
       const bitmap=await createImageBitmap(file);try{
-        const w=1200,h=kind==='plan'?900:675;
+        const ratio=Math.min(1,2000/Math.max(bitmap.width,bitmap.height));
+        const w=kind==='plan'?1200:Math.max(1,Math.round(bitmap.width*ratio)),h=kind==='plan'?900:Math.max(1,Math.round(bitmap.height*ratio));
         const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
         const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas недоступен');
         ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
@@ -132,20 +133,19 @@
       if(!safeSrc(src)&&!src.startsWith('data:image/jpeg;base64,'))return;
       const frame=make('figure','jj-v35-media-figure');const img=document.createElement('img');img.src=src;img.alt=label;img.loading='lazy';
       frame.append(img,make('figcaption',null,label));
-      if(!src.startsWith('data:')&&!src.startsWith('blob:')){const btn=make('button','jj-v35-remove','Удалить');btn.type='button';btn.onclick=()=>{const source=type==='plan'?plans:imagesField;const all=lineValues(source.name);if(type==='main'){all.splice(0,1)}else if(type==='extra'){all.splice(index+1,1)}else {all.splice(index,1)}source.value=all.join('\n');changed(source);refreshImages()};frame.append(btn)}
+      if(!src.startsWith('data:')&&!src.startsWith('blob:')){const btn=make('button','jj-v35-remove','Удалить');btn.type='button';btn.onclick=()=>{const source=type==='plan'?plans:imagesField;const all=lineValues(source.name);if(type==='main'){all.length=0}else {all.splice(index,1)}source.value=all.join('\n');changed(source);refreshImages()};frame.append(btn)}
       return frame;
     }
     function refreshImages(){
       const images=lineValues('images'),planImgs=lineValues('planImages');
       for(const [kind,viewer] of Object.entries(viewers))viewer.replaceChildren();
-      if(images[0]){const f=previewItem(images[0],'main',0,'Главное фото');if(f)viewers.main.append(f)}
-      images.slice(1).forEach((v,i)=>{const f=previewItem(v,'extra',i,'Дополнительное '+(i+1));if(f)viewers.extra.append(f)});
+      if(images[0]&&!(localMode&&drafts.main.length)){const f=previewItem(images[0],'main',0,'Главное фото');if(f)viewers.main.append(f)}
       planImgs.forEach((v,i)=>{const f=previewItem(v,'plan',i,'Планировка '+(i+1));if(f)viewers.plan.append(f)});
-      for(const kind of ['main','extra','plan'])drafts[kind].forEach((v,i)=>{const f=previewItem(v,kind,i,'Предпросмотр');if(f)viewers[kind].append(f)});
+      for(const kind of ['main','plan'])drafts[kind].forEach((v,i)=>{const f=previewItem(v,kind,i,'Предпросмотр');if(f)viewers[kind].append(f)});
     }
     const section=mediaSection?.closest('fieldset');if(mediaSection?.parentElement) mediaSection.parentElement.insertBefore(mediaBox,mediaSection);
     else section?.append(mediaBox);
-    let lastSlug='';const onRecord=()=>{const active=slug();if(active!==lastSlug){lastSlug=active;drafts={main:[],extra:[],plan:[]}}setTimeout(()=>{refreshImages();refreshPoint()},0)};
+    let lastSlug='';const onRecord=()=>{const active=slug();if(active!==lastSlug){lastSlug=active;drafts={main:[],plan:[]}}setTimeout(()=>{refreshImages();refreshPoint()},0)};
     new MutationObserver(onRecord).observe(title||form,{subtree:true,childList:true,characterData:true});
     form.addEventListener('input',e=>{if(e.target===imagesField||e.target===plans)refreshImages()});
     setTimeout(onRecord,300);

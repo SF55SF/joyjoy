@@ -120,7 +120,7 @@ export function validateProperty(p) {
   for(const key of ['published','showCatalog','insestproject'])if(p[key]!==undefined&&typeof p[key]!=='boolean')errors.push(key);
   if(p.order!==undefined&&(!Number.isInteger(p.order)||p.order<0))errors.push('order');
   const safeUrl=(s)=>{if(typeof s!=='string'||s.length>2048)return false;try{const u=new URL(s,'https://joyjoy.invalid');return u.protocol==='https:'&&!u.username&&!u.password&&(s.startsWith('https://')||s.startsWith('/')&&!s.startsWith('//'));}catch{return false;}};
-  if(!Array.isArray(p.images)||p.images.length>30||p.images.some(x=>!safeUrl(x)))errors.push('images');
+  if(!Array.isArray(p.images)||p.images.length>1||p.images.some(x=>!safeUrl(x)))errors.push('images');
   if(p.sourceUrl&&!safeUrl(p.sourceUrl))errors.push('sourceUrl');
   if(!Array.isArray(p.features)||p.features.length>100||p.features.some(x=>typeof x!=='string'||x.length>1000))errors.push('features');
   for(const [key,max] of [['lat',90],['lng',180]])if(p[key]!==undefined&&p[key]!==null&&(typeof p[key]!=='number'||!Number.isFinite(p[key])||Math.abs(p[key])>max))errors.push(key);

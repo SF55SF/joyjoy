@@ -78,7 +78,7 @@ if(root){
   if(!p.status)p.status=null; // V259: unspecified construction stage
   for(const key of ['area','priceUsd'])p[key]=nullable(key);
   for(const key of ['lat','lng'])p[key]=nullable(key);
-  p.images=lines('images');p.planImages=lines('planImages');p.features=lines('features');
+  p.images=lines('images').slice(0,1);p.planImages=lines('planImages');p.features=lines('features');
   p.translations={};for(const lang of ['uz','en']){const row={};for(const key of ['title','city','district','address','description','features']){const value=field(lang+'_'+key).value.trim();if(value)row[key]=key==='features'?lines(lang+'_'+key):value;}if(Object.keys(row).length)p.translations[lang]=row;}
   p.investment={...(current.investment||{}),currency:'USD',published:field('modelPublished').checked};
   for(const key of investmentFields)p.investment[key]=nullable(key);
@@ -110,7 +110,7 @@ if(root){
   field('contactTelegram').value=p.contacts?.telegram||p.telegramUrl||p.telegram||'';
   for(const key of ['slug','title','city','district','address','description','type','status','sourceUrl','area','priceUsd','lat','lng'])field(key).value=p[key]??'';
   field('slug').readOnly=!creating;field('slug').closest('label')?.style.removeProperty('display');field('published').checked=p.published!==false;field('insestproject').checked=p.insestproject===true;
-  for(const k of ['images','features','planImages'])field(k).value=(p[k]||[]).join('\n');
+  for(const k of ['images','features','planImages'])field(k).value=(k==='images'?(p[k]||[]).slice(0,1):(p[k]||[])).join('\n');
   for(const lang of ['uz','en'])for(const k of ['title','city','district','address','description','features']){const value=p.translations?.[lang]?.[k];field(lang+'_'+k).value=Array.isArray(value)?value.join('\n'):value??'';}
   if(field('unitsJson')){field('unitsJson').value=JSON.stringify(p.units||[]);window.dispatchEvent(new CustomEvent('joyjoy:units-loaded',{detail:{units:p.units||[]}}));}
   const m=p.investment||{};for(const k of investmentFields)field(k).value=m[k]??'';
@@ -153,7 +153,7 @@ if(root){
  }
  function refreshMedia(){
   const gallery=root.querySelector('[data-joy-gallery]');gallery.replaceChildren();
-  const urls=lines('images');for(const [idx,url] of urls.entries()){
+  const urls=lines('images').slice(0,1);for(const [idx,url] of urls.entries()){
    const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption'),remove=document.createElement('button');
    img.src=url;img.alt='Фото '+(idx+1);img.loading='lazy';caption.textContent=idx===0?'Главное фото':'Фото '+(idx+1);
    remove.type='button';remove.textContent='Убрать из карточки';remove.addEventListener('click',()=>{const arr=lines('images');arr.splice(idx,1);field('images').value=arr.join('\n');dirty=true;refreshMedia();});
@@ -195,7 +195,7 @@ if(root){
    const savedPercent=file.size>0?Math.round(100*(1-(dataUrl.length*0.75)/file.size)):0;
    state.textContent='Загружаем '+file.name+'…'+(savedPercent>0?' Сжатие: −'+savedPercent+'%.':'');
    const result=await api('/api/admin/property-media',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:current.slug,dataUrl})});
-   const destination=mode==='plan'?'planImages':'images';const all=lines(destination);if(!all.includes(result.path))all.push(result.path);
+   const destination=mode==='plan'?'planImages':'images';const all=mode==='plan'?lines(destination):[];if(!all.includes(result.path))all.push(result.path);
    field(destination).value=all.join('\n');dirty=true;refreshMedia();refreshPlanMedia();
   }state.textContent='Фотографии загружены в Joy². Нажмите «Сохранить в GitHub», чтобы добавить их в карточку.';
   }catch(e){state.textContent=e.message||'Ошибка загрузки';}finally{mediaInput.disabled=false;}

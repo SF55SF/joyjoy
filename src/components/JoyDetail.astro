@@ -1,102 +1,82 @@
 ---
-// JOYJOY_LOOPNET_DETAIL_V5
-import type { Listing } from '../data/listings';
-import JoyInvestment from './JoyInvestment.astro';
-import JoyUnits from './JoyUnits.astro';
-import { localizeListing } from '../data/listing-translations';
-// JOY2_SINGLE_VIRTUAL_UNIT_V27: virtual row for a property with no explicit units; never mutate the stored listing.
+// JOY2_DETAIL_SPLIT_V20 — isolated detail layout; existing model is unchanged.
+import type {Listing} from '../data/listings';
+import {localizeListing} from '../data/listing-translations';
+import {calculateInvestment, hasPublishedUnitInvestment} from '../../public/js/joyjoy-investment-model.js';
 const {listing:rawListing,lang='ru'}=Astro.props as {listing:Listing;lang:'ru'|'uz'|'en'};
-const originalListing = rawListing.units?.length ? rawListing : {...rawListing,units:[{
- id:'whole-property',number:'1',block:rawListing.slug==='the-business-park-block-3'?'3':'—',title:rawListing.title,area:rawListing.area,
- pricePerSqm:rawListing.priceUsd!=null&&rawListing.area>0?rawListing.priceUsd/rawListing.area:null,
- priceUsd:rawListing.priceUsd,investment:rawListing.investment??null,
- tenancyStatus:rawListing.tenancyStatus??null,published:rawListing.published!==false,
- floor:rawListing.slug==='the-business-park-block-3'?'2, 4, 5':'—',features:rawListing.features??[],category:rawListing.type
-}]};
-const listing=localizeListing(originalListing,lang);
-// JOY2_CONTACTS_TELEGRAM_V2: phone is stored per property.
-const joy2ContactName=String((rawListing as any).contacts?.name||(rawListing as any).contactName||'').trim();
-const joy2ContactPhone=String((rawListing as any).contacts?.phone||(rawListing as any).contactPhone||(rawListing as any).phone||'').trim();
-const joy2PhoneDial=joy2ContactPhone.replace(/[^+\d]/g,'');
-// JOY2_DETAIL_CONTACT_HEADER_V24
-const joy2DetailTitle=String(listing.title||'').replace(/\s*[·|–—-]\s*(?:Коммерческие помещения|Коммерческая недвижимость|Commercial premises|Commercial property|Tijorat binolari|Tijorat xonalari)\s*$/iu,'').trim();
-const joy2DetailContact=(rawListing as any).contacts||{};
-const joy2DetailName=String(joy2DetailContact.name||(rawListing as any).contactName||(rawListing.slug==='daho-block-e'?'Санжар':'')).trim();
-const joy2DetailPhone=String(joy2DetailContact.phone||(rawListing as any).contactPhone||(rawListing as any).phone||(rawListing.slug==='daho-block-e'?'+998 50 590 60 59':'')).trim();
-const joy2DetailPhoneHref='tel:'+joy2DetailPhone.replace(/[^+\d]/g,'');
-const joy2DetailTelegramRaw=String(joy2DetailContact.telegram||(rawListing as any).telegramUrl||(rawListing as any).telegram||(rawListing.slug==='daho-block-e'?'@sanjar_saymatov_cmwp':'')).trim();
-const joy2DetailTelegramUser=joy2DetailTelegramRaw.replace(/^https?:\/\/(?:www\.)?t\.me\//i,'').replace(/^@/,'').split(/[/?#]/)[0];
-const joy2DetailTelegramUrl=/^[a-zA-Z0-9_]{5,32}$/.test(joy2DetailTelegramUser)?'https://t.me/'+joy2DetailTelegramUser:'';
-// JOY2 DETAIL GALLERY V25: extra photos and plans are independent from the main cover.
-const joy2ExtraPhotos=Array.isArray(rawListing.images)?rawListing.images.slice(1).filter(Boolean):[];
-const joy2PlanImages=[...(Array.isArray((rawListing as any).planImages)?(rawListing as any).planImages:[]),].filter((x,i,a)=>typeof x==='string'&&x.trim()&&a.indexOf(x)===i);
-const joy2GallerySide=[...joy2ExtraPhotos.map(src=>({src,plan:false})),...joy2PlanImages.filter(src=>!joy2ExtraPhotos.includes(src)).map(src=>({src,plan:true}))].slice(0,2);
-const joy2FullGallery=[...(rawListing.images||[]),...joy2PlanImages.filter(src=>!(rawListing.images||[]).includes(src))];
-const numberLocale=lang==='en'?'en-US':lang==='uz'?'uz-UZ':'ru-RU';
+const p=rawListing as any;
+const listing=localizeListing(rawListing,lang);
 const base=lang==='ru'?'/':`/${lang}/`;
-const c={ru:{back:'Назад',forSale:'Коммерческая недвижимость · продажа',description:'Описание объекта',features:'Характеристики',area:'Площадь',price:'Цена',unit:'Цена за м²',request:'Цена по запросу',source:'Информация об объекте',gallery:'Галерея',location:'Расположение',mapNote:'Точное местоположение уточняется',contact:'Запросить информацию',contactNote:'Условия приобретения уточняются по запросу.',open:'Подробнее об объекте',more:'Другие объекты',status:'Стадия строительства',existing:'Существующий',under_construction:'Строящийся'},uz:{back:'Orqaga',forSale:'Tijorat ko‘chmas mulki · sotuv',description:'Tavsif',features:'Xususiyatlar',area:'Maydon',price:'Narx',unit:'m² narxi',request:'So‘rov asosida',source:'Obyekt haqida ma’lumot',gallery:'Galereya',location:'Joylashuv',mapNote:'Aniq manzil tasdiqlanmagan',contact:'Ma’lumot so‘rash',contactNote:'Xarid shartlari so‘rov asosida aniqlanadi.',open:'Obyekt haqida batafsil',more:'Boshqa obyektlar',status:'Qurilish holati',existing:'Mavjud',under_construction:'Qurilmoqda'},en:{back:'Back',forSale:'Commercial real estate · for sale',description:'Property description',features:'Features',area:'Area',price:'Price',unit:'Price per m²',request:'Price on request',source:'Property information',gallery:'Gallery',location:'Location',mapNote:'Exact location is not confirmed',contact:'Request information',contactNote:'Purchase terms are available on request.',open:'Property details',more:'Other properties',status:'Construction stage',existing:'Existing',under_construction:'Under construction'}}[lang];
-const price=listing.priceUsd===null?c.request:'$'+listing.priceUsd.toLocaleString('en-US',{maximumFractionDigits:0});
-const coords=Number.isFinite(listing.lat)&&Number.isFinite(listing.lng);
-const related=(await import('../data/listings')).listings.filter(x=>x.slug!==listing.slug&&x.showCatalog!==false).slice(0,3).map(x=>localizeListing(x,lang));
-// No map key required.
-
-const mapData=coords?[{slug:listing.slug,title:listing.title,lat:listing.lat,lng:listing.lng,area:listing.area,price:listing.priceUsd,image:listing.images?.[0]||'',url:base+'listing/'+listing.slug+'/'}]:[];
-// JOY2_NAV_SCROLL_AND_HEADER_V2
+const labels={ru:{back:'В каталог',brand:'Коммерческая недвижимость',status:'Статус объекта',existing:'Существующий',under_construction:'Строящийся',unknown:'Не указан',units:'Помещения в продаже',floor:'Этаж',area:'Площадь',rate:'Цена за м²',price:'Стоимость',calc:'Расчёт',open:'Открыть',close:'Закрыть',desc:'Описание объекта',broker:'Персональный брокер',contact:'Связаться',request:'По запросу',noUnits:'Нет доступных помещений',report:'Инвестиционный расчёт',profit:'Прогнозируемая прибыль',purchase:'Цена покупки',sale:'Цена продажи',flow:'Накопленный денежный поток',annual:'Денежные потоки по годам',year:'Год',input:'Исходные параметры',rent:'Арендная ставка',mezz:'Мезонин',mezzRent:'Ставка мезонина',occ:'Заполняемость',growth:'Индексация',hold:'Срок владения',cap:'Ставка капитализации',capex:'CAPEX',fit:'Отделка',expense:'Годовые расходы',tax:'Допущения и налоги',taxText:'Налог на имущество — 1,5%, налог на прибыль — 15%. Амортизация — 20 лет. НДС не учитывается. Арендные условия могут быть расчётными допущениями.',pdf:'Скачать PDF',mill:'млн $',thousand:'тыс. $',years:'лет',exit:'Продажа',disclaimer:'Информация на сайте носит исключительно ознакомительный характер и не является финансовой или инвестиционной рекомендацией. Все расчёты основаны на индикативных параметрах и прогнозных допущениях. Фактические результаты могут отличаться.',plan:'Планировка'},uz:{back:'Katalogga',brand:'Tijorat ko‘chmas mulki',status:'Obyekt holati',existing:'Mavjud',under_construction:'Qurilmoqda',unknown:'Ko‘rsatilmagan',units:'Sotuvdagi xonalar',floor:'Qavat',area:'Maydon',rate:'m² narxi',price:'Umumiy narx',calc:'Hisob',open:'Ochish',close:'Yopish',desc:'Obyekt tavsifi',broker:'Shaxsiy broker',contact:'Bog‘lanish',request:'So‘rov asosida',noUnits:'Mavjud xonalar yo‘q',report:'Investitsiya hisobi',profit:'Prognoz foyda',purchase:'Xarid narxi',sale:'Sotish narxi',flow:'Jamlangan pul oqimi',annual:'Yillik pul oqimlari',year:'Yil',input:'Boshlang‘ich parametrlar',rent:'Ijara stavkasi',mezz:'Mezonin',mezzRent:'Mezonin ijarasi',occ:'Bandlik',growth:'Indeksatsiya',hold:'Egalik davri',cap:'Kapitalizatsiya stavkasi',capex:'CAPEX',fit:'Ta’mirlash',expense:'Yillik xarajatlar',tax:'Farazlar va soliqlar',taxText:'Mulk solig‘i — 1,5%, foyda solig‘i — 15%. Amortizatsiya — 20 yil. QQS hisobga olinmagan.',pdf:'PDF yuklash',mill:'mln $',thousand:'ming $',years:'yil',exit:'Sotish',disclaimer:'Ma’lumotlar tanishish uchun taqdim etiladi va investitsiyaviy tavsiya emas. Hisoblar taxminlarga asoslangan. Haqiqiy natijalar farq qilishi mumkin.',plan:'Reja'},en:{back:'Back to catalog',brand:'Commercial real estate',status:'Property status',existing:'Existing',under_construction:'Under construction',unknown:'Not specified',units:'Available units',floor:'Floor',area:'Area',rate:'Price per m²',price:'Total price',calc:'Analysis',open:'Open',close:'Close',desc:'Property description',broker:'Personal broker',contact:'Contact',request:'On request',noUnits:'No available units',report:'Investment analysis',profit:'Projected profit',purchase:'Purchase price',sale:'Exit sale price',flow:'Cumulative cash flow',annual:'Annual cash flows',year:'Year',input:'Model assumptions',rent:'Rental rate',mezz:'Mezzanine',mezzRent:'Mezzanine rent',occ:'Occupancy',growth:'Rent growth',hold:'Holding period',cap:'Exit cap rate',capex:'CAPEX',fit:'Fit-out',expense:'Annual expenses',tax:'Assumptions and taxes',taxText:'Property tax — 1.5%, profit tax — 15%. Depreciation — 20 years. VAT excluded. Rental terms may be indicative assumptions.',pdf:'Download PDF',mill:'USD m',thousand:'USD k',years:'years',exit:'Exit',disclaimer:'Information is indicative and does not constitute financial or investment advice. Calculations are based on assumptions; actual results may differ.',plan:'Floor plan'}};
+const c=labels[lang]||labels.ru;
+const title=String(listing.title||'').replace(/\s*[·|–—-]\s*(?:Коммерческие помещения|Коммерческая недвижимость|Commercial premises|Commercial property|Tijorat binolari|Tijorat xonalari)\s*$/iu,'').trim();
+const address=[listing.district,listing.address].filter(Boolean).join(' · ');
+const contact=p.contacts||{};
+const name=String(contact.name??p.contactName??'').trim();
+const phone=String(contact.phone??p.contactPhone??p.phone??'').trim();
+const dial=phone.replace(/[^+\d]/g,'');
+const phoneLink=/^\+?\d{7,20}$/.test(dial)?'tel:'+dial:'';
+const tg=String(contact.telegram??p.contactTelegram??p.telegramUrl??p.telegram??'').trim().replace(/^https?:\/\/(?:www\.)?t\.me\//i,'').replace(/^@/,'').split(/[/?#]/)[0];
+const telegram=/^[a-zA-Z0-9_]{5,32}$/.test(tg)?'https://t.me/'+tg:'';
+const heroImage=(p.images||[]).find((x:any)=>typeof x==='string'&&x.trim());
+const plans=(Array.isArray(p.planImages)?p.planImages:[]).filter((x:any)=>typeof x==='string'&&(/^https:\/\//i.test(x)||/^\/images\//.test(x)));
+const locale=lang==='en'?'en-US':lang==='uz'?'uz-UZ':'ru-RU';
+const num=(n:any)=>Number(n).toLocaleString(locale,{maximumFractionDigits:2});
+const money=(n:any)=>Number.isFinite(Number(n))&&Number(n)>0?'$'+Math.round(Number(n)).toLocaleString('en-US'):c.request;
+const dollar=(n:number)=> (n<0?'−':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const million=(n:number)=>(n<0?'−':'')+'$'+(Math.abs(n)/1e6).toLocaleString(locale,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(lang==='ru'?'млн':lang==='uz'?'mln':'m');
+const pct=(n:number|null)=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleString(locale,{maximumFractionDigits:2})+'%':'—';
+const stored=Array.isArray(p.units)?p.units:[];
+const rawUnits=stored.length?stored.filter((u:any)=>u.published!==false):[{id:'whole-property',floor:'—',area:p.area,pricePerSqm:p.priceUsd!=null&&p.area>0?p.priceUsd/p.area:null,investment:p.investment,published:p.published!==false}];
+const units=rawUnits.map((u:any,i:number)=>{const m=u.investment;const eligible=m?.published===true&&hasPublishedUnitInvestment(u);const r=eligible?calculateInvestment({...m,propertyTaxArea:u.area,taxCity:p.city}):null;return {u,i,m,r:r?.ok?r:null};});
+const hasCalc=units.some((x:any)=>!!x.r);
+const modelUnits=units.filter((x:any)=>!!x.r);
+function params(x:any){const m=x.m;const rentUnit=(m.rentCurrency||'USD')+'/m²/'+(lang==='ru'?'мес.':lang==='uz'?'oy':'mo.');return [[c.area,num(m.lettableArea)+' m²'],...(m.mezzanineArea>0?[[c.mezz,num(m.mezzanineArea)+' m²']]:[]),[c.rent,num(m.monthlyRent)+' '+rentUnit],...(m.mezzanineArea>0?[[c.mezzRent,num(m.mezzanineRent)+' '+rentUnit]]:[]),[c.occ,pct(m.occupancy)],[c.growth,pct(m.annualRentGrowth)],[c.hold,num(m.holdYears)+' '+c.years],[c.cap,pct(m.exitCapRate)],...(m.fitOutCosts>0?[[c.fit,dollar(m.fitOutCosts)]]:[]),...(m.capex>0?[[c.capex,dollar(m.capex)]]:[]),...(m.annualExpenses>0?[[c.expense,dollar(m.annualExpenses)]]:[])];}
+function chart(r:any){const flows=r.cashFlows as number[];let sum=0;const vals=flows.map(v=>sum+=v/1e6);const lo=Math.min(0,...vals),hi=Math.max(0,...vals),span=Math.max(hi-lo,.01);const step=10**Math.floor(Math.log10(span/4));const tick=[1,2,5,10].map(k=>k*step).find(v=>v>=span/5)||10*step;const min=Math.floor(lo/tick)*tick,max=Math.ceil(hi/tick)*tick||tick;const X=(i:number)=>52+ i/(vals.length-1)*626;const Y=(v:number)=>20+(max-v)/(max-min)*206;const d='M '+X(0)+' '+Y(vals[0])+vals.slice(1).map((v,i)=>' H '+X(i+1)+' V '+Y(v)).join('');const area=d+' V '+Y(0)+' H '+X(0)+' Z';const ticks=Array.from({length:Math.round((max-min)/tick)+1},(_,i)=>min+i*tick);return {vals,X,Y,d,area,ticks};}
+const pdfMeta=JSON.stringify({title:listing.title,address:[listing.city,address].filter(Boolean).join(' · '),contact:{name,phone,telegram:tg}}).replace(/</g,'\\u003c');
 ---
-<!-- JOY2_DETAIL_HEADER_SYNC_V1 -->
-<header class="jj-sitebar jj-ref-header jj-detail-sitebar"><div class="jj-shell jj-sitebar-in">
-<a href={base} class="jj-wordmark" aria-label="Joy squared"><img class="jj-brand-logo" src="/joy2-logo.svg" alt="Joy²" width="116" height="48" /></a>
-<a href={base+'#jj-object-'+listing.slug} class="jj-detail-back-nav" aria-label={c.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>{c.back}</span></a>
-{import.meta.env.DEV && <a data-joy2-dev-admin-link class="joy2-dev-admin-link" href="/admin/">Админка</a>}
-<div class="jj-sitebar-right"><a class="jj-saved-link jj-detail-saved" href={base+'#catalog'} aria-label={lang==='ru'?'Избранное':lang==='uz'?'Saqlanganlar':'Favorites'}><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/></svg><span>{lang==='ru'?'Избранное':lang==='uz'?'Saqlanganlar':'Favorites'}</span><small id="jj-detail-saved-count">0</small></a>
-<div class="jj-lang" aria-label="Language"><a href={'/listing/'+listing.slug+'/'} lang="ru" aria-current={lang==='ru'?'page':undefined}>RU</a><a href={'/uz/listing/'+listing.slug+'/'} lang="uz" aria-current={lang==='uz'?'page':undefined}>UZ</a><a href={'/en/listing/'+listing.slug+'/'} lang="en" aria-current={lang==='en'?'page':undefined}>EN</a></div></div>
-</div></header>
-<main class="jj-shell jj-detail jj-detail-clarity">
- <p class="jj-crumb">JoyJoy / {c.forSale}</p>
- <div class="jj-detail-heading"><div><h1>{joy2DetailTitle}</h1><p>{[listing.city,listing.district,listing.address].filter(Boolean).join(' · ')}</p></div>{(joy2DetailName||joy2DetailPhone||joy2DetailTelegramUrl)&&<div class="jj-detail-contact-top" aria-label={lang==='ru'?'Контакт объекта':lang==='en'?'Property contact':'Obyekt aloqasi'}>
-    {joy2DetailName&&<strong class="jj-detail-contact-person">{joy2DetailName}</strong>}
-    {joy2DetailPhone&&<a class="jj-detail-contact-call" href={joy2DetailPhoneHref}>{joy2DetailPhone}</a>}
-    {joy2DetailTelegramUrl&&<a class="jj-detail-contact-telegram" href={joy2DetailTelegramUrl} target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21.94 4.73a1.1 1.1 0 0 0-1.35-1.36L2.85 10.03c-1.06.4-1.05 1.02-.2 1.3l4.54 1.41 1.75 5.44c.2.58.11.81.71.81.46 0 .66-.22.92-.48l2.21-2.14 4.6 3.39c.85.46 1.46.22 1.67-.78l2.89-14.25ZM8.3 12.42l10.94-6.9c.55-.34 1.05-.16.64.2l-9.38 8.48-.36 3.83-1.84-5.61Z"/></svg></a>}
-   </div>}{listing.status&&<span class="jj-detail-status">{c[listing.status]}</span>}</div>
- <div class:list={['jj-photo-layout','jj-gallery-v25',{'is-single':joy2GallerySide.length===0}]}>
-  <div class="jj-photo-main">{listing.images?.[0]?<button type="button" class="jj-gallery-launch" data-gallery-index="0" aria-label={c.gallery}><img src={listing.images[0]} alt={listing.title}/></button>:<div class="jj-image-placeholder">joyjoy.</div>}</div>
-  {joy2GallerySide.length>0&&<div class="jj-detail-gallery-side">{joy2GallerySide.map((item,i)=><button type="button" class:list={{'is-plan':item.plan}} data-gallery-index={joy2FullGallery.indexOf(item.src)} aria-label={item.plan?(lang==='ru'?'Планировка':lang==='uz'?'Reja':'Floor plan'):(lang==='ru'?'Дополнительное фото':lang==='uz'?'Qo‘shimcha surat':'Additional photo')}><img src={item.src} alt={item.plan?(lang==='ru'?'Планировка объекта':lang==='uz'?'Obyekt rejasi':'Property floor plan'):listing.title} loading="lazy"/><span>{item.plan?(lang==='ru'?'Планировка':lang==='uz'?'Reja':'Floor plan'):(lang==='ru'?'Доп. фото':lang==='uz'?'Foto':'Photo')}</span></button>)}</div>}
- </div>
- <div class="jj-detail-units-wide"><JoyUnits listing={originalListing} lang={lang}/></div>
- <div class="jj-detail-columns">
-  <div class="jj-detail-main">
-   <section><h2>{c.description}</h2><p>{listing.description}</p></section>
-   {listing.features?.length>0&&<section><h2>{c.features}</h2><ul class="jj-feature-list">{listing.features.map(x=><li>{x}</li>)}</ul></section>}
-   
-   
-   {related.length>0&&<section><h2>{c.more}</h2><div class="jj-related-grid">{related.map(x=><a href={base+'listing/'+x.slug+'/'}>{x.images?.[0]&&<img src={x.images[0]} alt="" loading="lazy"/>}<b>{x.title}</b><small>{x.area.toLocaleString(numberLocale)} m²</small></a>)}</div></section>}
-  </div>
-  <aside class="jj-detail-sidebar"><div class="jj-detail-finance"><small>{c.price}</small><strong>{listing.units?.filter(u=>u.published!==false).length>1?(()=>{const prices=listing.units.filter(u=>u.published!==false).map(u=>Number(u.area)*Number(u.pricePerSqm)).filter(n=>Number.isFinite(n)&&n>0);return prices.length?(lang==='ru'?'от ':lang==='uz'?'dan ':'from ')+'$'+Math.min(...prices).toLocaleString('en-US',{maximumFractionDigits:0}):c.request;})():price}</strong></div>
-   <div class="jj-detail-metrics"><div><span>{c.area}</span><b>{listing.units?.filter(u=>u.published!==false).length>1?(()=>{const a=listing.units.filter(u=>u.published!==false).map(u=>u.area);return Math.min(...a).toLocaleString(numberLocale)+'–'+Math.max(...a).toLocaleString(numberLocale)})():listing.area.toLocaleString(numberLocale)} m²</b></div>{listing.status&&<div><span>{c.status}</span><b>{c[listing.status]}</b></div>}{listing.priceUsd!==null&&listing.area>0&&!listing.units?.length&&<div><span>{c.unit}</span><b>{'$'+Math.round(listing.priceUsd/listing.area).toLocaleString('en-US',{maximumFractionDigits:0})}</b></div>}</div>
-   
+<link rel="stylesheet" href="/css/joy2-detail-split-v20.css" />
+<main class="j2sp" data-j2sp>
+  <section class="j2sp-left" aria-label={title}>
+    <div class="j2sp-photo" data-j2sp-photo>
+      {heroImage?<img class="j2sp-cover" src={heroImage} alt={listing.title} fetchpriority="high" />:<div class="j2sp-placeholder">JOY²</div>}
+      <div class="j2sp-shade"></div>
+      <div class="j2sp-brand"><a href={base} aria-label="Joy squared"><img src="/joy2-logo.svg" alt="Joy²" /></a><span>{c.brand}</span></div>
+      <div class="j2sp-title"><h1>{title}</h1><p>{listing.city}</p><small>{address}</small></div>
+    </div>
+    {modelUnits.map((x:any)=>{const g=chart(x.r);const metrics=[[ 'IRR',pct(x.r.irrPercent)],[c.purchase,million(x.m.purchasePrice)],[c.sale,million(x.r.salePrice)],[c.profit,million(x.r.netProfit)]];return <section class="j2sp-finance" data-j2sp-finance={x.i} data-joy2-new-finance data-print-unit={`${c.floor} ${x.u.floor||'—'} · ${num(x.u.area)} m²`} hidden aria-label={c.report}>
+      <div class="j2sp-fin-top"><span>{title} · {num(x.u.area)} m²</span><button type="button" data-j2sp-close>{c.close}</button></div>
+      <h2>{c.report}</h2><div class="j2sp-fin-metrics">{metrics.map(([k,v])=><div><small>{k}</small><strong>{v}</strong></div>)}</div>
+      <div class="j2sp-chart"><span>{c.flow}</span><strong>{million(x.r.netProfit)}</strong><small>IRR {pct(x.r.irrPercent)} · {x.m.holdYears} {c.years}</small>
+        <svg viewBox="0 0 720 264" role="img" aria-label={c.flow}>
+          {g.ticks.map((v:number)=><g><line x1="52" x2="678" y1={g.Y(v)} y2={g.Y(v)} stroke={Math.abs(v)<1e-8?'#929994':'#e4e7e1'} stroke-width="1"/><text x="44" y={g.Y(v)+4} text-anchor="end" font-size="11" fill="#6a7176">{num(v)}</text></g>)}
+          <path d={g.area} fill="#2563eb" opacity="0.07"/><path d={g.d} stroke="#2563eb" stroke-width="2.8" fill="none" stroke-linejoin="round" />
+          {g.vals.map((v:number,i:number)=><g>{(i===0||i===g.vals.length-1)&&<circle cx={g.X(i)} cy={g.Y(v)} r="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>}{(g.vals.length<=13||i%Math.ceil((g.vals.length-1)/10)===0||i===g.vals.length-1)&&<text x={g.X(i)} y="246" text-anchor="middle" font-size="11" fill="#687075">{i}</text>}<title>{c.year} {i}: {dollar(v*1e6)}</title></g>)}
+          <text x="52" y="12" font-size="10" fill="#687075">{c.mill}</text>
+        </svg>
+      </div>
+      <h3>{c.input}</h3><dl class="j2sp-params">{params(x).map(([k,v])=><div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {x.u.rentalStatusText&&<p class="j2sp-note">{x.u.rentalStatusText}</p>}
+      <details class="j2sp-details"><summary>{c.annual} · {c.thousand}</summary><div class="j2sp-flow-data">{x.r.cashFlows.map((v:number,i:number)=><div><span>{c.year} {i}{i===x.r.cashFlows.length-1?' · '+c.exit:''}</span><strong>{num(Math.round(v/1000))}</strong></div>)}</div></details>
+      <details class="j2sp-details"><summary>{c.tax}</summary><p>{c.taxText}</p>{x.m.sourceNote&&<p>{x.m.sourceNote}</p>}</details>
+      <p class="j2sp-note">{c.disclaimer}</p><button class="j2sp-pdf" type="button" data-jj-investment-print>{c.pdf}</button>
+    </section>})}
+  </section>
+  <aside class="j2sp-right" data-j2sp-right>
+    <nav class="j2sp-nav"><a class="j2sp-back" href={base+'#jj-object-'+listing.slug}>{c.back}</a><div class="j2sp-langs">{['ru','uz','en'].map(l=><a href={(l==='ru'?'/':'/'+l+'/')+'listing/'+listing.slug+'/'} lang={l} aria-current={lang===l?'page':undefined}>{l.toUpperCase()}</a>)}</div></nav>
+    <div class="j2sp-content">
+      <div class="j2sp-status"><span>{c.status}</span><strong>{listing.status?c[listing.status]:c.unknown}</strong></div>
+      <section class="j2sp-section"><h2>{c.units} ({units.length})</h2>
+      {units.length?<table class="j2sp-table" data-calc={hasCalc?'yes':'no'}><thead><tr><th>{c.floor}</th><th>{c.area}</th><th>{c.rate}</th><th>{c.price}</th>{hasCalc&&<th>{c.calc}</th>}</tr></thead><tbody>
+        {units.map((x:any)=><tr class:list={{'j2sp-invest-row':!!x.r}} data-j2sp-row={x.i}><td>{x.u.floor||'—'}</td><td>{num(x.u.area)} m²</td><td>{money(x.u.pricePerSqm)}</td><td>{money(Number(x.u.area)*Number(x.u.pricePerSqm))}</td>{hasCalc&&<td>{x.r&&<button type="button" class="j2sp-open" data-j2sp-open={x.i} aria-pressed="false">{c.open}</button>}</td>}</tr>)}
+      </tbody></table>:<p>{c.noUnits}</p>}
+      </section>
+      <section class="j2sp-section j2sp-description"><h2>{c.desc}</h2><p>{listing.description}</p>{listing.features?.length>0&&<ul>{listing.features.map(f=><li>{f}</li>)}</ul>}{plans.length>0&&<div class="j2sp-plans">{plans.map((url:string,i:number)=><a href={url} target="_blank" rel="noopener noreferrer">{c.plan}{plans.length>1?' '+(i+1):''}</a>)}</div>}</section>
+      {(name||phone||telegram)&&<section class="j2sp-broker"><small>{c.broker}</small>{name&&<h2>{name}</h2>}{phone&&(phoneLink?<a class="j2sp-phone" href={phoneLink}>{phone}</a>:<span class="j2sp-phone">{phone}</span>)}<div class="j2sp-actions">{phoneLink&&<a class="j2sp-contact" href={phoneLink}>{c.contact}</a>}{telegram&&<a class="j2sp-telegram" href={telegram} target="_blank" rel="noopener noreferrer">Telegram</a>}</div></section>}
+      <footer class="j2sp-footer"><p>{c.disclaimer}</p><span>© {new Date().getFullYear()} JOY²</span></footer>
+    </div>
   </aside>
- </div>
-<div class="jj-detail-location-wide"><section><h2>{c.location}</h2>{coords?<><div class="jj-map-wrap jj-detail-map"><div id="jj-map" data-map-provider="openfreemap"></div><div id="jj-map-state" class="jj-map-empty"><p>{c.mapNote}</p></div></div></>:<p>{c.mapNote}</p>}</section></div>
 </main>
-<footer class="jj-bottom jj-detail-bottom"><div class="jj-shell"><a href={base} class="jj-wordmark" aria-label="Joy squared"><img class="jj-brand-logo" src="/joy2-logo.svg" alt="Joy²" width="116" height="48" /></a><p class="jj-footer-disclaimer">{lang==='ru'?"Информация на сайте носит исключительно ознакомительный характер и не является финансовой или инвестиционной рекомендацией. Все расчёты основаны на индикативных параметрах и прогнозных допущениях. Фактические результаты и доходность могут отличаться от представленных значений.":lang==='en'?"The information on this website is for informational purposes only and does not constitute financial or investment advice. All calculations are based on indicative parameters and forecast assumptions. Actual results and returns may differ from the figures presented.":"Saytdagi ma’lumotlar faqat tanishish uchun taqdim etilgan bo‘lib, moliyaviy yoki investitsiyaviy tavsiya hisoblanmaydi. Barcha hisob-kitoblar indikativ parametrlar va prognoz farazlariga asoslangan. Haqiqiy natijalar va daromadlilik ko‘rsatilgan qiymatlardan farq qilishi mumkin."}</p><span>© {new Date().getFullYear()}</span></div></footer>
-{joy2FullGallery.length>0&&<dialog id="jj-gallery" class="jj-lightbox"><button type="button" id="jj-gallery-close" aria-label={lang==='ru'?'Закрыть':lang==='uz'?'Yopish':'Close'}>✕</button><button type="button" id="jj-gallery-prev" hidden={joy2FullGallery.length<2} aria-label={lang==='ru'?'Предыдущее фото':lang==='uz'?'Oldingi surat':'Previous photo'}>‹</button><img id="jj-gallery-image" src={listing.images[0]} alt={listing.title}/><button type="button" id="jj-gallery-next" hidden={joy2FullGallery.length<2} aria-label={lang==='ru'?'Следующее фото':lang==='uz'?'Keyingi surat':'Next photo'}>›</button><small id="jj-gallery-count"></small></dialog>}
-{coords&&<><script type="application/json" id="jj-map-data" set:html={JSON.stringify(mapData).replace(/</g,'\\u003c')}></script><script type="application/json" id="jj-i18n-data" set:html={JSON.stringify({noCoords:c.mapNote,price:c.request,detail:c.open,mapMissing:c.mapNote,mapFailed:c.mapNote})}></script><script src="/js/joyjoy-maplibre.js" defer></script></>}
-<script type="application/json" id="jj-gallery-data" set:html={JSON.stringify(joy2FullGallery).replace(/</g,'\\u003c')}></script>
-<!-- JOY2_PDF_CONTACT_DATA_V30 -->
-<script type="application/json" id="joy2-pdf-object-data" set:html={JSON.stringify({title:listing.title,address:[listing.city,listing.district,listing.address].filter(Boolean).join(' · '),contact:{name:String((rawListing as any).contacts?.name||(rawListing as any).contactName||(rawListing.slug==='daho-block-e'?'Санжар':'')).trim(),phone:String((rawListing as any).contacts?.phone||(rawListing as any).contactPhone||(rawListing as any).phone||(rawListing.slug==='daho-block-e'?'+998 50 590 60 59':'')).trim(),telegram:String((rawListing as any).contacts?.telegram||(rawListing as any).contactTelegram||(rawListing.slug==='daho-block-e'?'@sanjar_saymatov_cmwp':'')).trim()}}).replaceAll('<',String.fromCharCode(92)+'u003c')}></script>
-<script src="/js/joy2-mobile-flow-variant3-v211fixed.js" defer></script>
-<script src="/js/joyjoy-detail.js" defer></script>
-<script src="/js/joy2-mobile-year-tiles-v205.js" defer></script>
-<script src="/js/joy2-detail-align-real-logo-v33.js" defer></script>
-
-<script is:inline>
-/* JOY2_DETAIL_FAVORITES_COUNT_V1 */
-(()=>{try{const values=JSON.parse(localStorage.getItem('joyjoy-favorites-v1')||'[]');const el=document.getElementById('jj-detail-saved-count');if(el)el.textContent=Array.isArray(values)?String(values.filter(v=>typeof v==='string').length):'0'}catch{}})();
-</script>
-
-<script src="/js/joy2-detail-layout-v27.js" defer></script>
-
-<script src="/js/joy2-mobile-detail-v201.js" defer></script>
-
-<script src="/js/joy2-mobile-units-v210.js" defer></script>
-<script src="/js/joy2-mobile-logo-align-v214.js" defer></script>
+<script type="application/json" id="joy2-pdf-object-data" set:html={pdfMeta}></script>
+<script src="/js/joy2-detail-split-v20.js" defer></script>
+<script src="/js/joy2-investment-print.js" defer></script>

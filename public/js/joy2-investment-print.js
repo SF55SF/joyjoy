@@ -18,12 +18,12 @@
    const lang=(document.documentElement.lang||'ru').toLowerCase().slice(0,2);
    const copy=lang==='en'?{sub:'INVESTMENT OVERVIEW',premises:'Unit',metrics:'KEY INVESTMENT METRICS',inputs:'MODEL ASSUMPTIONS',flows:'PROJECTED ANNUAL CASH FLOWS',contact:'PROPERTY CONTACT',year:'Year',thousands:'USD thousand',note:'This material is for information only and is not financial or investment advice. Calculations are based on indicative parameters and forecast assumptions. Actual results and returns may differ.'}:lang==='uz'?{sub:'INVESTITSIYA HISOBOTI',premises:'Xona',metrics:'INVESTITSIYA KO‘RSATKICHLARI',inputs:'HISOBLASH PARAMETRLARI',flows:'YILLIK PUL OQIMLARI',contact:'OBYEKT BO‘YICHA ALOQA',year:'Yil',thousands:'ming USD',note:'Ma’lumotlar faqat tanishish uchun berilgan va moliyaviy yoki investitsiyaviy maslahat emas. Hisob-kitoblar taxminiy parametr va prognozlarga asoslangan. Haqiqiy natijalar farq qilishi mumkin.'}:{sub:'ИНВЕСТИЦИОННЫЙ РАСЧЁТ',premises:'Помещение',metrics:'ОСНОВНЫЕ ПОКАЗАТЕЛИ',inputs:'ИСХОДНЫЕ ПАРАМЕТРЫ',flows:'ДЕНЕЖНЫЕ ПОТОКИ ПО ГОДАМ',contact:'КОНТАКТ ПО ОБЪЕКТУ',year:'Год',thousands:'тыс. USD',note:'Информация носит исключительно ознакомительный характер и не является финансовой или инвестиционной рекомендацией. Все расчёты основаны на индикативных параметрах и прогнозных допущениях. Фактические результаты и доходность могут отличаться от представленных значений.'};
    const row=drawer.closest('[data-jj-unit-panel]')?.previousElementSibling;
-   const unit=txt(q(row,'.jj-unit-row-title b'))||txt(q(drawer,'.jj-rinv-header h3')).replace(/^.*?[·]/,'').trim()||meta.title||'';
+   const unit=drawer.dataset.printUnit||txt(q(row,'.jj-unit-row-title b'))||txt(q(drawer,'.jj-rinv-header h3')).replace(/^.*?[·]/,'').trim()||meta.title||'';
    const title=meta.title||txt(document.querySelector('.jj-detail-heading h1'))||'Joy²';
    const addr=meta.address||txt(document.querySelector('.jj-detail-heading p'));
-   const cards=[...drawer.querySelectorAll('.jj-rinv-kpis > div')].slice(0,4).map(card=>({label:txt(q(card,'small'))||'',value:txt(q(card,'strong'))||'—'}));
-   const params=[...drawer.querySelectorAll('.jj-rinv-inputs > div')].slice(0,14).map(card=>({label:txt(q(card,'dt'))||'',value:txt(q(card,'dd'))||'—'}));
-   const cash=[...drawer.querySelectorAll('.jj-rinv-flow-strip > .jj-rinv-year')].slice(0,16).map(card=>({year:txt(q(card,'.jj-rinv-year-label')).replace(/^Год\s*|^Year\s*|^Yil\s*/i,''),number:txt(q(card,'strong')),units:txt(q(card,'.jj-rinv-thousands'))}));
+   const cards=[...drawer.querySelectorAll('.jj-rinv-kpis > div, .j2sp-fin-metrics > div')].slice(0,4).map(card=>({label:txt(q(card,'small'))||'',value:txt(q(card,'strong'))||'—'}));
+   const params=[...drawer.querySelectorAll('.jj-rinv-inputs > div, .j2sp-params > div')].slice(0,14).map(card=>({label:txt(q(card,'dt'))||'',value:txt(q(card,'dd'))||'—'}));
+   const cash=[...drawer.querySelectorAll('.jj-rinv-flow-strip > .jj-rinv-year, .j2sp-flow-data > div')].slice(0,16).map(card=>({year:txt(q(card,'.jj-rinv-year-label, span')).replace(/^Год\s*|^Year\s*|^Yil\s*/i,''),number:txt(q(card,'strong')),units:txt(q(card,'.jj-rinv-thousands'))}));
    const phone=String(meta.contact?.phone||'').trim();
    const contactName=String(meta.contact?.name||'').trim();
    const telegram=safeTelegram(meta.contact?.telegram);
@@ -41,7 +41,7 @@
    const button=event.target.closest?.('[data-jj-investment-print]');
    if(!button)return;
    event.preventDefault();event.stopImmediatePropagation();
-   const drawer=button.closest('.jj-unit-finance-drawer');if(!drawer)return;
+   const drawer=button.closest('.jj-unit-finance-drawer, [data-joy2-new-finance]');if(!drawer)return;
    let old=document.getElementById('joy2-investment-a4-print-frame');if(old)old.remove();
    const iframe=document.createElement('iframe');iframe.id='joy2-investment-a4-print-frame';iframe.title='Joy² PDF';iframe.setAttribute('aria-hidden','true');iframe.style.cssText='position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none;';
    document.body.append(iframe);
