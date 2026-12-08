@@ -183,7 +183,6 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
   
 <!-- JOY2_CASHFLOWS_FILTERS_V8: the All properties link lands on filters -->
 {projects&&<JoyInvestmentRows lang={lang}/> }
-  {!projects&&!category&&<div class="joy2-hero-background-v161" aria-hidden="true"></div>}
   <section id="catalog" class="jj-filter-shell" hidden={projects}><div class="jj-shell"><form id="jj-filters" class="jj-filter-form" role="search" aria-label={copy.search}>
     <label class="jj-field jj-field-search"><span>{labels.location}</span><div class="jj-input-icon jj-input-icon-no-search"><input id="jj-q" type="search" placeholder={lang==='ru'?'Например, Ташкент или Trilliant':lang==='uz'?'Masalan, Toshkent yoki Trilliant':'Try Tashkent or Trilliant'} autocomplete="off"/></div></label>
     <label class="jj-field"><span>{copy.category}</span><select id="jj-type"><option value="">{copy.all}</option>{types.filter(type=>!category||category==='investment'||type===categoryType).map(type=><option value={type}>{names[type]}</option>)}</select></label>
@@ -321,7 +320,7 @@ document.addEventListener('click',event=>{
 
 <link rel="stylesheet" href="/css/joy2-featured-lead-v1.css?v=13" />
 <script is:inline src="/js/joy2-featured-lead-v1.js?v=12" defer></script>
-<script src="/js/joy2-hero-investment-original-cards-v2.js?v=260.13" defer></script>
+<script src="/js/joy2-hero-investment-original-cards-v2.js?v=260.18" defer></script>
 <!-- JOY2_INVEST_BUTTON_V11_INLINE -->
 <style is:global>
 html body main.jj-ref-home #joy2-hero-invest-cta-v11,html body main.jj-ref-home #joy2-hero-invest-cta-v11:hover{background:#fff!important;background-image:linear-gradient(#FAF6F2,#FAF6F2)!important;color:#101112!important;box-shadow:0 12px 19px #737b8c2e,0 2px 3px #fff9!important;}

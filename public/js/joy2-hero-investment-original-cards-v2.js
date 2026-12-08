@@ -234,6 +234,7 @@
     originals.forEach((original,i)=>{
       const slide=document.createElement('div');slide.className='jj-hero-slide-v6';slide.hidden=i!==0;
       const clone=original.cloneNode(true);
+      if(!mobileMedia.matches)clone.hidden=false;
       if(mobileMedia.matches)deferMobileImages(clone);
       copyOriginalAppearance(original,clone);
       joy2FitClone(clone);
@@ -262,6 +263,7 @@
       const slide=slides[i];
       if(!source||!slide||!source.isConnected)return;
       const fresh=source.cloneNode(true);
+      fresh.hidden=false;
       copyOriginalAppearance(source,fresh);
       joy2FitClone(fresh);
       alignHeroAddress(fresh);
@@ -298,7 +300,7 @@
     function centerLead(){
       centerPending=false;
       if(!desktopCenter.matches){stage.style.removeProperty('top');stage.style.removeProperty('left');return;}
-      const card=stage.querySelector('.jj-hero-slide-v6:not([hidden]) > .joy2-featured-lead-card');
+      const card=stage.querySelector('.jj-hero-slide-v6:not([hidden]) > .jj-property-card');
       if(!card)return;
       stage.style.setProperty('position','relative','important');
       stage.style.setProperty('top','0px','important');
@@ -315,8 +317,12 @@
         const gap=heroRight-button.right;
         const scale=stage.offsetWidth?stage.getBoundingClientRect().width/stage.offsetWidth:1;
         // Preserve current layout if two safe 16px gutters cannot fit.
-        if(button.width>0&&gap>=cardBox.width+32&&Number.isFinite(scale)&&scale>0){
-          const shift=(button.right+heroRight-cardBox.left-cardBox.right)/2;
+        if(button.width>0&&Number.isFinite(scale)&&scale>0){
+          const edge=16;
+          const availableRight=heroRight-edge;
+          const targetLeft=gap>=cardBox.width+2*edge?(button.right+heroRight-cardBox.width)/2:Math.min(cardBox.left,availableRight-cardBox.width);
+          const safeLeft=Math.max(h.left,Math.min(targetLeft,availableRight-cardBox.width));
+          const shift=safeLeft-cardBox.left;
           if(Number.isFinite(shift))stage.style.setProperty('left',(shift/scale).toFixed(2)+'px','important');
         }
       }

@@ -5550,31 +5550,26 @@ html body main.jj-ref-home .jj-property-card-image > .joy2-placeholder-logo-v14{
 /* JOY2_HERO_VIEWPORT_V16_END */
 
 
-/* JOY2_HERO_BOUNDARY_V16_1 — attach the single image to the catalog boundary. */
-.joy2-hero-background-v161{display:none!important;}
+/* JOY2_HERO_CARD_RESTORE_V18: keep V16 geometry; background is independent of main's stacking context. */
+.joy2-hero-background-layer-v18{display:none!important;}
 @media(min-width:1000px){
- html body.joy2-v233-fit[data-joy2-desktop-fit-v16]:has(>main.jj-ref-home:not(.joy2-category-catalog-v12))::before{
-  content:none!important;display:none!important;background:none!important;
- }
- html body[data-joy2-desktop-fit-v16] > main.jj-ref-home:not(.joy2-category-catalog-v12){
-  position:relative!important;isolation:isolate!important;
- }
- html body[data-joy2-desktop-fit-v16] > main.jj-ref-home:not(.joy2-category-catalog-v12) > .joy2-hero-background-v161{
-  display:block!important;position:relative!important;z-index:-1!important;
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  height:0!important;min-height:0!important;max-height:0!important;
-  padding:0!important;margin:0!important;border:0!important;overflow:visible!important;pointer-events:none!important;
- }
- html body[data-joy2-desktop-fit-v16] > main.jj-ref-home:not(.joy2-category-catalog-v12) > .joy2-hero-background-v161::before{
-  content:""!important;display:block!important;position:absolute!important;
-  bottom:0!important;top:auto!important;left:0!important;right:0!important;
+ html body.joy2-v233-fit[data-joy2-desktop-fit-v16]:has(>main.jj-ref-home:not(.joy2-category-catalog-v12))::before{content:none!important;display:none!important;background:none!important;}
+ html body[data-joy2-desktop-fit-v16] > .joy2-hero-background-layer-v18{
+  display:block!important;position:absolute!important;inset:0 0 auto!important;z-index:0!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
   height:var(--joy2-v16-background-height,calc(100svh / var(--joy2-v233-ratio,1)))!important;
-  width:100%!important;min-height:0!important;max-height:none!important;
-  background:url('/images/joy2-concrete-ribs-hq.png') center top / cover no-repeat!important;
-  pointer-events:none!important;
+  min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;
+  background:url('/images/joy2-concrete-ribs-hq.png') center top / cover no-repeat!important;pointer-events:none!important;
  }
- html body[data-joy2-desktop-fit-v16] > main.jj-ref-home:not(.joy2-category-catalog-v12) > #catalog.jj-filter-shell{
-  margin-block:0!important;
+ html body[data-joy2-desktop-fit-v16] > main.jj-ref-home:not(.joy2-category-catalog-v12) > section.jj-ref-hero.jj-hero-layout-v2{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 390px!important;align-items:center!important;
  }
+ html body[data-joy2-desktop-fit-v16] > main.jj-ref-home:not(.joy2-category-catalog-v12) > section.jj-ref-hero.jj-hero-layout-v2 > .jj-hero-left-v2{grid-column:1!important;grid-row:1!important;min-width:0!important;}
+ html body[data-joy2-desktop-fit-v16] > main.jj-ref-home:not(.joy2-category-catalog-v12) > section.jj-ref-hero.jj-hero-layout-v2 > .jj-hero-right-v2.jj-hero-stage-v6{
+  grid-column:2!important;grid-row:1!important;width:390px!important;max-width:390px!important;min-width:0!important;
+  position:relative!important;z-index:2!important;visibility:visible!important;opacity:1!important;
+ }
+ html body[data-joy2-desktop-fit-v16] > main.jj-ref-home:not(.joy2-category-catalog-v12) > .jj-ref-hero .jj-hero-slide-v6:not([hidden]) > .jj-property-card{visibility:visible!important;opacity:1!important;}
+ html body[data-joy2-desktop-fit-v16] > main.jj-ref-home:not(.joy2-category-catalog-v12) > #catalog.jj-filter-shell{margin-block:0!important;}
 }
-/* JOY2_HERO_BOUNDARY_V16_1_END */
+/* JOY2_HERO_CARD_RESTORE_V18_END */
