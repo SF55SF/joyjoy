@@ -25,7 +25,7 @@
     });
     original.addEventListener('change',sync);
   }
-  bar.appendChild(visual);hero.after(bar);
+  bar.appendChild(visual);(hero.parentElement.querySelector(':scope > #joy2-video-space-v25')||hero).after(bar);
   function place(){
     if(mobile.matches){
       if(actions.parentElement!==bar)bar.appendChild(actions);

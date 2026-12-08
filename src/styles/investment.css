@@ -5574,7 +5574,7 @@ html body main.jj-ref-home .jj-property-card-image > .joy2-placeholder-logo-v14{
 }
 /* JOY2_HERO_CARD_RESTORE_V18_END */
 
-/* JOY2_HOME_VIDEO_V28 — homepage film background, mobile lower-half overlap */
+/* JOY2_HOME_VIDEO_V29 — desktop raised buttons and mobile 30/70 card overlap */
 html body:has(>main.joy2-home-video-v25)::before{
  content:""!important;display:block!important;position:absolute!important;inset:0 0 auto!important;
  width:100%!important;max-width:100%!important;min-height:0!important;max-height:none!important;
@@ -5593,7 +5593,7 @@ html body:has(>main.joy2-home-video-v25)>main.joy2-home-video-v25{background:tra
  html body[data-joy2-video-desktop-v25] >main.joy2-home-video-v25>.jj-ref-hero.jj-hero-layout-v2 .jj-hero-left-v2>h1,
  html body[data-joy2-video-desktop-v25] >main.joy2-home-video-v25>.jj-ref-hero.jj-hero-layout-v2 .jj-hero-left-v2>p.joy2-subtitle-aligned-v67{position:relative!important;top:var(--joy2-video-copy-top,0px)!important;}
 }
-/* JOY2_HOME_VIDEO_V28 — static full-size media layer, animated clipping only. */
+/* JOY2_HOME_VIDEO_V29 — static full-size media layer, animated clipping only. */
 html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{
  position:absolute!important;inset:var(--joy27-film-top,50svh) 0 auto 0!important;
  width:100%!important;min-width:0!important;max-width:100%!important;
@@ -5621,24 +5621,38 @@ html body:has(>main.joy2-home-video-v25)>header.jj-ref-header{opacity:var(--joy2
  html[data-joy2-mobile-hero-v249] body[data-joy27-mobile] >main.joy2-home-video-v25>section.jj-ref-hero.jj-hero-layout-v2{
   position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;
   min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;
-  padding:var(--joy27-card-pad,90svh) 0 12px!important;
+  padding:var(--joy27-card-pad,140px) 0 12px!important;
  }
  html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero>.jj-hero-left-v2{display:contents!important;}
  html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero .jj-hero-left-v2>:is(.jj-concept-kicker,.joy2-subtitle-aligned-v67){display:none!important;}
  html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero.jj-hero-layout-v2 .jj-hero-left-v2>h1{
-  position:absolute!important;inset:var(--joy27-title-top,65svh) 0 auto!important;
+  position:absolute!important;inset:var(--joy27-title-top,12px) 0 auto!important;
   width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
   transform:none!important;translate:none!important;text-align:left!important;z-index:2;
-  opacity:var(--joy27-title-alpha,1)!important;color:#fff!important;text-shadow:0 2px 10px #0008;
+  opacity:var(--joy27-title-alpha,1)!important;color:#32363A!important;text-shadow:none!important;
  }
- html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero .jj-hero-left-v2>h1>span{color:#fff!important;}
+ html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero .jj-hero-left-v2>h1>span{color:#32363A!important;}
  html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero .jj-hero-left-v2>h1 mark,
  html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero .jj-hero-left-v2>h1 mark span{color:#32363A!important;text-shadow:none!important;}
  html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero>.jj-hero-stage-v6{
   margin:0 auto!important;align-self:center!important;order:2!important;
-  opacity:var(--joy27-card-alpha,0)!important;translate:0 var(--joy27-card-shift,0px)!important;
+  opacity:var(--joy27-card-alpha,1)!important;translate:none!important;
  }
- html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero .jj-ref-actions{order:3!important;opacity:var(--joy27-card-alpha,0)!important;}
+ html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero .jj-ref-actions{order:3!important;opacity:var(--joy27-card-alpha,1)!important;}
  html body[data-joy27-mobile] #joy2-video-space-v25{height:var(--joy28-mobile-tail,0px)!important;min-height:0!important;}
 }
 @media(prefers-reduced-motion:reduce){html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25,html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25>video{will-change:auto;}}
+
+/* JOY2 V29: move only the buttons, no change in their dimensions or existing styling. */
+@media(min-width:1000px){
+ html body[data-joy2-video-desktop-v25]>main.jj-ref-home.joy2-home-video-v25>section.jj-ref-hero.jj-hero-layout-v2 .jj-hero-left-v2>.jj-ref-actions{
+  position:relative!important;top:var(--joy29-cta-top,0px)!important;
+ }
+}
+@media(max-width:999px){
+ /* V191 relocates the actual reset node outside #catalog-results. Hide both placements. */
+ html body #joy2-mobile-desktop-controls-v191 .jj-listing-actions>#jj-reset,
+ html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]),
+ html body #joy2-mobile-desktop-controls-v191 .jj-listing-actions>#jj-reset:not([hidden]){display:none!important;}
+ html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero>.jj-hero-stage-v6[inert]{pointer-events:none!important;}
+}
