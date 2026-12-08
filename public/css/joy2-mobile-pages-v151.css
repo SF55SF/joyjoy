@@ -19,7 +19,7 @@
  html body main.jj-ref-home .jj-hero-left-v2 .jj-ref-actions > a.jj-ref-cta{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;justify-content:space-between!important}
  .joy2-mobile-pagination-v151:not([hidden]){display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:calc(100% - 32px);max-width:580px;margin:20px auto 32px;padding:0;box-sizing:border-box}
  .joy2-page-button-v151{font:600 14px/1.2 Inter,Arial,sans-serif;min-width:40px;min-height:44px;padding:10px 12px;border:1px solid #d8dce1;border-radius:12px;color:#121416;background:#fff;box-shadow:none;cursor:pointer}
- .joy2-page-button-v151.is-current{background:#b8ff28;border-color:#b8ff28;color:#0e1012}
+ .joy2-page-button-v151.is-current{background:#C6DA8A;border-color:#C6DA8A;color:#0e1012}
  .joy2-page-button-v151:disabled{opacity:.4;cursor:default}
  .joy2-page-button-v151:focus-visible{outline:2px solid #88bb1d;outline-offset:2px}
  .joy2-page-status-v151{width:100%;text-align:center;color:#626b74;font:500 12px/1.4 Inter,Arial,sans-serif;margin-top:4px}

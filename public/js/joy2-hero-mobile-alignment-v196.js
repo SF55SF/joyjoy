@@ -34,7 +34,7 @@
     if(!ribbon)continue;
     const rules={'position':'absolute','inset':'auto auto 0 0','top':'auto','right':'auto','bottom':'0px','left':'0px',
       'display':'inline-flex','visibility':'visible','opacity':'1','transform':'none','translate':'none',
-      'background':'#b6ff00','color':'#111','clip-path':'none','border-radius':'0 9px 0 0',
+      'background':'#C6DA8A','color':'#111','clip-path':'none','border-radius':'0 9px 0 0',
       'padding':'10px 16px','width':'max-content','max-width':'100%','box-shadow':'none','z-index':'12'};
     for(const [key,value] of Object.entries(rules))ribbon.style.setProperty(key,value,'important');
   }

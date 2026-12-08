@@ -18,8 +18,8 @@
        for(const path of svg.querySelectorAll('path'))path.style.setProperty('stroke',arrow,'important');
      }
    }
-   apply(all,'linear-gradient(#292929,#111)','#ffffff','#ffffff');
-   apply(investment,'linear-gradient(#ffffff,#f9f9fb)','#101112','#b8ff28');
+   apply(all,'linear-gradient(#363A3E,#363A3E)','#ffffff','#ffffff');
+   apply(investment,'linear-gradient(#FAF6F2,#FAF6F2)','#101112','#C6DA8A');
    const stage=hero.querySelector('.jj-hero-right-v2.jj-hero-stage-v6');
    if(stage){
      for(const prop of ['background','background-image','border','box-shadow','backdrop-filter','-webkit-backdrop-filter'])stage.style.setProperty(prop,prop==='background'||prop==='background-image'?'none':prop==='border'?'0':'none','important');

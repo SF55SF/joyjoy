@@ -45,7 +45,7 @@
     const showPending=point=>{
       pending=point;confirm.disabled=false;cancel.disabled=false;
       locationStatus.textContent='Точка выбрана. Нажмите «Подтвердить точку», чтобы сохранить расположение.';
-      if(mlmap&&window.maplibregl){if(marker)marker.remove();marker=new window.maplibregl.Marker({color:'#9FEB00'}).setLngLat(point).addTo(mlmap)}
+      if(mlmap&&window.maplibregl){if(marker)marker.remove();marker=new window.maplibregl.Marker({color:'#C6DA8A'}).setLngLat(point).addTo(mlmap)}
     };
     function refreshPoint(){currentPoint=savedPoint();if(mlmap&&currentPoint){mlmap.flyTo({center:currentPoint,zoom:15,essential:false}); if(marker)marker.remove();marker=new window.maplibregl.Marker({color:'#111'}).setLngLat(currentPoint).addTo(mlmap)}pending=null;confirm.disabled=true;cancel.disabled=true;locationStatus.textContent=currentPoint?'Точка расположения сохранена. Нажмите на карту для изменения.':'Нажмите на карту и подтвердите расположение объекта.'}
     async function reverse(point){

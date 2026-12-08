@@ -7,7 +7,7 @@
 .jj-admin .jj-v35-map{height:355px;min-height:250px;border:1px solid #d6dde1;border-radius:13px;overflow:hidden;background:#e5ece8;position:relative}
 .jj-admin .jj-v35-map-bar{display:flex;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
 .jj-admin .jj-v35-map-bar button{cursor:pointer;border:1px solid #cbd2d5;border-radius:10px;background:white;color:#17191b;padding:10px 15px;font-size:13px;font-weight:700}
-.jj-admin .jj-v35-map-bar button.jj-v35-confirm{background:#b6ff00;border-color:#a7e900}
+.jj-admin .jj-v35-map-bar button.jj-v35-confirm{background:#C6DA8A;border-color:#C6DA8A}
 .jj-admin .jj-v35-map-bar button:disabled{opacity:.48;cursor:not-allowed}
 .jj-admin .jj-v35-status,.jj-admin .jj-v35-notice{font-size:12px;color:#526168;line-height:1.4;margin:8px 0}
 .jj-admin .jj-v35-address{display:grid!important;margin-top:12px}

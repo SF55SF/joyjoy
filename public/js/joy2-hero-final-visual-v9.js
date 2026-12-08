@@ -20,8 +20,8 @@
      svg.querySelectorAll('path').forEach(p=>p.style.setProperty('stroke',arrow,'important'));
     }
    }
-   apply(all,'linear-gradient(#292929,#111)','#ffffff','#ffffff');
-   apply(inv,'linear-gradient(#fff,#f9f9fb)','#101112','#b8ff28');
+   apply(all,'linear-gradient(#363A3E,#363A3E)','#ffffff','#ffffff');
+   apply(inv,'linear-gradient(#FAF6F2,#FAF6F2)','#101112','#C6DA8A');
   }
   const stage=hero.querySelector(':scope > .jj-hero-right-v2');
   if(!stage)return;

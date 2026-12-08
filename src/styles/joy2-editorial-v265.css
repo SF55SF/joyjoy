@@ -6,7 +6,7 @@ main.joy265-page h2{font-size:clamp(20px,2vw,28px);line-height:1.25;letter-spaci
 main.joy265-page .joy265-intro{font-size:18px;line-height:1.6;max-width:900px;color:#34383b;margin:0 0 20px;}
 main.joy265-page .joy265-nav{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 28px;align-items:center;}
 main.joy265-page .joy265-nav a,main.joy265-page .joy261-links a{display:inline-flex;align-items:center;min-height:42px;padding:9px 16px;border:1px solid #fff;border-radius:12px;background:#fff;color:#171717;text-decoration:none;font-weight:500;box-shadow:0 3px 14px #0000000d;}
-main.joy265-page .joy265-nav a[aria-current]{background:#b6ff00;border-color:#b6ff00;color:#111;}
+main.joy265-page .joy265-nav a[aria-current]{background:#C6DA8A;border-color:#C6DA8A;color:#111;}
 main.joy265-page .joy265-nav a:hover,main.joy265-page .joy261-links a:hover{border-color:#a0a0a0;}
 main.joy265-page .joy265-back{display:inline-block;font-size:14px;line-height:1.5;color:#34383b;text-decoration:none;}
 main.joy265-page .joy265-panel,main.joy265-page .guide-grid article,main.joy265-page .stats>div,main.joy265-page .table-wrap{background:#fff;border:1px solid #e5e7e8;border-radius:20px;padding:24px;box-shadow:0 8px 32px #1717170d;min-width:0;}
@@ -14,7 +14,7 @@ main.joy265-page .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr
 main.joy265-page .stats>div{display:grid;gap:8px;align-content:start;}
 main.joy265-page .stats strong{font-size:clamp(32px,4vw,54px);font-weight:600;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
 main.joy265-page .stats span{font-size:16px;color:#34383b;}
-main.joy265-page .stats>div:first-child{border-top:4px solid #b6ff00;}
+main.joy265-page .stats>div:first-child{border-top:4px solid #C6DA8A;}
 main.joy265-page .table-wrap{overflow-x:auto;padding:8px 20px;}
 main.joy265-page table{width:100%;min-width:760px;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;}
 main.joy265-page th,main.joy265-page td{padding:16px 12px;border-bottom:1px solid #e6e8e9;vertical-align:middle;white-space:nowrap;}

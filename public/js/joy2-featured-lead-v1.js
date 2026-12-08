@@ -42,7 +42,7 @@
    for(const [key,value] of Object.entries({'box-sizing':'border-box','width':'100%','min-width':'0','max-width':'100%','grid-column':'1 / -1','justify-self':'stretch','align-self':'auto','margin-inline':'0','transform':'none','translate':'none','left':'auto','right':'auto'}))node.style.setProperty(key,value,'important');
   }
   for(const node of [consent,status])for(const [key,value] of Object.entries({'position':'static','white-space':'normal','overflow-wrap':'anywhere','word-break':'normal','text-indent':'0','text-align':'center','line-height':'1.4','height':'auto','max-height':'none','padding-inline':'4px','font-size':node===consent?'11px':'13px','color':'#606976'}))node.style.setProperty(key,value,'important');
-  for(const [key,value] of Object.entries({'color':'#fff','-webkit-text-fill-color':'#fff','background':'#d7192d','text-align':'center','white-space':'normal'}))button.style.setProperty(key,value,'important');
+  for(const [key,value] of Object.entries({'color':'#fff','-webkit-text-fill-color':'#fff','background':'#A62E32','text-align':'center','white-space':'normal'}))button.style.setProperty(key,value,'important');
  }
  window.joy2EnhanceFeaturedLead=enhance;
 })();
