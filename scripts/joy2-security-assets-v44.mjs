@@ -1,0 +1,5 @@
+// JOY2_V44: remove build-only copies of known backup/source-map files; never touch public/ or Git.
+import fs from 'node:fs';import path from 'node:path';
+export function isExcluded(name){return /(?:\.bak(?:$|\.)|(?:^|[.\-_])backup(?:$|[.\-_])|\.old$|\.orig$|\.map$|^\.env(?:$|\.)|^\.dev\.vars(?:$|\.)|\.pem$|\.key$)/i.test(name);}
+export function cleanOutput(root){let removed=0;function walk(dir){for(const item of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,item.name);if(item.isSymbolicLink())throw Error('Unexpected symlink in generated output: '+full);if(item.isDirectory()){if(/^\.git$|^\.joy2-backups$/i.test(item.name)){fs.rmSync(full,{recursive:true,force:true});removed++;}else walk(full);}else if(item.isFile()&&isExcluded(item.name)){fs.unlinkSync(full);removed++;}}}walk(root);return removed;}
+if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)){const root=path.resolve('dist');if(!fs.existsSync(path.join(root,'index.html')))throw Error('Build output missing');console.log('V44 excluded generated copies:',cleanOutput(root));}

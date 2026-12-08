@@ -10,6 +10,7 @@ if(!users||typeof users!=='object'||Array.isArray(users)||!Object.keys(users).le
 let body;try{body=await request.json();}catch{return json({error:'Некорректный запрос'},400);}
 const username=String(body&&body.username||'').trim().toLowerCase(),password=String(body&&body.password||'');
 if(!username||!password)return json({error:'Введите логин и пароль'},400);
+if(username.length>128||password.length>1024)return json({error:'Некорректные данные входа'},400);
 const valid=await verifyPassword(username,password,env);if(!valid)return json({error:'Неверный логин или пароль'},401);
 const token=await createSession(username,env),next=safeNext(body&&body.next);
 return json({ok:true,next},200,{'set-cookie':sessionCookie(token)});
