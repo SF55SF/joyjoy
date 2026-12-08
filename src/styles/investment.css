@@ -5604,3 +5604,18 @@ html body:has(>main.joy2-home-video-v25)>main.joy2-home-video-v25{background:tra
  #joy2-video-space-v25{height:50svh;min-height:180px!important;}
 }
 @media(prefers-reduced-motion:reduce){.joy2-video-layer-v25>video{visibility:hidden;}}
+
+/* JOY2_HOME_VIDEO_V26 — framed first view, reversible scroll reveal. */
+@media(min-width:1000px){
+ html body[data-joy2-video-desktop-v25]>.joy2-video-layer-v25{
+  left:var(--joy2-video-inset,3.5%)!important;right:auto!important;
+  width:calc(100% - 2 * var(--joy2-video-inset,3.5%))!important;max-width:none!important;
+  border-radius:0!important;
+ }
+ html body[data-joy2-video-desktop-v25] >main.joy2-home-video-v25>.jj-ref-hero.jj-hero-layout-v2:focus-within{opacity:var(--joy2-video-copy-opacity,1)!important;}
+ /* Do not leave an invisible interactive card over the full-screen film. */
+ html body[data-joy2-video-copy-hidden-v26]>main.joy2-home-video-v25>.jj-ref-hero.jj-hero-layout-v2{visibility:hidden!important;pointer-events:none!important;}
+}
+@media(max-width:999px){
+ #joy2-video-space-v25>.joy2-video-layer-v25{width:93%;margin-inline:auto;}
+}
