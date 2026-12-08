@@ -3,6 +3,7 @@
 // JOY2_DETAIL_REFINEMENT_V21
 // JOY2_DETAIL_GLASS_V22
 // JOY2_DETAIL_GLASS_V23
+// JOY2_DETAIL_GLASS_V24
 import type {Listing} from '../data/listings';
 import {localizeListing} from '../data/listing-translations';
 import {calculateInvestment, hasPublishedUnitInvestment} from '../../public/js/joyjoy-investment-model.js';
@@ -42,7 +43,7 @@ const hasMap=typeof p.lat==='number'&&typeof p.lng==='number'&&Number.isFinite(p
 const mapData=hasMap?[{slug:listing.slug,title:listing.title,lat:p.lat,lng:p.lng,area:listing.area,price:listing.priceUsd,image:heroImage||'',url:base+'listing/'+listing.slug+'/',address:[listing.city,address].filter(Boolean).join(' · ')}]:[];
 const pdfMeta=JSON.stringify({title:listing.title,address:[listing.city,address].filter(Boolean).join(' · '),contact:{name,phone,telegram:tg}}).replace(/</g,'\\u003c');
 ---
-<link rel="stylesheet" href="/css/joy2-detail-split-v20.css?v=23" />
+<link rel="stylesheet" href="/css/joy2-detail-split-v20.css?v=24" />
 <main class="j2sp" data-j2sp>
   <section class="j2sp-left" aria-label={title}>
     <div class="j2sp-photo" data-j2sp-photo>
@@ -87,6 +88,6 @@ const pdfMeta=JSON.stringify({title:listing.title,address:[listing.city,address]
   </aside>
 </main>
 <script type="application/json" id="joy2-pdf-object-data" set:html={pdfMeta}></script>
-<script src="/js/joy2-detail-split-v20.js?v=23" defer></script>
+<script src="/js/joy2-detail-split-v20.js?v=24" defer></script>
 <script src="/js/joy2-investment-print.js?v=21" defer></script>
 {hasMap&&<><script type="application/json" id="jj-map-data" set:html={JSON.stringify(mapData).replace(/</g,'\\u003c')}></script><script type="application/json" id="jj-i18n-data" set:html={JSON.stringify({noCoords:extra.noMap,price:c.request,detail:c.desc,mapMissing:extra.noMap,mapFailed:extra.mapFailed})}></script><script src="/js/joyjoy-maplibre.js" defer></script></>}
