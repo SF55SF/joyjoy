@@ -1,4 +1,5 @@
 ---
+// JOY2_V47_FINANCE_CORE
 // JOY2_DETAIL_SPLIT_V20 — isolated detail layout; existing model is unchanged.
 // JOY2_DETAIL_REFINEMENT_V21
 // JOY2_DETAIL_GLASS_V22
@@ -7,7 +8,7 @@
 import type {Listing} from '../data/listings';
 import JoyCashFlowTableV38 from './JoyCashFlowTableV38.astro';
 import {localizeListing} from '../data/listing-translations';
-import {calculateInvestment, hasPublishedUnitInvestment} from '../../public/js/joyjoy-investment-model.js';
+import {calculatePropertyInvestment, hasPublishedUnitInvestment} from '../../public/js/joyjoy-investment-model.js';
 const {listing:rawListing,lang='ru'}=Astro.props as {listing:Listing;lang:'ru'|'uz'|'en'};
 const p=rawListing as any;
 const listing=localizeListing(rawListing,lang);
@@ -35,7 +36,7 @@ const million=(n:number)=>(n<0?'−':'')+'$'+(Math.abs(n)/1e6).toLocaleString(lo
 const pct=(n:number|null)=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleString(locale,{maximumFractionDigits:2})+'%':'—';
 const stored=Array.isArray(p.units)?p.units:[];
 const rawUnits=stored.length?stored.filter((u:any)=>u.published!==false):[{id:'whole-property',floor:'—',area:p.area,pricePerSqm:p.priceUsd!=null&&p.area>0?p.priceUsd/p.area:null,investment:p.investment,published:p.published!==false}];
-const units=rawUnits.map((u:any,i:number)=>{const m=u.investment;const eligible=m?.published===true&&hasPublishedUnitInvestment(u);const r=eligible?calculateInvestment({...m,propertyTaxArea:u.area,taxCity:p.city}):null;return {u,i,m,r:r?.ok?r:null};});
+const units=rawUnits.map((u:any,i:number)=>{const m=u.investment;const eligible=m?.published===true&&hasPublishedUnitInvestment(u);const r=eligible?calculatePropertyInvestment(m,u.area,p.city):null;return {u,i,m,r:r?.ok?r:null};});
 const hasCalc=units.some((x:any)=>!!x.r);
 const modelUnits=units.filter((x:any)=>!!x.r);
 function params(x:any){const m=x.m,r=x.r;const rentUnit=(m.rentCurrency||'USD')+'/m²/'+(lang==='ru'?'мес.':lang==='uz'?'oy':'mo.');return [[c.purchase,dollar(m.purchasePrice)],[fin.initial,dollar(r.totalInvestment)],[c.sale,dollar(r.salePrice)],[fin.net,dollar(r.annualNet)],[c.area,num(m.lettableArea)+' m²'],...(m.mezzanineArea>0?[[c.mezz,num(m.mezzanineArea)+' m²']]:[]),[c.rent,num(m.monthlyRent)+' '+rentUnit],...(m.mezzanineArea>0?[[c.mezzRent,num(m.mezzanineRent)+' '+rentUnit]]:[]),[c.occ,pct(m.occupancy)],[m.rentCurrency==='UZS'?fin.growthUZS:fin.growthUSD,pct(m.annualRentGrowth)],...(m.rentCurrency==='UZS'?[[fin.fxRate,num(m.usdUzs)],[fin.devaluation,pct(m.uzsDevaluation)]]:[]),[c.hold,num(r.holdYears)+' '+c.years],[c.cap,pct(m.exitCapRate)],...(m.fitOutCosts>0?[[c.fit,dollar(m.fitOutCosts)]]:[]),...(m.capex>0?[[c.capex,dollar(m.capex)]]:[]),...(m.annualExpenses>0?[[c.expense,dollar(m.annualExpenses)]]:[])];}

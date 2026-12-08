@@ -1,21 +1,10 @@
-import { calculateInvestment, hasPublishedInvestment, hasPublishedUnitInvestment } from '../../public/js/joyjoy-investment-model.js';
+import { publishedPropertyInvestments } from '../../public/js/joyjoy-investment-model.js';
 
 // Metadata for the catalog card. Financial formulas remain in the existing model.
 export function buildJoyCardMeta(property) {
-  const enabled = property.showProjects === true;
-  const models = [];
-  if (enabled) {
-    if (hasPublishedInvestment(property)) {
-      const result = calculateInvestment(property.investment);
-      if (result.ok && Number.isFinite(result.irrPercent) && Number.isFinite(result.netProfit)) models.push(result);
-    }
-    for (const unit of property.units || []) {
-      if (!hasPublishedUnitInvestment(unit)) continue;
-      const result = calculateInvestment(unit.investment);
-      if (result.ok && Number.isFinite(result.irrPercent) && Number.isFinite(result.netProfit)) models.push(result);
-    }
-  }
-  models.sort((a, b) => b.irrPercent - a.irrPercent || b.netProfit - a.netProfit);
+  // JOY2_V47_FINANCE_CORE
+  const models=publishedPropertyInvestments(property);
+  const enabled=models.length>0;
   const units = Array.isArray(property.units) ? property.units.filter(u => u.published !== false) : [];
   const areas = units.map(u => Number(u.area)).filter(n => Number.isFinite(n) && n > 0);
   const prices = units.map(u => Number(u.pricePerSqm)).filter(n => Number.isFinite(n) && n > 0);

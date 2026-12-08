@@ -1,7 +1,7 @@
 ---
 // JOYJOY_LOOPNET_CATALOG_V5
 import { listings as availableListings } from '../data/listings';
-import {isPublishedProject,calculateInvestment,hasPublishedInvestment,hasPublishedUnitInvestment} from '../../public/js/joyjoy-investment-model.js';
+import {isPublishedProject,publishedPropertyInvestments,bestPublishedPropertyInvestment} from '../../public/js/joyjoy-investment-model.js';
 import {investmentCopy} from '../../public/js/joyjoy-investment-copy.js';
 import { localizeListing } from '../data/listing-translations';
 import JoyIcon from './JoyIcon.astro';
@@ -22,26 +22,10 @@ const sourceListings = availableListings.filter(item=>category?(category==='inve
 const joyCardMatchData = sourceListings.map(buildJoyCardMeta);
 const unitMinPrice=(p)=>{const prices=(p.units||[]).filter(u=>u.published!==false).map(u=>Number(u.area)*Number(u.pricePerSqm)).filter(v=>Number.isFinite(v)&&v>0);return prices.length?Math.min(...prices):p.priceUsd??null;}; // JOY2_V238
 const unitAreaRange=(p)=>{const areas=(p.units||[]).filter(u=>u.published!==false).map(u=>Number(u.area)).filter(v=>Number.isFinite(v)&&v>0);return areas.length?Math.min(...areas).toLocaleString('ru-RU')+' – '+Math.max(...areas).toLocaleString('ru-RU'):null;}; // JOY2_V238
-const projectIrr=(p)=>{const m=(p.units||[]).filter(u=>u.investment?.published).map(u=>calculateInvestment(u.investment)).filter(r=>r.ok&&r.irrPercent!==null).map(r=>r.irrPercent);if(!m.length&&p.investment){const r=calculateInvestment(p.investment);if(r.ok&&r.irrPercent!==null)m.push(r.irrPercent);}return m.length?Math.min(...m).toFixed(1)+(m.length>1?'–'+Math.max(...m).toFixed(1):'')+'%':'—';};
-
-/* JOY2_SINGLE_CATALOG_INVEST_V1 */
-const joy2BestInvestment = (p) => {
- if(!isPublishedProject(p))return null;
- const models=[];
- for(const u of p.units||[]){if(!hasPublishedUnitInvestment(u))continue;const r=calculateInvestment({...u.investment,propertyTaxArea:Number(u.area)>0?Number(u.area):u.investment.lettableArea,taxCity:p.city});if(r.ok&&Number.isFinite(r.irrPercent))models.push(r);}
- if(hasPublishedInvestment(p)){const r=calculateInvestment(p.investment);if(r.ok&&Number.isFinite(r.irrPercent))models.push(r);}
- models.sort((a,b)=>b.irrPercent-a.irrPercent||b.netProfit-a.netProfit);
- return models[0]||null;
-};
-
-const investmentRanking=(p)=>{
- if(!isPublishedProject(p))return {irr:'',profit:''};
- const results=[];
- for(const u of (p.units||[])){if(u.published===false||u.investment?.published!==true)continue;const r=calculateInvestment(u.investment);if(r.ok&&Number.isFinite(r.irrPercent))results.push(r);}
- if(p.investment?.published===true){const r=calculateInvestment(p.investment);if(r.ok&&Number.isFinite(r.irrPercent))results.push(r);}
- results.sort((a,b)=>b.irrPercent-a.irrPercent||(b.netProfit||0)-(a.netProfit||0));
- return results.length?{irr:String(results[0].irrPercent),profit:String(results[0].netProfit||0)}:{irr:'',profit:''};
-};
+// JOY2_V47_FINANCE_CORE: every catalog surface uses the same published unit and context.
+const projectIrr=(p)=>{const values=publishedPropertyInvestments(p).map(r=>r.irrPercent);return values.length?Math.min(...values).toFixed(1)+(values.length>1?'–'+Math.max(...values).toFixed(1):'')+'%':'—';};
+const joy2BestInvestment=bestPublishedPropertyInvestment;
+const investmentRanking=(p)=>{const r=bestPublishedPropertyInvestment(p);return r?{irr:String(r.irrPercent),profit:String(r.netProfit)}:{irr:'',profit:''};};
 // JOY2_CONTACTS_TELEGRAM_V2: URLs read only from property contact fields.
 const joy2TgHref=(property:any):string=>{
  const raw=String(property?.contacts?.telegram||property?.telegramUrl||property?.telegram||'').trim();
@@ -71,12 +55,7 @@ const areaNeedsCheck = (index: number) => sourceListings[index].features.some(fe
 const numberLocale = lang === 'ru' ? 'ru-RU' : lang === 'uz' ? 'uz-UZ' : 'en-US';
 const categoryCount=(type:string)=>sourceListings.filter(item=>item.type===type).length;
 // JOY2_ARCA_INVEST_V3
-const joyCardInvestment=(listing)=>{
- const valid=(m)=>{if(!m||m.published!==true)return null;try{const r=calculateInvestment(m);return r&&r.ok?r:null;}catch{return null;}};
- const units=(listing.units||[]).filter(u=>u.published!==false).map(u=>valid(u.investment)).filter(Boolean);
- const results=units.length?units:[valid(listing.investment)].filter(Boolean);
- return {count:results.length,model:results.length===1?results[0]:null};
-};
+const joyCardInvestment=(listing)=>{const results=publishedPropertyInvestments(listing);return {count:results.length,model:results.length===1?results[0]:null};};
 const joyCardInvestments=sourceListings.map(joyCardInvestment);
 const joyCardProfit=(n)=>{if(!Number.isFinite(n))return '—';const magnitude=Math.round(Math.abs(n)).toLocaleString('en-US');return (n<0?'−':'')+'$'+magnitude;};
 const joyCardIrr=(n)=>Number.isFinite(n)?n.toLocaleString(numberLocale,{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
@@ -115,28 +94,11 @@ const joy2V126CardPrice=(p)=>{
  const total=Number.isFinite(whole)&&whole>0?whole:computed;
  return Number.isFinite(total)&&total>0?'$'+Math.round(total).toLocaleString('en-US'):copy.price;
 };
-const cardFinance=(p)=>{if(p.insestproject!==true)return null;const candidates=[];for(const u of p.units||[]){if(!hasPublishedUnitInvestment(u))continue;const r=calculateInvestment(u.investment);if(r.ok)candidates.push(r);}if(!candidates.length&&hasPublishedInvestment(p)){const r=calculateInvestment(p.investment);if(r.ok)candidates.push(r);}if(!candidates.length)return null;candidates.sort((a,b)=>(Number.isFinite(b.irrPercent)?b.irrPercent:-Infinity)-(Number.isFinite(a.irrPercent)?a.irrPercent:-Infinity)||(Number(b.netProfit)||0)-(Number(a.netProfit)||0));return candidates[0];};
+const cardFinance=bestPublishedPropertyInvestment;
 // OpenFreeMap requires no API key. Unverified coordinates are never invented.
 
 // JOY2_UNIFIED_CARDS_V1: card data follows published model values and admin investment toggle.
-const joy2UnifiedCardDataV1 = sourceListings.map(p => {
- const isInvestment = p.insestproject === true;
- const candidates = [];
- if(isInvestment){
-   if(Array.isArray(p.units) && p.units.length){
-     for(const u of p.units){
-       if(u.published===false || u.investment?.published!==true)continue;
-       const r=calculateInvestment(u.investment);
-       if(r.ok && Number.isFinite(r.irrPercent) && Number.isFinite(r.netProfit))candidates.push(r);
-     }
-   }else if(p.investment?.published===true){
-     const r=calculateInvestment(p.investment);
-     if(r.ok && Number.isFinite(r.irrPercent) && Number.isFinite(r.netProfit))candidates.push(r);
-   }
- }
- candidates.sort((a,b)=>(b.irrPercent-a.irrPercent)||(b.netProfit-a.netProfit));
- return {slug:p.slug,investment:isInvestment&&candidates.length>0,irr:candidates[0]?.irrPercent??null,profit:candidates[0]?.netProfit??null,status:p.status??null};
-});
+const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedPropertyInvestment(p);return {slug:p.slug,investment:!!r,irr:r?.irrPercent??null,profit:r?.netProfit??null,status:p.status??null};});
 
 ---
 <header class:list={["jj-sitebar",{"jj-ref-header":!projects,"jj-project-header":projects}]} data-joy2-final-header><div class="jj-shell jj-sitebar-in">
@@ -243,7 +205,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
 {projects&&<script type="application/json" id="jj-project-fx-data" set:html={JSON.stringify(sourceListings.filter(isPublishedProject).map(x=>({slug:x.slug,investment:x.investment}))).replace(/</g,'\\u003c')}></script>}
 {projects&&<script src="/js/joyjoy-project-fx.js" type="module"></script>}
 <script type="application/json" id="joy2-unified-card-data-v1" set:html={JSON.stringify(joy2UnifiedCardDataV1).replace(/</g,"\u003c")}></script>
-<script type="application/json" id="jj-hero-investment-ranks" set:html={JSON.stringify(Object.fromEntries(sourceListings.map(p=>{const selected=p.insestproject===true||(p.insestproject===undefined&&p.showProjects===true);const valid=selected&&isPublishedProject({...p,insestproject:true,showProjects:true});let highest=null; if(valid){const models=[...(Array.isArray(p.units)?p.units.filter(u=>u.published!==false&&u.investment?.published===true).map(u=>({...u.investment,propertyTaxArea:u.area,taxCity:p.city})):[]),...(p.investment?.published===true?[p.investment]:[])];for(const m of models){const r=calculateInvestment(m);if(r.ok&&Number.isFinite(r.irrPercent)&&(!highest||r.irrPercent>highest.irr||(r.irrPercent===highest.irr&&(r.netProfit||0)>highest.profit)))highest={irr:r.irrPercent,profit:r.netProfit||0}}}return [p.slug,{investment:!!valid,irr:highest?.irr??null,profit:highest?.profit??null}]}))).replace(/</g,'\u003c')}></script>
+<script type="application/json" id="jj-hero-investment-ranks" set:html={JSON.stringify(Object.fromEntries(sourceListings.map(p=>{const r=bestPublishedPropertyInvestment(p);return [p.slug,{investment:!!r,irr:r?.irrPercent??null,profit:r?.netProfit??null}]}))).replace(/</g,'\\u003c')}></script>
 <script type="application/json" id="jj-map-data" set:html={JSON.stringify(mapData).replace(/</g,'\\u003c')}></script>
 <script type="application/json" id="jj-i18n-data" set:html={JSON.stringify({found:copy.found,mapMissing:copy.mapMissing,mapFailed:copy.mapFailed,noCoords:labels.mapHelp,price:copy.price,detail:copy.detail,total:listings.length,lang})}></script>
 <script is:inline>

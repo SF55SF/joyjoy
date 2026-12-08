@@ -1,11 +1,12 @@
 ---
+// JOY2_V47_FINANCE_CORE
 import BaseLayout from '../layouts/BaseLayout.astro';
 import JoyEditorialHeader from './JoyEditorialHeader.astro';
 import JoyEditorialFooter from './JoyEditorialFooter.astro';
 import '../styles/joy2-editorial-v265.css';
 import { publicCatalog } from '../lib/joy2-public-catalog';
 import { listings } from '../data/listings';
-import { calculateInvestment,hasPublishedInvestment,hasPublishedUnitInvestment } from '../../public/js/joyjoy-investment-model.js';
+import { calculatePropertyInvestment,hasPublishedInvestment,hasPublishedUnitInvestment } from '../../public/js/joyjoy-investment-model.js';
 import { analyticsStats,TYPES,sortedRows,formatNumber,rangeText,percent } from '../lib/joy2-analytics-v266.js';
 const {lang='ru'}=Astro.props;
 const copy={
@@ -16,7 +17,7 @@ const copy={
 const locale=lang==='ru'?'ru-RU':lang==='uz'?'uz-UZ':'en-US';
 const base=lang==='ru'?'/':'/'+lang+'/';
 const valid=(v)=>typeof v==='number'&&Number.isFinite(v)&&v>0?v:null;
-const modelMetrics=(m,area,city,enabled)=>{if(!enabled)return {payback:null,irr:null};const r=calculateInvestment({...m,propertyTaxArea:area,taxCity:city});return {payback:r.ok?valid(r.paybackYears):null,irr:r.ok&&typeof r.irrPercent==='number'&&Number.isFinite(r.irrPercent)?r.irrPercent:null};};
+const modelMetrics=(m,area,city,enabled)=>{if(!enabled)return {payback:null,irr:null};const r=calculatePropertyInvestment(m,area,city);return {payback:r.ok?valid(r.paybackYears):null,irr:r.ok&&typeof r.irrPercent==='number'&&Number.isFinite(r.irrPercent)?r.irrPercent:null};};
 const catalog=publicCatalog();
 const sources=new Map(listings.map(p=>[p.slug,p]));
 // Only public, derived numeric data crosses the server/client boundary. No source notes or financial model inputs.

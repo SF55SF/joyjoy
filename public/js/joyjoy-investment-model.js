@@ -120,6 +120,17 @@ export function isPublishedProject(property) {
  // Compatibility for previously published legacy properties until their first unit is saved.
  return property?.insestproject===true && hasPublishedInvestment(property);
 }
+// JOY2_V47_FINANCE_CORE: canonical property context and catalog selection. No change to tax, exit or cash flow formulas.
+export function calculatePropertyInvestment(model,area,city){
+ const taxArea=Number(area);return calculateInvestment({...model,...(Number.isFinite(taxArea)&&taxArea>0?{propertyTaxArea:taxArea}:{}),...(typeof city==='string'&&city.trim()?{taxCity:city}:{})});
+}
+export function publishedPropertyInvestments(property){
+ if(!property||property.insestproject===false||!isPublishedProject(property))return [];
+ const units=Array.isArray(property.units)?property.units:[];
+ const results=units.length?units.filter(hasPublishedUnitInvestment).map(u=>calculatePropertyInvestment(u.investment,u.area,property.city)):[calculatePropertyInvestment(property.investment,property.area,property.city)];
+ return results.filter(r=>r.ok&&Number.isFinite(r.irrPercent)&&Number.isFinite(r.netProfit)).sort((a,b)=>b.irrPercent-a.irrPercent||b.netProfit-a.netProfit);
+}
+export const bestPublishedPropertyInvestment=property=>publishedPropertyInvestments(property)[0]??null;
 function validDate(s) {return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s+'T00:00:00Z')) && new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;}
 export function validateProperty(p) {
   const errors=[];

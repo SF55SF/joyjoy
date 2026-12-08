@@ -1,10 +1,11 @@
 ---
+// JOY2_V47_FINANCE_CORE
 import JoyCashFlowTableV38 from './JoyCashFlowTableV38.astro';
 // JOY2_INVESTMENT_DIRECTORY_V19: read-only view of property/unit investments.
 // It never calculates alternative financial figures or saves anything.
 import {listings as allListings} from '../data/listings';
 import {localizeListing} from '../data/listing-translations';
-import {calculateInvestment} from '../../public/js/joyjoy-investment-model.js';
+import {calculatePropertyInvestment} from '../../public/js/joyjoy-investment-model.js';
 const lang = (Astro.props.lang ?? 'ru') as 'ru'|'uz'|'en';
 const locale=lang==='ru'?'ru-RU':lang==='uz'?'uz-UZ':'en-US';
 const copy={
@@ -19,14 +20,14 @@ for(const original of allListings){
  for(const [i,u] of units.entries()){
   const model=u?.investment;
   if(!model||model.published!==true||u.published===false)continue;
-  const result=calculateInvestment({...model,propertyTaxArea:Number(u.area)>0?Number(u.area):model.lettableArea,taxCity:original.city});
+  const result=calculatePropertyInvestment(model,u.area,original.city);
   if(!result.ok)continue;
   const name=[u.block?`${lang==='en'?'Block':lang==='uz'?'Blok':'Блок'} ${u.block}`:'',u.number||u.id||''].filter(Boolean).join(' · ')||`${lang==='en'?'Unit':lang==='uz'?'Xona':'Помещение'} ${i+1}`;
   rows.push({id:`${original.slug}-unit-${i}`,property:p,raw:original,unit:u,name,model,result,area:Number(u.area)||Number(model.lettableArea)||0,status:u.tenancyStatus||original.tenancyStatus||'',price:Number(model.purchasePrice)||Number(u.area)*Number(u.pricePerSqm)||0});
  }
  if(original.investment?.published===true&&original.insestproject===true){
   const model=original.investment;
-  const result=calculateInvestment({...model,propertyTaxArea:Number(original.area)||model.lettableArea,taxCity:original.city});
+  const result=calculatePropertyInvestment(model,original.area,original.city);
   if(result.ok)rows.push({id:`${original.slug}-property`,property:p,raw:original,unit:null,name:'',model,result,area:Number(model.lettableArea)||Number(original.area)||0,status:original.tenancyStatus||'',price:Number(model.purchasePrice)||0});
  }
 }
