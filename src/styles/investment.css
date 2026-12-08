@@ -5664,3 +5664,10 @@ html body:has(>main.joy2-home-video-v25)>header.jj-ref-header{opacity:var(--joy2
   padding-bottom:12px!important;
  }
 }
+
+/* JOY2_HOME_VIDEO_V34 — the native scroll and clip share a single spring. */
+html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{
+ transform:translate3d(0,var(--joy34-shift,0px),0)!important;
+ will-change:transform,clip-path;
+}
+@media(prefers-reduced-motion:reduce){html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{will-change:auto;}}
