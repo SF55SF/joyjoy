@@ -113,3 +113,19 @@ html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > summary::before,ht
  html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy){flex-wrap:wrap!important;}
  html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy{flex:0 1 auto!important;text-align:left!important;}
 }
+
+
+/* JOY2_V53_HERO_COMPACT: natural content height, only the featured home card. */
+html body main.joy2-home-video-v25 > .jj-ref-hero > .jj-hero-stage-v6[data-joy2-lead] .jj-hero-slide-v6 > .joy2-featured-lead-card {
+ height:auto!important;min-height:0!important;max-height:none!important;block-size:auto!important;min-block-size:0!important;max-block-size:none!important;flex:0 0 auto!important;
+}
+html body main.joy2-home-video-v25 > .jj-ref-hero > .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card > .jj-property-card-main {
+ height:auto!important;min-height:0!important;max-height:none!important;block-size:auto!important;min-block-size:0!important;max-block-size:none!important;flex:0 0 auto!important;grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important;justify-content:normal!important;gap:6px!important;
+}
+html body main.joy2-home-video-v25 > .jj-ref-hero > .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card > .jj-property-card-main > :is(.jj-card-overline,h3,.jj-property-summary,.jj-canonical-address,.jj-property-address,.jj-canonical-bottom,.jj-u-bottom,.jj-match-bottom,.joy2-lead-form),
+html body main.joy2-home-video-v25 > .jj-ref-hero > .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .jj-canonical-address > .jj-property-address {
+ height:auto!important;min-height:0!important;max-height:none!important;block-size:auto!important;min-block-size:0!important;max-block-size:none!important;
+}
+html body main.joy2-home-video-v25 > .jj-ref-hero > .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form {
+ grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important;margin-block:6px 2px!important;gap:8px!important;
+}

@@ -46,7 +46,7 @@
   const vh=root.clientHeight||innerHeight;
   if(!h||document.hidden)return false;
   const rect=layer.getBoundingClientRect(),edge=space.getBoundingClientRect().bottom;
-  const bottom=Math.min(edge,rect.top+rect.height*(1-clamp((1-progress)*filmTop/h)));
+  const bottom=desktop.matches?Math.min(edge,rect.top+rect.height*(1-clamp((1-progress)*filmTop/h))):Math.min(edge,rect.bottom);
   return bottom>Math.max(0,rect.top)&&rect.top<vh;
  }
  // Playback is independent of the reduced-motion scroll-animation preference.
@@ -117,7 +117,17 @@
  function clipFilm(){
   if(!h)return;
   const rect=layer.getBoundingClientRect(),edge=space.getBoundingClientRect().bottom;
+  // JOY2_V53_MOBILE_FILM_BOUNDARY: the document moves the film, the spring reveals height only.
   const p=progress,inset=desktop.matches?3.5*(1-ease(p)):3.5;
+  if(!desktop.matches){
+   put(layer,'--joy532-mobile-inset',inset.toFixed(4)+'%');
+   const natural=h*(1-clamp((1-p)*filmTop/h));
+   const visible=Math.max(0,Math.min(natural,edge-rect.top));
+   put(layer,'--joy53-mobile-visible-height',px(visible/scale));
+   layer.toggleAttribute('data-joy53-mobile-hidden',visible<=0||Math.min(edge,rect.top+visible)<=0);
+   return;
+  }
+  layer.removeAttribute('data-joy53-mobile-hidden');
   const bottom=edge<=0?1:boundedClip(clamp((1-p)*filmTop/h),rect.top,rect.height,edge);
   put(layer,'--joy27-clip',`inset(0 ${inset.toFixed(4)}% ${(bottom*100).toFixed(4)}% ${inset.toFixed(4)}%)`);
  }
@@ -137,7 +147,7 @@
    if(Math.abs(target-visualScroll)<.25&&Math.abs(velocity)<1){visualScroll=target;velocity=0;}
   }
   progress=clamp(visualScroll/Math.max(1,filmTop));
-  put(layer,'--joy34-shift',px(-visualScroll/scale));
+  put(layer,'--joy34-shift',px(desktop.matches?-visualScroll/scale:0));
   // As in the reference, the desktop side edges reach full width early.
   // The vertical reveal continues afterwards; mobile never changes width.
   const p=progress,alpha=1-ease(clamp((p-.08)/.84));

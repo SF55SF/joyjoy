@@ -66,7 +66,7 @@
  // No consent prompt or third-party scripts until a valid measurement ID is configured.
  if(ga||ads||ymId){
   const copy={ru:['Разрешить аналитику и измерение рекламы Google','Отключить аналитику и измерение рекламы Google'],uz:['Google tahlili va reklama o‘lchoviga ruxsat berish','Google tahlili va reklama o‘lchovini o‘chirish'],en:['Allow Google analytics and ad measurement','Disable Google analytics and ad measurement']}[lang]||['Allow Google analytics and ad measurement','Disable Google analytics and ad measurement'];
-  const providers=[...(ga||ads?['Google']:[]),...(ymId?['Яндекс / Yandex']:[])].join(' + ');
+  const providers=[...(ga||ads?['Google']:[]),...(ymId?['Yandex']:[])].join(' + ');
   const labels=ymId?({ru:['Разрешить аналитику и измерение рекламы: '+providers,'Отключить аналитику и измерение рекламы: '+providers],uz:['Tahlil va reklama o‘lchoviga ruxsat: '+providers,'Tahlil va reklama o‘lchovini o‘chirish: '+providers],en:['Allow analytics and ad measurement: '+providers,'Disable analytics and ad measurement: '+providers]}[lang]||['Allow analytics: '+providers,'Disable analytics: '+providers]):copy;
   const btn=document.createElement('button');btn.type='button';btn.className='joy2-measurement-consent';btn.style.cssText='font:inherit;font-size:12px;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:8px;';
   const sync=()=>{btn.textContent=labels[consent?1:0];btn.setAttribute('aria-pressed',String(consent));};sync();

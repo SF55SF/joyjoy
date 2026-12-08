@@ -5703,3 +5703,21 @@ html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{position:fixed!im
  html body[data-joy522-home] > main.joy2-home-video-v25 > #joy2-video-space-v25{height:var(--joy522-initial-tail,50svh);}
  html body[data-joy522-home][data-joy2-desktop-fit-v16] > main.joy2-home-video-v25 > .jj-ref-hero > .joy2-hero-reserve-v52:empty{display:block!important;grid-column:2!important;grid-row:1!important;width:390px!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important;}
 }
+
+
+/* JOY2_V53_MOBILE_FILM_BOUNDARY: document-anchored overflow window, no floating fixed video. */
+@media(max-width:999px){
+ html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{
+  position:absolute!important;inset:var(--joy27-film-top,50svh) var(--joy532-mobile-inset,3.5%) auto var(--joy532-mobile-inset,3.5%)!important;
+  width:auto!important;height:var(--joy53-mobile-visible-height,50svh)!important;
+  transform:none!important;clip-path:none!important;overflow:hidden!important;will-change:auto!important;
+  background:#FAF6F2!important;
+ }
+ html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25>video{
+  width:107.52688172%!important;height:var(--joy27-film-height,100svh)!important;
+  margin:0 0 0 -3.76344086%!important;max-width:none!important;max-height:none!important;
+  object-fit:cover;object-position:center top;
+ }
+ html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25[data-joy53-mobile-hidden]{visibility:hidden!important;}
+ html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25[data-joy53-mobile-hidden]>video{visibility:hidden!important;}
+}
