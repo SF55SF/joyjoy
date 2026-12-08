@@ -293,7 +293,7 @@
     let centerPending=false;
     function centerLead(){
       centerPending=false;
-      if(!desktopCenter.matches){stage.style.removeProperty('top');return;}
+      if(!desktopCenter.matches){stage.style.removeProperty('top');stage.style.removeProperty('left');return;}
       const card=stage.querySelector('.jj-hero-slide-v6:not([hidden]) > .joy2-featured-lead-card');
       if(!card)return;
       stage.style.setProperty('position','relative','important');
@@ -301,6 +301,21 @@
       const header=document.querySelector('header.jj-ref-header');
       const h=hero.getBoundingClientRect(), c=card.getBoundingClientRect();
       const top=header?header.getBoundingClientRect().top:h.top;
+      /* JOY2_HERO_HORIZONTAL_CENTER_V5 — actual CTA and Hero edges, CSS zoom aware. */
+      stage.style.setProperty('left','0px','important');
+      const investment=hero.querySelector('#joy2-hero-invest-cta-v11');
+      if(investment){
+        const button=investment.getBoundingClientRect();
+        const cardBox=card.getBoundingClientRect();
+        const heroRight=Math.min(h.right,document.documentElement.clientWidth);
+        const gap=heroRight-button.right;
+        const scale=stage.offsetWidth?stage.getBoundingClientRect().width/stage.offsetWidth:1;
+        // Preserve current layout if two safe 16px gutters cannot fit.
+        if(button.width>0&&gap>=cardBox.width+32&&Number.isFinite(scale)&&scale>0){
+          const shift=(button.right+heroRight-cardBox.left-cardBox.right)/2;
+          if(Number.isFinite(shift))stage.style.setProperty('left',(shift/scale).toFixed(2)+'px','important');
+        }
+      }
       const edge=16;
       const screenBottom=Math.min(h.bottom,top+document.documentElement.clientHeight);
       // On short screens keep the natural flow; never crop the card to fit.
@@ -315,7 +330,7 @@
     window.addEventListener('pageshow',queueCenter);
     desktopCenter.addEventListener('change',queueCenter);
     if(typeof ResizeObserver==='function'){
-      const observer=new ResizeObserver(queueCenter);observer.observe(hero);observer.observe(stage);
+      const observer=new ResizeObserver(queueCenter);observer.observe(hero);observer.observe(stage);const investment=hero.querySelector('#joy2-hero-invest-cta-v11');if(investment)observer.observe(investment);
       const header=document.querySelector('header.jj-ref-header');if(header)observer.observe(header);
     }
     document.fonts?.ready.then(queueCenter);
