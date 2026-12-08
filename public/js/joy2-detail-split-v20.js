@@ -1,4 +1,4 @@
-/* JOY2_DETAIL_GLASS_V22 */
+/* JOY2_DETAIL_GLASS_V23 */
 (()=>{
  const root=document.querySelector('[data-j2sp]');if(!root)return;
  const left=root.querySelector('.j2sp-left'),photo=root.querySelector('[data-j2sp-photo]');
@@ -8,9 +8,10 @@
  function bounds(){
   if(mobile.matches||!left||!brand||!title)return;
   const r=left.getBoundingClientRect(),b=brand.getBoundingClientRect(),t=title.getBoundingClientRect();
-  const top=Math.max(r.height*.12,b.bottom-r.top+10),bottom=Math.max(r.height*.26,r.bottom-t.top+10);
-  // Keep enough space to scroll even on short displays and unusually long titles.
-  const usable=Math.max(0,r.height-260),factor=Math.min(1,usable/Math.max(1,top+bottom));
+  // Use the actual header and title geometry, not a fixed percentage of the screen.
+  const top=Math.max(10,b.bottom-r.top+8),bottom=Math.max(10,r.bottom-t.top+8);
+  // Keep a usable viewport on short screens. The content remains scrollable.
+  const usable=Math.max(0,r.height-220),factor=Math.min(1,usable/Math.max(1,top+bottom));
   left.style.setProperty('--j2sp-glass-top',Math.round(top*factor)+'px');
   left.style.setProperty('--j2sp-glass-bottom',Math.round(bottom*factor)+'px');
  }

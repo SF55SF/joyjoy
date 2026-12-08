@@ -2,6 +2,7 @@
 // JOY2_DETAIL_SPLIT_V20 — isolated detail layout; existing model is unchanged.
 // JOY2_DETAIL_REFINEMENT_V21
 // JOY2_DETAIL_GLASS_V22
+// JOY2_DETAIL_GLASS_V23
 import type {Listing} from '../data/listings';
 import {localizeListing} from '../data/listing-translations';
 import {calculateInvestment, hasPublishedUnitInvestment} from '../../public/js/joyjoy-investment-model.js';
@@ -41,7 +42,7 @@ const hasMap=typeof p.lat==='number'&&typeof p.lng==='number'&&Number.isFinite(p
 const mapData=hasMap?[{slug:listing.slug,title:listing.title,lat:p.lat,lng:p.lng,area:listing.area,price:listing.priceUsd,image:heroImage||'',url:base+'listing/'+listing.slug+'/',address:[listing.city,address].filter(Boolean).join(' · ')}]:[];
 const pdfMeta=JSON.stringify({title:listing.title,address:[listing.city,address].filter(Boolean).join(' · '),contact:{name,phone,telegram:tg}}).replace(/</g,'\\u003c');
 ---
-<link rel="stylesheet" href="/css/joy2-detail-split-v20.css?v=22" />
+<link rel="stylesheet" href="/css/joy2-detail-split-v20.css?v=23" />
 <main class="j2sp" data-j2sp>
   <section class="j2sp-left" aria-label={title}>
     <div class="j2sp-photo" data-j2sp-photo>
@@ -51,28 +52,28 @@ const pdfMeta=JSON.stringify({title:listing.title,address:[listing.city,address]
       <div class="j2sp-title"><h1>{title}</h1><p>{listing.city}</p><small>{address}</small></div>
     </div>
     {modelUnits.map((x:any)=>{const g=chart(x.r);const metrics=[[ 'IRR',pct(x.r.irrPercent)],[c.purchase,million(x.m.purchasePrice)],[c.sale,million(x.r.salePrice)],[c.profit,million(x.r.netProfit)]];return <section class="j2sp-finance" data-j2sp-finance={x.i} data-joy2-new-finance data-print-unit={`${c.floor} ${x.u.floor||'—'} · ${num(x.u.area)} m²`} hidden aria-label={c.report}>
-      <div class="j2sp-fin-top"><span>{title} · {num(x.u.area)} m²</span><button type="button" data-j2sp-close>{c.close}</button></div>
-      <h2>{c.report}</h2><div class="j2sp-fin-metrics">{metrics.map(([k,v])=><div><small>{k}</small><strong>{v}</strong></div>)}</div>
+      <div class="j2sp-fin-top"><div class="j2sp-fin-title"><h2>{c.report}</h2><span>{title} · {num(x.u.area)} m²</span></div><button type="button" data-j2sp-close>{c.close}</button></div>
+      <div class="j2sp-fin-metrics">{metrics.map(([k,v])=><div><small>{k}</small><strong>{v}</strong></div>)}</div>
       <div class="j2sp-payback-wrap"><dl class="j2sp-payback"><dt>{extra.payback}</dt><dd>{payback(x.r)}</dd></dl><p>{extra.payNote}</p></div>
-      <div class="j2sp-chart"><div class="j2sp-chart-heading"><span>{c.flow}</span><small>{x.m.holdYears} {c.years}</small></div>
+      <div class="j2sp-fin-body"><div class="j2sp-chart"><div class="j2sp-chart-heading"><span>{c.flow}</span><small>{x.m.holdYears} {c.years}</small></div>
         <svg viewBox="0 0 720 264" role="img" aria-label={c.flow}>
-          {g.ticks.map((v:number)=><g><line x1="52" x2="678" y1={g.Y(v)} y2={g.Y(v)} stroke={Math.abs(v)<1e-8?'#929994':'#e4e7e1'} stroke-width="1"/><text x="44" y={g.Y(v)+4} text-anchor="end" font-size="11" fill="#6a7176">{num(v)}</text></g>)}
+          {g.ticks.map((v:number)=><g><line x1="52" x2="678" y1={g.Y(v)} y2={g.Y(v)} stroke={Math.abs(v)<1e-8?'#929994':'#e4e7e1'} stroke-width="1"/><text x="44" y={g.Y(v)+4} text-anchor="end" font-size="15" fill="#4f5558">{num(v)}</text></g>)}
           <path d={g.area} fill="#2563eb" opacity="0.07"/><path d={g.d} stroke="#2563eb" stroke-width="2.8" fill="none" stroke-linejoin="round" />
-          {g.vals.map((v:number,i:number)=><g>{(i===0||i===g.vals.length-1)&&<circle cx={g.X(i)} cy={g.Y(v)} r="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>}{(g.vals.length<=13||i%Math.ceil((g.vals.length-1)/10)===0||i===g.vals.length-1)&&<text x={g.X(i)} y="246" text-anchor="middle" font-size="11" fill="#687075">{i}</text>}<title>{c.year} {i}: {dollar(v*1e6)}</title></g>)}
-          <text x="52" y="12" font-size="10" fill="#687075">{c.mill}</text>
+          {g.vals.map((v:number,i:number)=><g>{(i===0||i===g.vals.length-1)&&<circle cx={g.X(i)} cy={g.Y(v)} r="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>}{(g.vals.length<=13||i%Math.ceil((g.vals.length-1)/10)===0||i===g.vals.length-1)&&<text x={g.X(i)} y="246" text-anchor="middle" font-size="15" fill="#4f5558">{i}</text>}<title>{c.year} {i}: {dollar(v*1e6)}</title></g>)}
+          <text x="52" y="12" font-size="14" fill="#4f5558">{c.mill}</text>
         </svg>
       </div>
-      <h3>{c.input}</h3><dl class="j2sp-params">{params(x).map(([k,v])=><div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <div class="j2sp-fin-assumptions"><h3>{c.input}</h3><dl class="j2sp-params">{params(x).map(([k,v])=><div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div></div>
       {x.u.rentalStatusText&&<p class="j2sp-note">{x.u.rentalStatusText}</p>}
-      <details class="j2sp-details"><summary>{c.annual} · {c.thousand}</summary><div class="j2sp-flow-data">{x.r.cashFlows.map((v:number,i:number)=><div><span>{c.year} {i}{i===x.r.cashFlows.length-1?' · '+c.exit:''}</span><strong>{num(Math.round(v/1000))}</strong></div>)}</div></details>
-      <details class="j2sp-details"><summary>{c.tax}</summary><p>{c.taxText}</p>{x.m.sourceNote&&<p>{x.m.sourceNote}</p>}</details>
-      <p class="j2sp-note">{c.disclaimer}</p><button class="j2sp-pdf" type="button" data-jj-investment-print>{c.pdf}</button>
+      <div class="j2sp-fin-disclosures"><details class="j2sp-details"><summary>{c.annual} · {c.thousand}</summary><div class="j2sp-flow-data">{x.r.cashFlows.map((v:number,i:number)=><div><span>{c.year} {i}{i===x.r.cashFlows.length-1?' · '+c.exit:''}</span><strong>{num(Math.round(v/1000))}</strong></div>)}</div></details>
+      <details class="j2sp-details"><summary>{c.tax}</summary><p>{c.taxText}</p>{x.m.sourceNote&&<p>{x.m.sourceNote}</p>}</details></div>
+      <div class="j2sp-fin-foot"><p class="j2sp-note">{c.disclaimer}</p><button class="j2sp-pdf" type="button" data-jj-investment-print>{c.pdf}</button></div>
     </section>})}
   </section>
   <aside class="j2sp-right" data-j2sp-right>
     <nav class="j2sp-nav"><a class="j2sp-back" href={base+'#jj-object-'+listing.slug}>{c.back}</a><div class="j2sp-langs">{['ru','uz','en'].map(l=><a href={(l==='ru'?'/':'/'+l+'/')+'listing/'+listing.slug+'/'} lang={l} aria-current={lang===l?'page':undefined}>{l.toUpperCase()}</a>)}</div></nav>
     <div class="j2sp-content">
-      <div class="j2sp-status"><span>{c.status} —</span><strong>{listing.status?c[listing.status]:c.unknown}</strong></div>
+      <div class="j2sp-status"><span>{c.status} —</span><span>{listing.status?c[listing.status]:c.unknown}</span></div>
       <section class="j2sp-section"><h2>{c.units} ({units.length})</h2>
       {units.length?<table class="j2sp-table" data-calc={hasCalc?'yes':'no'}><thead><tr><th>{c.floor}</th><th>{c.area}</th><th>{c.rate}</th><th>{c.price}</th>{hasCalc&&<th>{c.calc}</th>}</tr></thead><tbody>
         {units.map((x:any)=><tr class:list={{'j2sp-invest-row':!!x.r}} data-j2sp-row={x.i}><td>{x.u.floor||'—'}</td><td>{num(x.u.area)} m²</td><td>{money(x.u.pricePerSqm)}</td><td>{money(Number(x.u.area)*Number(x.u.pricePerSqm))}</td>{hasCalc&&<td>{x.r&&<button type="button" class="j2sp-open" data-j2sp-open={x.i} aria-pressed="false">{c.open}</button>}</td>}</tr>)}
@@ -86,6 +87,6 @@ const pdfMeta=JSON.stringify({title:listing.title,address:[listing.city,address]
   </aside>
 </main>
 <script type="application/json" id="joy2-pdf-object-data" set:html={pdfMeta}></script>
-<script src="/js/joy2-detail-split-v20.js?v=22" defer></script>
+<script src="/js/joy2-detail-split-v20.js?v=23" defer></script>
 <script src="/js/joy2-investment-print.js?v=21" defer></script>
 {hasMap&&<><script type="application/json" id="jj-map-data" set:html={JSON.stringify(mapData).replace(/</g,'\\u003c')}></script><script type="application/json" id="jj-i18n-data" set:html={JSON.stringify({noCoords:extra.noMap,price:c.request,detail:c.desc,mapMissing:extra.noMap,mapFailed:extra.mapFailed})}></script><script src="/js/joyjoy-maplibre.js" defer></script></>}
