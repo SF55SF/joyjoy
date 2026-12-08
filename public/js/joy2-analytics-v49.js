@@ -72,5 +72,29 @@
   const sync=()=>{btn.textContent=labels[consent?1:0];btn.setAttribute('aria-pressed',String(consent));};sync();
   btn.addEventListener('click',()=>{consent=!consent;try{localStorage.setItem(consentKey,consent?'yes':'no');if(!consent)sessionStorage.removeItem(attributionKey);}catch{}sync();if(consent)start();else{if(started){if(ga||ads)window.gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});location.reload();}}});
   (document.querySelector('footer')||document.body).append(btn);start();
+  // JOY2_V49_2_CATALOG_CONSENT: show only in the catalog, never on the opening film.
+  const catalogSections=['catalog','catalog-results'].map(id=>document.getElementById?.(id)).filter(Boolean);
+  let choice='';try{choice=localStorage.getItem(consentKey)||'';}catch{}
+  if(!consent&&choice!=='no'&&catalogSections.length){
+   const words=({ru:{title:'Cookies',text:'Разрешите cookies для аналитики и оценки рекламы ('+providers+').',accept:'Принять',close:'Закрыть без согласия'},uz:{title:'Cookie fayllari',text:'Tahlil va reklama samaradorligini o‘lchash uchun cookie fayllariga ruxsat bering ('+providers+').',accept:'Qabul qilish',close:'Rozilik bermasdan yopish'},en:{title:'Cookies',text:'Allow cookies for analytics and ad measurement ('+providers+').',accept:'Accept',close:'Close without accepting'}})[lang]||{title:'Cookies',text:'Allow cookies for analytics and ad measurement ('+providers+').',accept:'Accept',close:'Close without accepting'};
+   const banner=document.createElement('aside');banner.className='joy2-catalog-consent-v492';banner.setAttribute('aria-label',words.title);banner.hidden=true;
+   banner.style.cssText='position:fixed;z-index:10000;left:50%;bottom:calc(12px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);width:min(760px,calc(100% - 24px));box-sizing:border-box;padding:12px 14px;align-items:center;gap:10px;flex-wrap:wrap;background:#f5f4ef;color:#242722;border:1px solid #dedfd6;border-radius:12px;box-shadow:0 6px 24px #0002;font:400 13px/1.4 Arial,sans-serif;display:none;';
+   const message=document.createElement('div');message.style.cssText='flex:1 1 205px;min-width:0;';
+   const title=document.createElement('strong');title.textContent=words.title;title.style.cssText='display:block;font-size:14px;margin-bottom:2px;';
+   const description=document.createElement('span');description.textContent=words.text;message.append(title,description);
+   const accept=document.createElement('button');accept.type='button';accept.textContent=words.accept;accept.style.cssText='font:600 13px/1.2 Arial,sans-serif;color:#20251c;background:#d3ed89;border:0;border-radius:8px;padding:11px 20px;min-height:44px;cursor:pointer;flex:1 0 auto;max-width:180px;';
+   const close=document.createElement('button');close.type='button';close.textContent='×';close.title=words.close;close.setAttribute('aria-label',words.close);close.style.cssText='font:400 24px/1 Arial,sans-serif;background:transparent;color:#454942;border:0;min-width:44px;min-height:44px;cursor:pointer;padding:0;';
+   banner.append(message,accept,close);document.body.append(banner);
+   let finished=false,observer=null;
+   function hide(){banner.hidden=true;banner.style.display='none';}
+   function finish(){if(finished)return;finished=true;observer?.disconnect();window.removeEventListener?.('scroll',check);window.removeEventListener?.('resize',check);hide();banner.remove();}
+   function check(){if(finished)return;const vh=document.documentElement.clientHeight||window.innerHeight||0;const visible=catalogSections.some(section=>{const r=section.getBoundingClientRect();return !section.hidden&&r.width>0&&r.height>0&&r.top<vh&&r.bottom>0;});banner.hidden=!visible;banner.style.display=visible?'flex':'none';}
+   accept.addEventListener('click',()=>{finish();if(!consent)btn.click();});
+   close.addEventListener('click',()=>{try{localStorage.setItem(consentKey,'no');sessionStorage.removeItem(attributionKey);}catch{}finish();});
+   btn.addEventListener('click',finish);
+   if(typeof IntersectionObserver==='function'){observer=new IntersectionObserver(check,{threshold:0});catalogSections.forEach(s=>observer.observe(s));}
+   else{window.addEventListener('scroll',check,{passive:true});window.addEventListener('resize',check,{passive:true});}
+   check();
+  }
  }
 })();
