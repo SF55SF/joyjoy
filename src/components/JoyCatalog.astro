@@ -183,6 +183,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
   
 <!-- JOY2_CASHFLOWS_FILTERS_V8: the All properties link lands on filters -->
 {projects&&<JoyInvestmentRows lang={lang}/> }
+  {!projects&&!category&&<div class="joy2-hero-background-v161" aria-hidden="true"></div>}
   <section id="catalog" class="jj-filter-shell" hidden={projects}><div class="jj-shell"><form id="jj-filters" class="jj-filter-form" role="search" aria-label={copy.search}>
     <label class="jj-field jj-field-search"><span>{labels.location}</span><div class="jj-input-icon jj-input-icon-no-search"><input id="jj-q" type="search" placeholder={lang==='ru'?'Например, Ташкент или Trilliant':lang==='uz'?'Masalan, Toshkent yoki Trilliant':'Try Tashkent or Trilliant'} autocomplete="off"/></div></label>
     <label class="jj-field"><span>{copy.category}</span><select id="jj-type"><option value="">{copy.all}</option>{types.filter(type=>!category||category==='investment'||type===categoryType).map(type=><option value={type}>{names[type]}</option>)}</select></label>

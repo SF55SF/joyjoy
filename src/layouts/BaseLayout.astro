@@ -122,11 +122,13 @@ html body > header.jj-sitebar.jj-ref-header[data-joy2-final-header] .jj-lang a[a
    boundaryPending=false;
    const body=document.body;
    if(!body?.hasAttribute('data-joy2-desktop-fit-v16'))return;
-   const catalog=body.querySelector('main.jj-ref-home > #catalog');
-   if(!catalog)return;
+   // JOY2_HERO_BOUNDARY_V16_1: the image ends at the zero-height marker before #catalog.
+   const marker=body.querySelector('main.jj-ref-home > .joy2-hero-background-v161');
+   if(!marker)return;
    const br=body.getBoundingClientRect();
-   const scale=body.offsetWidth?br.width/body.offsetWidth:1;
-   const h=(catalog.getBoundingClientRect().top-br.top)/scale;
+   const computedZoom=parseFloat(getComputedStyle(body).zoom);
+   const scale=Number.isFinite(computedZoom)&&computedZoom>0?computedZoom:(body.offsetWidth?br.width/body.offsetWidth:1);
+   const h=(marker.getBoundingClientRect().top-br.top)/scale;
    if(Number.isFinite(h)&&h>0){
     const value=Math.ceil(h*100)/100+'px';
     if(body.style.getPropertyValue('--joy2-v16-background-height')!==value)body.style.setProperty('--joy2-v16-background-height',value);
