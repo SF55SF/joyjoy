@@ -85,3 +85,14 @@ html body main.jj-ref-home .joy2-featured-lead-card .joy2-intl-phone .iti__selec
 html body .iti--container{z-index:2147483000!important;}
 html body .iti__dropdown-content{background:#fff;color:#20242a;box-shadow:0 8px 24px #0002;border-radius:8px;}
 html body .iti__search-input{box-sizing:border-box;min-height:40px;color:#20242a;background:#fff;}
+
+/* JOY2_UI_EDGES_V7 */
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .jj-property-card-image{position:relative!important;}
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card :is(.jj-telegram-link,.jj-telegram-unavailable){position:absolute!important;inset:12px 12px auto auto!important;margin:0!important;transform:none!important;translate:none!important;z-index:15!important;}
+html body > header.jj-sitebar.jj-ref-header[data-joy2-final-header] > .jj-sitebar-in > .jj-sitebar-right .jj-lang{margin-right:clamp(8px,1.3vw,24px)!important;}
+html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy){gap:clamp(12px,2vw,30px)!important;}
+html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy{position:relative!important;flex:0 0 auto!important;order:10!important;margin:0 0 0 auto!important;padding:0!important;max-width:100%!important;font-size:12px!important;line-height:1.5!important;text-align:right!important;}
+html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > summary{cursor:pointer;white-space:normal;}
+html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > p{position:absolute!important;bottom:calc(100% + 12px)!important;right:0!important;width:min(400px,85vw)!important;max-width:85vw!important;box-sizing:border-box!important;margin:0!important;padding:16px!important;border:1px solid #dce1e3!important;background:#fff!important;color:#222!important;border-radius:12px!important;box-shadow:0 8px 28px #13182026!important;z-index:100!important;text-align:left!important;overflow-wrap:anywhere!important;}
+@media(min-width:1000px){html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy){flex-wrap:nowrap!important;}html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy) > .jj-footer-disclaimer{flex:1 1 auto!important;min-width:0!important;}}
+@media(max-width:700px){html body > header.jj-sitebar.jj-ref-header[data-joy2-final-header] > .jj-sitebar-in > .jj-sitebar-right .jj-lang{margin-right:4px!important;}html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy{flex:0 1 auto!important;}}
