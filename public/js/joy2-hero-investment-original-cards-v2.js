@@ -347,11 +347,12 @@
       const header=document.querySelector('header.jj-ref-header');if(header)observer.observe(header);
     }
     document.fonts?.ready.then(queueCenter);
-    queueCenter();
     window.dispatchEvent(new Event('joy2:hero-ready-v52'));
+    // JOY2_V522_CENTER: measure the final video/CTA geometry in the same task as insertion.
+    if(desktopCenter.matches&&hero.closest('main.joy2-home-video-v25'))centerLead();else queueCenter();
 
   }
-  const scheduleInit=()=>matchMedia('(max-width:999px)').matches?init():requestAnimationFrame(()=>requestAnimationFrame(init));
+  const scheduleInit=()=>matchMedia('(max-width:999px)').matches||document.querySelector('main.joy2-home-video-v25')?init():requestAnimationFrame(()=>requestAnimationFrame(init));
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scheduleInit,{once:true});
   else scheduleInit();
 })();

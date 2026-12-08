@@ -5696,3 +5696,10 @@ html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{position:fixed!im
 @media(max-width:999px){
  html body[data-joy27-mobile]>main.joy2-home-video-v25>.jj-ref-hero>.joy2-hero-reserve-v52:empty{display:block!important;position:relative!important;order:2!important;box-sizing:border-box!important;flex:0 0 auto!important;width:min(100%,312px)!important;height:clamp(330px,108vw,490px)!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0 auto!important;background:none!important;border:0!important;box-shadow:none!important;pointer-events:none!important;}
 }
+
+/* JOY2_V522_DESKTOP_RESERVATION: initial layout only, keep the settled V46 geometry. */
+@media(min-width:1000px){
+ html:has(>body[data-joy522-home]){scrollbar-gutter:stable;}
+ html body[data-joy522-home] > main.joy2-home-video-v25 > #joy2-video-space-v25{height:var(--joy522-initial-tail,50svh);}
+ html body[data-joy522-home][data-joy2-desktop-fit-v16] > main.joy2-home-video-v25 > .jj-ref-hero > .joy2-hero-reserve-v52:empty{display:block!important;grid-column:2!important;grid-row:1!important;width:390px!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important;}
+}

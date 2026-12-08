@@ -31,3 +31,26 @@ console.log('JOY2 V52: one fallback, hero startup, native card links, safe JSON,
 // JOY2_V52_1_AGENT_ARIA: the unavailable Telegram icon is decorative, not a link.
 for(const p of ['dist/index.html','dist/uz/index.html','dist/en/index.html']){const h=read(p);for(const tag of h.match(/<span\b[^>]*class=["'][^"']*\bjj-telegram-unavailable\b[^"']*["'][^>]*>/gi)||[]){assert.doesNotMatch(tag,/\baria-label\s*=/i);assert.match(tag,/\baria-hidden=["']true["']/i);}}
 console.log('JOY2 V52.1 inactive Telegram ARIA check OK');
+
+// JOY2_V522_DESKTOP_PREPAINT regression: the existing V16 scale precedes header markup.
+const v522Catalog=read('src/components/JoyCatalog.astro');
+const v522Script=v522Catalog.match(/JOY2_V522_DESKTOP_PREPAINT[^\n]*\n\{!projects&&!category&&<script is:inline>\n([\s\S]*?)\n<\/script>\}/)?.[1];
+assert.ok(v522Script,'desktop prepaint script missing');
+assert.ok(v522Catalog.indexOf('JOY2_V522_DESKTOP_PREPAINT')<v522Catalog.indexOf('<header class:list='));
+for(const [w,h] of [[1280,720],[1366,768],[1920,1080],[2560,1000],[1024,600],[390,844]]){
+ const props=new Map(),attrs=new Set(),classes=new Set();
+ const body={setAttribute:k=>attrs.add(k),classList:{add:k=>classes.add(k)},style:{setProperty:(k,v)=>props.set(k,v)}};
+ const root={clientWidth:w,clientHeight:h};
+ vm.runInNewContext(v522Script,{document:{body,documentElement:root},window:{innerWidth:w,innerHeight:h},matchMedia:()=>({matches:w>=1000})});
+ if(w<1000){assert.equal(props.size,0);assert.equal(classes.size,0);continue;}
+ const ratio=Number(props.get('--joy2-v233-ratio'));
+ assert.equal(ratio,Math.max(.01,Math.floor(Math.min(w/1760,Math.max(w/1760*.75,h/850))*10000)/10000));
+ assert.ok(attrs.has('data-joy2-desktop-fit-v16'));assert.ok(classes.has('joy2-v233-fit'));
+ assert.ok(Math.abs(parseFloat(props.get('--joy27-film-height'))*ratio-h)<.01);
+ assert.ok(Math.abs(parseFloat(props.get('--joy27-film-top'))*ratio-h/2)<.01);
+ assert.ok(Math.abs(parseFloat(props.get('--joy522-initial-tail'))*ratio-h/2)<.01);
+}
+assert.match(read('src/styles/investment.css'),/JOY2_V522_DESKTOP_RESERVATION/);
+assert.match(read('public/js/joy2-hero-investment-original-cards-v2.js'),/JOY2_V522_CENTER/);
+for(const p of ['dist/index.html','dist/uz/index.html','dist/en/index.html'])assert.match(read(p),/joy2-hero-investment-original-cards-v2\.js\?v=52\.2/);
+console.log('JOY2 V52.2 desktop prepaint scale and geometry OK');

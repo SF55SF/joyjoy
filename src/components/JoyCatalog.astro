@@ -101,6 +101,30 @@ const cardFinance=bestPublishedPropertyInvestment;
 const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedPropertyInvestment(p);return {slug:p.slug,investment:!!r,irr:r?.irrPercent??null,profit:r?.netProfit??null,status:p.status??null};});
 
 ---
+{/* JOY2_V522_DESKTOP_PREPAINT: set the existing V16 scale before header/main are painted. */}
+{!projects&&!category&&<script is:inline>
+(()=>{
+ const body=document.body,root=document.documentElement;
+ body.setAttribute('data-joy522-home','');
+ if(!matchMedia('(min-width:1000px)').matches)return;
+ const w=window.innerWidth||root.clientWidth;
+ const available=Math.min(w,root.clientWidth||w);
+ const h=root.clientHeight||window.innerHeight||850;
+ const widthScale=available/1760,heightScale=h/850;
+ const ratio=Math.max(.01,Math.floor(Math.min(widthScale,Math.max(widthScale*.75,heightScale))*10000)/10000);
+ const put=(key,value)=>body.style.setProperty(key,value);
+ body.classList.add('joy2-v233-fit');
+ body.setAttribute('data-joy2-desktop-fit-v16','');
+ body.setAttribute('data-joy2-video-desktop-v25','');
+ put('--joy2-v233-ratio',String(ratio));
+ put('--joy2-v16-canvas-width',Math.floor(available/ratio*100)/100+'px');
+ put('--joy2-v16-hero-height',Math.max(0,h/ratio-98)+'px');
+ put('--joy27-film-top',h/2/ratio+'px');
+ put('--joy27-film-height',h/ratio+'px');
+ put('--joy2-video-beige-height',h*1.5/ratio+'px');
+ put('--joy522-initial-tail',h/2/ratio+'px');
+})();
+</script>}
 <header class:list={["jj-sitebar",{"jj-ref-header":!projects,"jj-project-header":projects}]} data-joy2-final-header><div class="jj-shell jj-sitebar-in">
   <a href={base} class="jj-wordmark" aria-label="Joy squared"><img class="jj-brand-logo" src="/joy2-logo.svg" alt="Joy²" width="116" height="48" /></a>
   {import.meta.env.DEV && <a data-joy2-dev-admin-link class="joy2-dev-admin-link" href="/admin/">Админка</a>}
@@ -286,7 +310,7 @@ document.addEventListener('click',event=>{
 
 <link rel="stylesheet" href="/css/joy2-featured-lead-v1.css?v=13" />
 <script is:inline src="/js/joy2-featured-lead-v1.js?v=491" defer></script>
-<script src="/js/joy2-hero-investment-original-cards-v2.js?v=52" defer></script>
+<script src="/js/joy2-hero-investment-original-cards-v2.js?v=52.2" defer></script>
 <!-- JOY2_INVEST_BUTTON_V11_INLINE -->
 <style is:global>
 html body main.jj-ref-home #joy2-hero-invest-cta-v11,html body main.jj-ref-home #joy2-hero-invest-cta-v11:hover{background:#fff!important;background-image:linear-gradient(#FAF6F2,#FAF6F2)!important;color:#101112!important;box-shadow:0 12px 19px #737b8c2e,0 2px 3px #fff9!important;}
