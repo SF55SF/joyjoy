@@ -92,3 +92,24 @@ html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > summary{cursor:poi
 html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > p{position:absolute!important;bottom:calc(100% + 12px)!important;right:0!important;width:min(400px,85vw)!important;max-width:85vw!important;box-sizing:border-box!important;margin:0!important;padding:16px!important;border:1px solid #dce1e3!important;background:#fff!important;color:#222!important;border-radius:12px!important;box-shadow:0 8px 28px #13182026!important;z-index:100!important;text-align:left!important;overflow-wrap:anywhere!important;}
 @media(min-width:1000px){html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy){flex-wrap:nowrap!important;}html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy) > .jj-footer-disclaimer{flex:1 1 auto!important;min-width:0!important;}}
 @media(max-width:700px){html body > header.jj-sitebar.jj-ref-header[data-joy2-final-header] > .jj-sitebar-in > .jj-sitebar-right .jj-lang{margin-right:4px!important;}html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy{flex:0 1 auto!important;}}
+
+/* JOY2_LEAD_FOOTER_V11 — consent copy and footer alignment only */
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form{container-type:inline-size;}
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-consent,
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-consent a{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;}
+html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy){align-items:center!important;justify-content:space-between!important;gap:clamp(12px,1.5vw,26px)!important;}
+html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy{margin:0!important;padding:0!important;font:inherit!important;color:inherit!important;line-height:inherit!important;text-align:right!important;}
+html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > summary{display:block!important;list-style:none!important;text-decoration:none!important;font:inherit!important;color:inherit!important;cursor:pointer;white-space:normal;}
+html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > summary::-webkit-details-marker{display:none!important;}
+html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > summary::marker{content:'';}
+html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > summary::before,html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy > summary::after{content:none!important;display:none!important;}
+@media(min-width:1000px){
+ html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy){flex-wrap:nowrap!important;}
+ html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy) > .jj-footer-disclaimer{flex:0 1 900px!important;min-width:0!important;}
+ html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy) > :is(a,span){flex:0 0 auto!important;}
+ html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy{flex:0 1 auto!important;min-width:0!important;}
+}
+@media(max-width:999px){
+ html body footer.jj-bottom > .jj-shell:has(> .joy2-lead-privacy){flex-wrap:wrap!important;}
+ html body footer.jj-bottom > .jj-shell > .joy2-lead-privacy{flex:0 1 auto!important;text-align:left!important;}
+}
