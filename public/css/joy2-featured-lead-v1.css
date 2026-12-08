@@ -76,3 +76,12 @@ html body main.jj-ref-home .joy2-featured-lead-card .joy2-lead-form .joy2-lead-t
    align-self:center!important;margin-inline:auto!important;
  }
 }
+
+/* JOY2_INTL_PHONE_V6 */
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-intl-phone{padding:0!important;gap:0!important;min-width:0!important;}
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-intl-phone .iti{width:100%!important;min-width:0!important;display:block!important;--iti-hover-color:#f2f3f4;}
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-intl-phone .iti input[type=tel]{width:100%!important;min-width:0!important;box-sizing:border-box!important;flex:none!important;padding-left:var(--iti-input-padding,98px)!important;padding-right:8px!important;}
+html body main.jj-ref-home .joy2-featured-lead-card .joy2-intl-phone .iti__selected-country{background:transparent!important;border:0!important;color:#46505d!important;box-shadow:none!important;}
+html body .iti--container{z-index:2147483000!important;}
+html body .iti__dropdown-content{background:#fff;color:#20242a;box-shadow:0 8px 24px #0002;border-radius:8px;}
+html body .iti__search-input{box-sizing:border-box;min-height:40px;color:#20242a;background:#fff;}
