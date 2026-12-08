@@ -29,10 +29,11 @@
   function place(){
     if(mobile.matches){
       if(actions.parentElement!==bar)bar.appendChild(actions);
-      const reset=actions.querySelector('#jj-reset');if(reset)reset.hidden=true;
+      const reset=actions.querySelector('#jj-reset');if(reset){reset.hidden=true;reset.style.setProperty('display','none','important');reset.dataset.joy30MobileReset='1';}
       bar.hidden=false;
     }else{
       if(actions.parentElement!==home)marker.after(actions);
+      const reset=actions.querySelector('#jj-reset[data-joy30-mobile-reset]');if(reset){reset.style.removeProperty('display');delete reset.dataset.joy30MobileReset;}
       bar.hidden=true;
     }
     sync();

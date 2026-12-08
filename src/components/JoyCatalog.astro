@@ -235,7 +235,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p => {
 
 
 </main>
-{!projects&&!category&&<><div class="joy2-video-layer-v25" aria-hidden="true"><video src="/videos/tashkent-hero-loop.mp4" poster="/videos/tashkent-hero-poster.webp" autoplay muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video></div><button id="joy2-video-retry-v27" type="button" hidden>{lang==='ru'?'Воспроизвести видео':lang==='uz'?'Videoni ijro etish':'Play video'}</button><script is:inline src="/js/joy2-home-video-v25.js?v=29" defer></script></>}
+{!projects&&!category&&<><div class="joy2-video-layer-v25" aria-hidden="true"><video src="/videos/tashkent-hero-loop.mp4" poster="/videos/tashkent-hero-poster.webp" autoplay muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video></div><script is:inline src="/js/joy2-home-video-v25.js?v=30" defer></script></>}
 <script is:inline src="/js/joy2-hero-subtitle-anchor-v143.js" defer></script>
 <!-- JOY2_CATALOG_FOUR_LIME_V2 -->
 
@@ -364,7 +364,7 @@ html body main.jj-ref-home #joy2-hero-invest-cta-v11 #joy2-invest-arrow-v11,html
 <script src="/js/joy2-mobile-v164.js?v=249.29" defer></script>
 <script src="/js/joy2-mobile-card-shadow-v183.js?v=13" defer></script>
 <script src="/js/joy2-mobile-heading-shadow-v190.js?v=13" defer></script>
-<script src="/js/joy2-mobile-desktop-controls-v191.js?v=29" defer></script>
+<script src="/js/joy2-mobile-desktop-controls-v191.js?v=30" defer></script>
 <script src="/js/joy2-hero-mobile-alignment-v196.js?v=249.13" defer></script>
 
 <style is:global>
@@ -373,7 +373,12 @@ html body #catalog-results .jj-listing-actions{display:flex!important;flex-direc
 html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]){display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;order:-1!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:46px!important;padding:0 16px!important;background:#fff!important;color:#101112!important;border:1px solid #e3e6eb!important;border-radius:12px!important;box-shadow:0 2px 8px #10111208!important;text-decoration:none!important;white-space:nowrap!important;font:inherit!important;font-size:14px!important;font-weight:600!important;cursor:pointer!important;box-sizing:border-box!important;}
 html body #catalog-results .jj-listing-actions>#jj-reset[hidden]{display:none!important;}
 /* JOY2_V24: keep reset logic but hide the catalog button on mobile. */
-@media(max-width:900px){html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]){display:none!important;}}
+/* JOY2 V30: no filter-reset controls on phones, independent of their parent. */
+@media(max-width:999px){
+ html body #jj-reset#jj-reset#jj-reset,
+ html body #jj-clear-empty#jj-clear-empty#jj-clear-empty{display:none!important;visibility:hidden!important;pointer-events:none!important;}
+}
+
 html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]):hover{border-color:#101112!important;}
 html body #catalog-results .jj-listing-actions>#jj-reset:focus-visible{outline:2px solid #101112!important;outline-offset:2px!important;}
 @media(max-width:700px){html body #catalog-results .jj-listing-actions{gap:6px!important;flex-wrap:wrap!important;justify-content:flex-end!important;}html body #catalog-results .jj-listing-actions>#jj-reset:not([hidden]){min-height:36px!important;padding:0 9px!important;font-size:12px!important;border-radius:10px!important;}}

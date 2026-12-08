@@ -1,31 +1,42 @@
-/* JOY2_HOME_VIDEO_V29 — desktop CTAs at top of film, mobile initial card 30/70. */
+/* JOY2_HOME_VIDEO_V30 — mobile 25/75 overlap, silent viewport-based video playback. */
 (()=>{
  const main=document.querySelector('main.joy2-home-video-v25'),hero=main?.querySelector(':scope>.jj-ref-hero'),space=main?.querySelector(':scope>#joy2-video-space-v25'),layer=document.querySelector('body>.joy2-video-layer-v25'),header=document.querySelector('body>header.jj-ref-header');
  if(!main||!hero||!space||!layer||!header)return;
- const video=layer.querySelector('video'),retry=document.querySelector('body>#joy2-video-retry-v27'),heading=hero.querySelector('.jj-hero-left-v2>h1'),subtitle=hero.querySelector('.jj-hero-left-v2>p.joy2-subtitle-aligned-v67');
+ const video=layer.querySelector('video'),heading=hero.querySelector('.jj-hero-left-v2>h1'),subtitle=hero.querySelector('.jj-hero-left-v2>p.joy2-subtitle-aligned-v67');
  const desktop=matchMedia('(min-width:1000px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),body=document.body,root=document.documentElement;
  const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>n*n*(3-2*n),px=n=>n.toFixed(3)+'px';
- let h=0,filmTop=0,scale=1,origin=0,lastWidth=0,wasDesktop=null,raf=0,geom=0,progress=0,previousTime=0,playPending=false,manual=false,failed=false,inView=false,initialized=false;
+ let h=0,filmTop=0,scale=1,origin=0,lastWidth=0,wasDesktop=null,raf=0,geom=0,progress=0,previousTime=0,playPending=false,inView=false,initialized=false,lastAttempt=-Infinity,lastError="",mediaRetry=false;
  const put=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v)};
  const scroll=()=>Math.max(0,window.scrollY-origin);
  const stage=()=>hero.querySelector(':scope>.jj-hero-stage-v6');
  const actions=hero.querySelector('.jj-ref-actions');
  const activeCard=()=>stage()?.querySelector('.jj-hero-slide-v6:not([hidden])>.jj-property-card')||stage()?.querySelector('.jj-property-card')||stage();
- function showRetry(on){if(retry)retry.hidden=!on;}
- function isVisible(){return h>0&&scroll()<filmTop+h&&scroll()+h>filmTop&&!document.hidden;}
+ // Visibility is based on the current viewport, not the stable animation height on phones.
+ function isVisible(){
+  const y=scroll(),vh=root.clientHeight||innerHeight;
+  const visibleBottom=filmTop+h-clamp((1-progress)*filmTop/h)*h;
+  return h>0&&y<visibleBottom&&y+vh>filmTop&&!document.hidden;
+ }
  function play(force=false){
-  if(!video||!isVisible()||(reduced.matches&&!manual))return;
-  if(!video.paused||playPending)return;
-  if(video.error&&force){video.load();}
-  if(video.error&&!force){showRetry(true);return;}
-  video.defaultMuted=true;video.muted=true;video.playsInline=true;
+  if(!video||!isVisible()||reduced.matches||!video.paused||playPending)return;
+  const now=performance.now();
+  if(!force&&now-lastAttempt<750)return;
+  if(video.error){
+   if(!force||mediaRetry)return;
+   mediaRetry=true;video.load();
+  }
+  lastAttempt=now;video.defaultMuted=true;video.muted=true;video.playsInline=true;
   playPending=true;
-  try{Promise.resolve(video.play()).then(()=>{failed=false;showRetry(false);}).catch(e=>{if(e.name==='AbortError')return;failed=true;showRetry(true);console.warn('JOY2 V27 playback:',e.name,e.message);}).finally(()=>{playPending=false;});}catch(e){playPending=false;failed=true;showRetry(true);console.warn('JOY2 V27 playback:',e);}
+  try{Promise.resolve(video.play()).then(()=>{lastError='';}).catch(e=>{
+   const message=e.name+': '+e.message;
+   if(e.name!=='AbortError'&&message!==lastError){lastError=message;console.warn('JOY2 V30 playback:',message);}
+  }).finally(()=>{playPending=false;if(!isVisible()||reduced.matches)video.pause();});}
+  catch(e){playPending=false;console.warn('JOY2 V30 playback:',e);}
  }
  function visibility(){
-  const now=isVisible();if(now===inView)return;inView=now;
-  if(now){if(reduced.matches&&!manual)showRetry(true);else play();}
-  else{video?.pause();showRetry(false);}
+  const now=isVisible();
+  if(!now||reduced.matches){inView=false;if(video&&!video.paused)video.pause();return;}
+  if(!inView){inView=true;mediaRetry=false;lastAttempt=-Infinity;play();}
  }
  function paint(t){
   raf=0;if(!h)return;
@@ -76,14 +87,14 @@
    const from=space.getBoundingClientRect().top+scrollY-origin;put(space,'height',px(Math.max(0,h*1.5-from)/scale));
    put(body,'--joy2-video-beige-height',px(Math.max(h*1.5,from)/scale));
   }else{
-   // Measure the real card, not a hardcoded mockup. The upper 30% of its height is on beige.
+   // Measure the real card, not a hardcoded mockup. The upper 25% of its height is on beige.
    const head=header.getBoundingClientRect(), titleTop=Math.max(12,head.bottom-hr.top+12);
    put(body,'--joy27-title-top',px(titleTop/scale));
    const th=heading?.getBoundingClientRect().height||90;
    const card=activeCard(),cr=card?.getBoundingClientRect(),ch=cr?.height||Math.min(h*.65,550);
    const minCardTop=heroTop+titleTop+th+16;
-   const desiredTop=Math.max(minCardTop,h*.5-ch*.30);
-   filmTop=desiredTop+ch*.30;
+   const desiredTop=Math.max(minCardTop,h*.5-ch*.25);
+   filmTop=desiredTop+ch*.25;
    const currentPad=parseFloat(getComputedStyle(hero).paddingTop)||0;
    const cardDocTop=cr?cr.top+scrollY-origin:heroTop+currentPad*scale;
    put(body,'--joy27-card-pad',px(Math.max(0,currentPad+(desiredTop-cardDocTop)/scale)));
@@ -93,23 +104,22 @@
    put(body,'--joy2-video-beige-height',px(Math.max(filmTop+h,tailStart)/scale));
   }
   put(body,'--joy27-film-top',px(filmTop/scale));
-  put(body,'--joy27-retry-top',px((filmTop+Math.max(24,Math.min(h*.35,(h-filmTop)*.8)))/scale));
   if(!initialized){progress=clamp(scroll()/Math.max(1,filmTop));initialized=true;}
-  if(raf)cancelAnimationFrame(raf);paint(performance.now());visibility();if(inView&&!failed)play();
+  if(raf)cancelAnimationFrame(raf);paint(performance.now());visibility();if(inView)play();
  }
  function schedule(){if(!geom)geom=requestAnimationFrame(measure);}
  if(video){
   video.defaultMuted=true;video.muted=true;video.playsInline=true;video.loop=true;video.autoplay=!reduced.matches;
-  video.addEventListener('playing',()=>{failed=false;showRetry(false);});
-  for(const e of ['loadeddata','canplay'])video.addEventListener(e,()=>{if(!failed)play();});
-  video.addEventListener('error',()=>{failed=true;if(isVisible())showRetry(true);console.error('JOY2 V27 media error',video.currentSrc,video.error?.code,video.error?.message);});
-  retry?.addEventListener('click',()=>{manual=true;failed=false;play(true);});
-  // Native user gesture retry; no reparenting, no continuous pause/play on each scroll event.
-  for(const e of ['pointerdown','keydown','touchend'])window.addEventListener(e,()=>{if(!reduced.matches&&video.paused&&!video.error)play();},{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){video.pause();inView=false;}else{visibility();play();}});
-  reduced.addEventListener('change',()=>{video.autoplay=!reduced.matches;if(reduced.matches){manual=false;video.pause();if(isVisible())showRetry(true);}else play();queue();});
+  video.addEventListener('playing',()=>{lastError='';mediaRetry=false;if(!isVisible()||reduced.matches)video.pause();});
+  for(const e of ['loadeddata','canplay'])video.addEventListener(e,()=>{lastAttempt=-Infinity;visibility();play();});
+  video.addEventListener('error',()=>console.error('JOY2 V30 media error',video.currentSrc,video.error?.code,video.error?.message));
+  // If a browser blocks initial autoplay, retry silently on a real interaction.
+  for(const e of ['pointerdown','keydown','touchend'])window.addEventListener(e,()=>play(true),{passive:true});
+  document.addEventListener('visibilitychange',()=>{visibility();if(!document.hidden){lastAttempt=-Infinity;play();}});
+  reduced.addEventListener('change',()=>{video.autoplay=!reduced.matches;lastAttempt=-Infinity;visibility();queue();});
+  if('IntersectionObserver' in window)new IntersectionObserver(()=>{visibility();play();},{threshold:0}).observe(layer);
  }
- window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',()=>{schedule();play();});desktop.addEventListener('change',schedule);window.addEventListener('load',schedule,{once:true});hero.addEventListener('focusout',queue);
+ window.addEventListener('scroll',()=>{queue();if(inView)play();},{passive:true});window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',()=>{schedule();play();});desktop.addEventListener('change',schedule);window.addEventListener('load',schedule,{once:true});hero.addEventListener('focusout',queue);
  if('ResizeObserver'in window){const ro=new ResizeObserver(schedule);ro.observe(header);ro.observe(hero);if(heading)ro.observe(heading);}
  // The real card carousel is inserted asynchronously. Watch only direct children; never clone or replace it.
  new MutationObserver(()=>{schedule();queue();}).observe(hero,{childList:true});
