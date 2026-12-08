@@ -12,12 +12,12 @@
   const form=el('form','joy2-lead-form');form.method='post';form.action='/api/lead';form.setAttribute('aria-label',t.cta);
   const field=(name,type,placeholder,path)=>{const label=el('label','joy2-lead-field');const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');const p=document.createElementNS(icon.namespaceURI,'path');p.setAttribute('d',path);icon.append(p);const input=el('input');input.name=name;input.type=type;input.placeholder=placeholder;input.setAttribute('aria-label',name==='name'?t.name:t.phone);input.autocomplete=name==='name'?'name':'tel';input.required=true;input.maxLength=name==='name'?100:32;if(name==='phone')input.inputMode='tel';label.append(icon,input);form.append(label);return input;};
   const name=field('name','text',t.name,'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2z M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8');
-  const phone=field('phone','tel','+998 (__) ___-__-__','M22 16.9v3a2 2 0 0 1-2.2 2 18 18 0 0 1-7.9-2.8 18 18 0 0 1-5.5-5.5 18 18 0 0 1-2.8-7.9A2 2 0 0 1 5.6 3h3a2 2 0 0 1 2 1.7l.6 3a2 2 0 0 1-.6 2.1l-1.3 1.3a14 14 0 0 0 5.5 5.5l1.3-1.3a2 2 0 0 1 2.1-.6l3 .6a2 2 0 0 1 .8 1.6z');
+  const phone=field('phone','tel','+998 99 630 83 68','M22 16.9v3a2 2 0 0 1-2.2 2 18 18 0 0 1-7.9-2.8 18 18 0 0 1-5.5-5.5 18 18 0 0 1-2.8-7.9A2 2 0 0 1 5.6 3h3a2 2 0 0 1 2 1.7l.6 3a2 2 0 0 1-.6 2.1l-1.3 1.3a14 14 0 0 0 5.5 5.5l1.3-1.3a2 2 0 0 1 2.1-.6l3 .6a2 2 0 0 1 .8 1.6z');
   /* JOY2_MANUAL_PHONE_V9 */
   const phoneField=el('div','joy2-lead-field joy2-manual-phone');
   phone.parentElement.replaceWith(phoneField);
   const code=el('input','joy2-phone-code');code.type='tel';code.inputMode='tel';code.name='country_code';code.autocomplete='tel-country-code';code.required=true;code.maxLength=4;code.defaultValue='+998';code.setAttribute('aria-label',({ru:'Код страны',uz:'Mamlakat kodi',en:'Country code'})[lang]);
-  phone.autocomplete='tel-national';phone.placeholder='90 123 45 67';
+  phone.autocomplete='tel-national';phone.placeholder='99 630 83 68';
   phoneField.append(code,phone);
   const phoneNumber=()=>{
     const raw=phone.value.trim().replace(/[\s().-]/g,'');

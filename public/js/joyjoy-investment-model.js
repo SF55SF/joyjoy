@@ -65,8 +65,10 @@ export function calculateInvestment(raw) {
   return Math.max(avgResidual,minPropertyBase)*0.015;
  };
  const rentAtYear=year=>annualRent*Math.pow(1+effectiveAnnualGrowth/100,year-1);
- const cashFlows=[-totalInvestment],schedule=[];
- for(let year=1;year<=nYears;year++){
+ // JOY2_INVESTMENT_V38: unified operating projection; no sale included in payback.
+ const cashFlows=[-totalInvestment],schedule=[],operatingSchedule=[];
+ let operatingBalance=-totalInvestment,paybackYears=null;
+ for(let year=1;year<=Math.max(nYears,40);year++){
    const revenue=rentAtYear(year);
    const propertyTax=propertyTaxForYear(year);
    const expenses=annualExpenses+propertyTax;
@@ -74,7 +76,13 @@ export function calculateInvestment(raw) {
    const taxableRentProfit=Math.max(0,noi-(year<=20?annualDepreciation:0));
    const rentalProfitTax=taxableRentProfit*0.15;
    const cashFlow=noi-rentalProfitTax;
-   schedule.push({year,revenue,expenses,otherExpenses:annualExpenses,propertyTax,noi,taxableRentProfit,rentalProfitTax,sale:0,cashFlow});
+   const row={year,revenue,expenses,otherExpenses:annualExpenses,propertyTax,noi,taxableRentProfit,rentalProfitTax,sale:0,cashFlow};
+   const before=operatingBalance;
+   operatingBalance+=cashFlow;
+   operatingSchedule.push({...row,cumulative:operatingBalance});
+   if(year<=nYears)schedule.push({...row});
+   if(paybackYears===null&&before<0&&operatingBalance>=0&&cashFlow>0)paybackYears=year-1+(-before/cashFlow);
+   if(year>=nYears&&paybackYears!==null)break;
  }
  const nextYearNOI=rentAtYear(nYears+1)-annualExpenses-propertyTaxForYear(nYears+1);
  // Sale at end of holding year = gross annual rental revenue earned during that same year / exit cap rate.
@@ -90,9 +98,15 @@ export function calculateInvestment(raw) {
  const irrPercent=investmentIRR(cashFlows);
  const netProfit=cashFlows.reduce((a,b)=>a+b,0);
  const annualNet=schedule[0].noi-schedule[0].rentalProfitTax;
- return {ok:true,totalInvestment,annualRent,annualNet,yieldPercent:totalInvestment>0?annualNet/totalInvestment*100:null,paybackYears:annualNet>0?totalInvestment/annualNet:null,irrPercent,salePrice,netSale,saleTax,taxableSaleGain,remainingBasis,saleTransactionCosts:0,nextYearNOI,cashFlows,schedule,holdYears:nYears,netProfit,propertyTaxRate:1.5,rentalProfitTaxRate:15,saleTaxRate:15,propertyTaxFloorUzsPerSqm:floorUzsPerSqm,propertyTaxFx:taxFx};
+ return {ok:true,totalInvestment,annualRent,annualNet,yieldPercent:totalInvestment>0?annualNet/totalInvestment*100:null,paybackYears,operatingSchedule,paybackHorizon:40,effectiveAnnualGrowth,irrPercent,salePrice,netSale,saleTax,taxableSaleGain,remainingBasis,saleTransactionCosts:0,nextYearNOI,cashFlows,schedule,holdYears:nYears,netProfit,propertyTaxRate:1.5,rentalProfitTaxRate:15,saleTaxRate:15,propertyTaxFloorUzsPerSqm:floorUzsPerSqm,propertyTaxFx:taxFx};
 }
 
+// Signed rows reconcile exactly with cashFlows; acquisition includes fit-out and CAPEX.
+export function investmentCashRows(r){
+ if(!r?.ok)return [];
+ return [{year:0,acquisition:-r.totalInvestment,rent:0,expenses:0,propertyTax:0,rentalTax:0,sale:0,saleTax:0,net:-r.totalInvestment},...r.schedule.map(y=>({year:y.year,acquisition:0,rent:y.revenue,expenses:-y.otherExpenses,propertyTax:-y.propertyTax,rentalTax:-y.rentalProfitTax,sale:y.sale||0,saleTax:-(y.saleTax||0),net:y.cashFlow}))];
+}
+export const investmentCashLabels={ru:['Год','Затраты на приобретение и CAPEX','Доход от аренды','Эксплуатационные расходы','Налог на имущество','Налог на прибыль','Продажа объекта','Налог при продаже','Чистый денежный поток'],en:['Year','Acquisition and CAPEX','Rental income','Operating expenses','Property tax','Rental profit tax','Sale proceeds','Sale tax','Net cash flow'],uz:['Yil','Xarid va CAPEX xarajatlari','Ijara daromadi','Ekspluatatsiya xarajatlari','Mulk solig‘i','Foyda solig‘i','Sotish tushumi','Sotish solig‘i','Sof pul oqimi']};
 export function hasPublishedInvestment(property) {
   const m = property.investment;
   return property.published !== false && m?.published === true && validateInvestment(m).length === 0 &&

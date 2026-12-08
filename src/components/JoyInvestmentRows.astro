@@ -1,4 +1,5 @@
 ---
+import JoyCashFlowTableV38 from './JoyCashFlowTableV38.astro';
 // JOY2_INVESTMENT_DIRECTORY_V19: read-only view of property/unit investments.
 // It never calculates alternative financial figures or saves anything.
 import {listings as allListings} from '../data/listings';
@@ -69,13 +70,13 @@ function assumptions(model){
   </button>
   <div class="jj-inv-panel" id={'jj-inv-panel-'+i} hidden data-jj-inv-panel>
    <div class="jj-inv-kpis">
-    <div><small>IRR</small><strong>{pct(result.irrPercent)}</strong></div>
+    <div><small>{lang==='ru'?'Окупаемость без продажи':lang==='uz'?'Sotishsiz qoplanish':'Payback without sale'}</small><strong>{result.paybackYears===null?'—':num(result.paybackYears)+' '+copy.years}</strong></div><div><small>IRR</small><strong>{pct(result.irrPercent)}</strong></div>
     <div><small>{copy.purchase}</small><strong>{money(model.purchasePrice)}</strong></div>
     <div><small>{copy.sale}</small><strong>{money(result.salePrice)}</strong></div>
     <div><small>{copy.profit}</small><strong class:list={{'is-negative':profit<0,'is-positive':profit>=0}}>{money(profit)}</strong></div>
    </div>
    <h3>{copy.terms}</h3><dl class="jj-inv-assumptions">{assumptions(model).map(x=><div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
-   <h3>{copy.cash}</h3><div class="jj-inv-cash-strip">{/* JOY2_INVEST_YEAR0_V27 */}{[{year:0,cashFlow:result.cashFlows[0]},...(result.schedule||[])].map(y=><div class:list={['jj-inv-year',{'is-negative':y.cashFlow<0,'is-positive':y.cashFlow>=0}]}><small>{copy.year} {y.year}</small><strong>{thousands(y.cashFlow)}</strong><span>{lang==='ru'?'тыс. $':lang==='uz'?'ming $':'k $'}</span></div>)}</div>
+   <h3>{copy.cash} · {lang==='ru'?'тыс. USD':lang==='uz'?'ming USD':'USD thousands'}</h3><JoyCashFlowTableV38 result={result} lang={lang}/>
    <p class="jj-inv-tax">{copy.tax}</p><p class="jj-inv-disclaimer">{copy.disclaimer}</p>
   </div>
  </div>})}
