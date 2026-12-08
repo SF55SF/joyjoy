@@ -1,11 +1,11 @@
-/* JOY2_HOME_VIDEO_V35 — independent playback, desktop codec fallback, vertical-only mobile reveal. V33 card retained. */
+/* JOY2_HOME_VIDEO_V37 — reference-style inertial reveal; V35 playback and mobile geometry retained. */
 (()=>{
  const main=document.querySelector('main.joy2-home-video-v25'),hero=main?.querySelector(':scope>.jj-ref-hero'),space=main?.querySelector(':scope>#joy2-video-space-v25'),layer=document.querySelector('body>.joy2-video-layer-v25'),header=document.querySelector('body>header.jj-ref-header');
  if(!main||!hero||!space||!layer||!header)return;
  const video=layer.querySelector('video'),heading=hero.querySelector('.jj-hero-left-v2>h1'),subtitle=hero.querySelector('.jj-hero-left-v2>p.joy2-subtitle-aligned-v67');
  const desktop=matchMedia('(min-width:1000px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),body=document.body,root=document.documentElement;
  const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>n*n*(3-2*n),px=n=>n.toFixed(3)+'px';
- let h=0,filmTop=0,scale=1,origin=0,lastWidth=0,wasDesktop=null,raf=0,geom=0,progress=0,velocity=0,previousTime=0,playPending=false,inView=false,initialized=false,lastAttempt=-Infinity,lastError="",retryTimer=0,retries=0,sourceIndex=-1,playEpoch=0;
+ let h=0,filmTop=0,scale=1,origin=0,lastWidth=0,wasDesktop=null,raf=0,geom=0,progress=0,previousTime=0,playPending=false,inView=false,initialized=false,lastAttempt=-Infinity,lastError="",retryTimer=0,retries=0,sourceIndex=-1,playEpoch=0;
  const put=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v)};
  const scroll=()=>Math.max(0,window.scrollY-origin);
  const stage=()=>hero.querySelector(':scope>.jj-hero-stage-v6');
@@ -90,18 +90,20 @@
  function paint(t){
   raf=0;if(!h)return;
   const y=scroll(),target=clamp(y/Math.max(1,filmTop));
-  // Critically damped spring: continuous velocity, no overshoot, no resizing the video.
-  const dt=(previousTime?Math.min(100,Math.max(1,t-previousTime)):16.7)/1000;previousTime=t;
-  if(reduced.matches){progress=target;velocity=0;}else{
-   const omega=8,delta=progress-target,c=velocity+omega*delta,decay=Math.exp(-omega*dt);
-   progress=target+(delta+c*dt)*decay;velocity=(velocity-omega*c*dt)*decay;
-   if(progress<0||progress>1){progress=clamp(progress);velocity=0;}
-   if(Math.abs(target-progress)<.0004&&Math.abs(velocity)<.004){progress=target;velocity=0;}
+  // Frame-rate independent inertia: continuously follows scroll in both directions.
+  // No restarted 500 ms tween, no overshoot and no global scroll interception.
+  const dt=previousTime?Math.min(64,Math.max(0,t-previousTime)):16.667;previousTime=t;
+  const tau=230;
+  if(reduced.matches){progress=target;}else{
+   progress=clamp(progress+(target-progress)*(-Math.expm1(-dt/tau)));
+   if(Math.abs(target-progress)*filmTop<0.35)progress=target;
   }
   // Cancel the browser's immediate native displacement during reveal only.
   // Top edge and clipping now share the same spring position; bottom stays at viewport edge.
   put(layer,'--joy34-shift',px((Math.min(y,filmTop)-progress*filmTop)/scale));
-  const p=progress,alpha=1-ease(clamp((p-.08)/.84)),inset=desktop.matches?3.5*(1-p):3.5;
+  // As in the reference, the desktop side edges reach full width early.
+  // The vertical reveal continues afterwards; mobile never changes width.
+  const p=progress,alpha=1-ease(clamp((p-.08)/.84)),inset=desktop.matches?3.5*(1-ease(clamp(p/.32))):3.5;
   put(layer,'--joy27-clip',`inset(0 ${inset.toFixed(4)}% ${(clamp((1-p)*filmTop/h)*100).toFixed(4)}% ${inset.toFixed(4)}%)`);
   if(desktop.matches){
    put(body,'--joy27-copy-alpha',alpha.toFixed(4));
@@ -118,7 +120,7 @@
    if(actions)actions.inert=alpha<=.001;
   }
   visibility();
-  if(Math.abs(target-progress)>.0001||Math.abs(velocity)>.0001)raf=requestAnimationFrame(paint);
+  if(progress!==target)raf=requestAnimationFrame(paint);
   else previousTime=0;
  }
  function queue(){if(!raf)raf=requestAnimationFrame(paint);}
