@@ -78,14 +78,16 @@
         "mezzanineRent": 0,
         "occupancy": 100,
         "annualExpenses": 0,
-        "propertyTaxRate": 0,
+        "propertyTaxRate": 1.5,
         "profitTaxRate": 12,
         "holdYears": 8,
         "exitCapRate": 12,
         "annualRentGrowth": 9,
         "rentBasis": "assumption",
         "asOf": "2026-12-09",
-        "sourceNote": "Средневзвешенная ставка аренды в соседних объектах"
+        "sourceNote": "Средневзвешенная ставка аренды в соседних объектах",
+        "usdUzs": 12101.96,
+        "uzsDevaluation": 2.4741249746732508
       }
     }
   ]
