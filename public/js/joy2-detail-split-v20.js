@@ -4,6 +4,9 @@
  const left=root.querySelector('.j2sp-left'),photo=root.querySelector('[data-j2sp-photo]');
  const brand=root.querySelector('.j2sp-brand'),title=root.querySelector('.j2sp-title');
  const panels=[...root.querySelectorAll('[data-j2sp-finance]')],buttons=[...root.querySelectorAll('[data-j2sp-open]')];
+ const badge=root.querySelector('[data-joy57-tenancy]');const initial=badge?.textContent||'';
+ function selectTenancy(row){if(!badge)return;badge.textContent=row?.dataset.joy57TenancyText||'';badge.hidden=!badge.textContent;}
+ root.addEventListener('click',e=>{const row=e.target.closest('[data-j2sp-row]');if(row)selectTenancy(row);});
  const mobile=matchMedia('(max-width:999px)');let selected=null,last=null,oldOverflow='';
  function bounds(){
   if(mobile.matches||!left||!brand||!title)return;
@@ -37,3 +40,5 @@
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>{bounds();chartLabels();});for(const el of [left,brand,title,...panels.map(p=>p.querySelector('svg'))])if(el)observer.observe(el);}
  document.fonts?.ready?.then(bounds);bounds();
 })();
+
+/* JOY2_V57_ADMIN_UPDATE */

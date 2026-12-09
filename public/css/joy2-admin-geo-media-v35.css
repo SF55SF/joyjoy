@@ -24,3 +24,41 @@
 .jj-admin .jj-v35-remove{font-size:11px;padding:5px 8px;margin:4px 0;border:1px solid #d7dde0;border-radius:6px;background:white;cursor:pointer}
 @media(max-width:1100px){.jj-admin .jj-v35-media-grid{grid-template-columns:1fr}.jj-admin .jj-v35-media-figure{width:240px}}
 @media(max-width:650px){.jj-admin .jj-v35-map{height:285px}.jj-admin .jj-admin-geo-v35,.jj-admin .jj-admin-v35-media{padding:12px}}
+
+/* JOY2_V57_ADMIN_DESIGN — editor only */
+[data-joyjoy-admin]{--j57-green:#C6DA8A;--j57-ink:#19221c;color:var(--j57-ink);max-width:1500px!important;margin:0 auto!important;padding:20px clamp(12px,3vw,36px)!important;font-family:Inter,Arial,sans-serif!important;background:#f6f7f6!important;min-height:100vh;box-sizing:border-box}
+[data-joyjoy-admin] [hidden],[data-joyjoy-admin] .joy57-hidden-lang{display:none!important}
+[data-joyjoy-admin] .jj-admin-top{display:flex;align-items:center;gap:16px;padding:14px 0!important;border-bottom:1px solid #dde3dd!important;margin-bottom:20px!important;background:transparent!important}
+[data-joyjoy-admin] .jj-admin-layout{display:grid!important;grid-template-columns:minmax(200px,255px) minmax(0,1fr)!important;gap:22px!important;align-items:start!important}
+[data-joyjoy-admin] .jj-admin-layout>aside{position:sticky!important;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:white!important;padding:16px!important;border:1px solid #dce2dc!important;border-radius:14px!important}
+[data-joyjoy-admin] .jj-admin-layout>main{min-width:0!important;padding:0!important;background:transparent!important}
+[data-joyjoy-admin] [data-property-list]{display:grid;gap:4px;margin-top:12px}
+[data-joyjoy-admin] [data-property-list] button{width:100%;text-align:left;padding:10px 12px!important;background:#f5f6f5!important;border:0!important;border-radius:8px!important;color:#243027!important;white-space:normal!important;overflow-wrap:anywhere}
+[data-joyjoy-admin] [data-property-list] button[aria-current="true"]{background:var(--j57-green)!important;font-weight:700!important}
+[data-joyjoy-admin] .jj-admin-editor-head{position:sticky!important;top:0;z-index:8;background:#f6f7f6!important;padding:12px 0!important;margin:0!important;display:flex!important;justify-content:space-between!important;align-items:center!important;box-shadow:none!important}
+[data-joyjoy-admin] .jj-admin-editor-head h2{font-size:24px!important;margin:0!important;line-height:1.2!important}
+[data-joyjoy-admin] .jj-investment-kicker{display:none!important}
+[data-joyjoy-admin] .joy57-tabs,.joy57-langs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+[data-joyjoy-admin] .joy57-tabs button,[data-joyjoy-admin] .joy57-langs button{padding:10px 14px;border:1px solid #d9e0d9;border-radius:9px;background:#fff;color:#203025;font-weight:600;cursor:pointer}
+[data-joyjoy-admin] .joy57-tabs button[aria-current="page"],[data-joyjoy-admin] .joy57-langs button[aria-current="true"]{background:var(--j57-green);border-color:var(--j57-green);color:#182014}
+[data-joyjoy-admin] .joy57-panel{min-width:0}
+[data-joyjoy-admin] fieldset,[data-joyjoy-admin] .jj-admin-translations{min-width:0!important;margin:0 0 14px!important;padding:18px!important;background:#fff!important;border:1px solid #e0e5df!important;border-radius:12px!important;box-sizing:border-box}
+[data-joyjoy-admin] fieldset legend{font-size:15px!important;font-weight:700!important;color:#344237!important;padding:0 6px!important}
+[data-joyjoy-admin] .jj-admin-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:start!important}
+[data-joyjoy-admin] .jj-admin-fields label{min-width:0!important;display:grid;gap:6px;color:#34423a!important;font-size:13px!important;font-weight:600!important}
+[data-joyjoy-admin] .jj-admin-fields :is(input:not([type="checkbox"]),select,textarea),[data-joyjoy-admin] .joy57-search{width:100%!important;min-width:0!important;border:1px solid #d9e0d9!important;background:#fff!important;color:#172019!important;padding:10px 12px!important;min-height:42px!important;border-radius:8px!important;box-sizing:border-box!important;font-size:14px!important;box-shadow:none!important}
+[data-joyjoy-admin] :is(input,textarea,select):focus{outline:2px solid #92b356!important;outline-offset:1px}
+[data-joyjoy-admin] .jj-admin-primary,[data-joyjoy-admin] [data-new-property],[data-joyjoy-admin] [data-add-unit]{background:var(--j57-green)!important;color:#182014!important;border:1px solid #b9ce80!important;border-radius:9px!important;padding:10px 14px!important;font-weight:700!important;cursor:pointer}
+[data-joyjoy-admin] .jj-unit-admin-card{background:#fff!important;border:1px solid #dbe2da!important;border-radius:12px!important;padding:16px!important;margin:0 0 16px!important;min-width:0!important}
+[data-joyjoy-admin] .joy57-unit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px}
+[data-joyjoy-admin] .joy57-unit-head h3{margin:0!important;font-size:18px!important}
+[data-joyjoy-admin] .jj-unit-admin-model{padding:15px!important;background:#f6f8f4!important;border:1px solid #e2e7dd!important;border-radius:10px!important;margin:12px 0!important}
+[data-joyjoy-admin] .joy57-rate,[data-joyjoy-admin] .joy57-fx{color:#536453;font-size:13px!important;margin:10px 0!important}
+[data-joyjoy-admin] .joy57-preview{background:#e8f0dc;color:#254321;padding:12px;border-radius:8px;font-weight:700}
+[data-joyjoy-admin] .jj-admin-v35-media .jj-v35-media-grid{grid-template-columns:1fr!important}
+[data-joyjoy-admin] .jj-admin-translation-tools,[data-joyjoy-admin] .jj-joy-plan-label,[data-joyjoy-admin] [data-joy-plan-gallery]{display:none!important}
+[data-joyjoy-admin] .jj-admin-save-status{position:relative;min-height:18px;color:#4f6350;font-size:13px!important}
+[data-joyjoy-admin] .jj-admin-save-status[data-error="true"]{color:#b00020!important}
+@media(max-width:800px){[data-joyjoy-admin] .jj-admin-layout{grid-template-columns:1fr!important}[data-joyjoy-admin] .jj-admin-layout>aside{position:static!important;max-height:230px}[data-joyjoy-admin] .jj-admin-fields{grid-template-columns:1fr!important}[data-joyjoy-admin] .jj-admin-editor-head{position:static!important}[data-joyjoy-admin] fieldset{padding:12px!important}}
+
+/* JOY2_V57_ADMIN_UPDATE */

@@ -40,22 +40,22 @@
     if(objectGrid) objectGrid.insertBefore(locationBox,first.nextSibling); else form.querySelector('fieldset')?.append(locationBox);
     // Leave data inputs hidden but available to validation, translation, and later publication.
     const lat=find('lat'),lng=find('lng');
-    let mlmap=null,pending=null,marker=null,currentPoint=null;
+    let mlmap=null,pending=null,marker=null,currentPoint=null,epoch=0;
     const savedPoint=()=>{const a=Number(lat?.value),b=Number(lng?.value);return Number.isFinite(a)&&Number.isFinite(b)&&lat?.value!==''&&lng?.value!==''&&Math.abs(a)<=90&&Math.abs(b)<=180?[b,a]:null};
     const showPending=point=>{
-      pending=point;confirm.disabled=false;cancel.disabled=false;
+      ++epoch;pending=point;form.dataset.joy57GeoPending='1';confirm.disabled=false;cancel.disabled=false;
       locationStatus.textContent='Точка выбрана. Нажмите «Подтвердить точку», чтобы сохранить расположение.';
       if(mlmap&&window.maplibregl){if(marker)marker.remove();marker=new window.maplibregl.Marker({color:'#C6DA8A'}).setLngLat(point).addTo(mlmap)}
     };
-    function refreshPoint(){currentPoint=savedPoint();if(mlmap&&currentPoint){mlmap.flyTo({center:currentPoint,zoom:15,essential:false}); if(marker)marker.remove();marker=new window.maplibregl.Marker({color:'#111'}).setLngLat(currentPoint).addTo(mlmap)}pending=null;confirm.disabled=true;cancel.disabled=true;locationStatus.textContent=currentPoint?'Точка расположения сохранена. Нажмите на карту для изменения.':'Нажмите на карту и подтвердите расположение объекта.'}
-    async function reverse(point){
+    function refreshPoint(){++epoch;form.dataset.joy57GeoPending='0';currentPoint=savedPoint();if(mlmap&&currentPoint){mlmap.flyTo({center:currentPoint,zoom:15,essential:false}); if(marker)marker.remove();marker=new window.maplibregl.Marker({color:'#111'}).setLngLat(currentPoint).addTo(mlmap)}pending=null;confirm.disabled=true;cancel.disabled=true;locationStatus.textContent=currentPoint?'Точка расположения сохранена. Нажмите на карту для изменения.':'Нажмите на карту и подтвердите расположение объекта.'}
+    async function reverse(point){const requestEpoch=++epoch,original=address?.value;form.dataset.joy57GeoPending='1';
       try{
         const controller=new AbortController(); const timeout=setTimeout(()=>controller.abort(),5500);
         const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat='+encodeURIComponent(point[1])+'&lon='+encodeURIComponent(point[0]);
         let res;try{res=await fetch(u,{signal:controller.signal,headers:{Accept:'application/json'}})}finally{clearTimeout(timeout)}
         if(!res.ok)throw Error('Сервис адресов не ответил'); const data=await res.json();
-        if(data.display_name&&address){address.value=data.display_name;changed(address);locationStatus.textContent='Точка подтверждена. Адрес определён автоматически — при необходимости уточните его ниже.'}
-      }catch{locationStatus.textContent='Точка подтверждена. Адрес не определился автоматически — введите его в поле ниже.'}
+        if(requestEpoch!==epoch)return;if(!data.display_name)throw Error('Адрес не найден');if(data.display_name&&address&&address.value===original){address.value=data.display_name;changed(address);locationStatus.textContent='Точка подтверждена. Адрес определён автоматически — при необходимости уточните его ниже.'}
+      }catch{if(requestEpoch===epoch){if(address&&address.value===original){address.value='';changed(address);}locationStatus.textContent='Точка подтверждена. Адрес не определился автоматически — введите его в поле ниже.'}}finally{if(requestEpoch===epoch)form.dataset.joy57GeoPending='0';}
     }
     confirm.addEventListener('click',()=>{if(!pending)return;currentPoint=pending;lat.value=String(+pending[1].toFixed(7));lng.value=String(+pending[0].toFixed(7));changed(lat);changed(lng);pending=null;confirm.disabled=true;cancel.disabled=true;locationStatus.textContent='Точка подтверждена. Уточняем адрес…';void reverse(currentPoint)});
     cancel.addEventListener('click',refreshPoint);
@@ -82,9 +82,9 @@
     let plans=find('planImages');
     if(!plans){plans=document.createElement('textarea');plans.name='planImages';plans.hidden=true;form.append(plans)}
     const mediaBox=make('section','jj-admin-v35-media jj-admin-wide');mediaBox.append(make('h3',null,'Изображения объекта'));
-    mediaBox.append(make('p','jj-v35-hint','Одно главное фото объекта. Новая фотография заменяет предыдущую. Пропорции сохраняются. Планировки загружаются отдельно.'));
+    mediaBox.append(make('p','jj-v35-hint','Одно главное фото объекта. Новая фотография заменяет предыдущую. Пропорции сохраняются.'));
     const grids=make('div','jj-v35-media-grid');mediaBox.append(grids);
-    const categories=[['main','Главное фото','Одно изображение · до 2000 px'],['plan','Планировка','Без обрезания чертежа · до 1200 × 900']];
+    const categories=[['main','Главное фото','Одно изображение · до 2000 px']];
     const viewers={};const notices={};
     for(const [kind,name,description] of categories){
       const card=make('div','jj-v35-media-card'); card.append(make('h4',null,name),make('p',null,description));
@@ -140,15 +140,16 @@
       const images=lineValues('images'),planImgs=lineValues('planImages');
       for(const [kind,viewer] of Object.entries(viewers))viewer.replaceChildren();
       if(images[0]&&!(localMode&&drafts.main.length)){const f=previewItem(images[0],'main',0,'Главное фото');if(f)viewers.main.append(f)}
-      planImgs.forEach((v,i)=>{const f=previewItem(v,'plan',i,'Планировка '+(i+1));if(f)viewers.plan.append(f)});
-      for(const kind of ['main','plan'])drafts[kind].forEach((v,i)=>{const f=previewItem(v,kind,i,'Предпросмотр');if(f)viewers[kind].append(f)});
+      for(const kind of ['main'])drafts[kind].forEach((v,i)=>{const f=previewItem(v,kind,i,'Предпросмотр');if(f)viewers[kind].append(f)});
     }
     const section=mediaSection?.closest('fieldset');if(mediaSection?.parentElement) mediaSection.parentElement.insertBefore(mediaBox,mediaSection);
     else section?.append(mediaBox);
-    let lastSlug='';const onRecord=()=>{const active=slug();if(active!==lastSlug){lastSlug=active;drafts={main:[],plan:[]}}setTimeout(()=>{refreshImages();refreshPoint()},0)};
-    new MutationObserver(onRecord).observe(title||form,{subtree:true,childList:true,characterData:true});
+    const onRecord=()=>{drafts={main:[],plan:[]};refreshImages();refreshPoint();};
+    window.addEventListener('joyjoy:units-loaded',onRecord);
     form.addEventListener('input',e=>{if(e.target===imagesField||e.target===plans)refreshImages()});
-    setTimeout(onRecord,300);
+    onRecord();
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* JOY2_V57_ADMIN_UPDATE */

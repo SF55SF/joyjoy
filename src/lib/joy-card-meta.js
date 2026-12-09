@@ -9,7 +9,7 @@ export function buildJoyCardMeta(property) {
   const areas = units.map(u => Number(u.area)).filter(n => Number.isFinite(n) && n > 0);
   const prices = units.map(u => Number(u.pricePerSqm)).filter(n => Number.isFinite(n) && n > 0);
   const askingTotal = Number(property.priceUsd);
-  const singleTotal = units.length === 1 ? Number(units[0].area) * Number(units[0].pricePerSqm) : NaN;
+  const singleTotal = units.length === 1 ? Number(units[0].priceUsd??(Number(units[0].area) * Number(units[0].pricePerSqm))) : NaN;
   const fullPrice = Number.isFinite(askingTotal) && askingTotal > 0 ? askingTotal : singleTotal;
   const priceMode = units.length > 1 ? (prices.length ? 'perSqm' : 'request') : (Number.isFinite(fullPrice) && fullPrice > 0 ? 'total' : 'request');
   return {
@@ -24,3 +24,5 @@ export function buildJoyCardMeta(property) {
     profit: models[0]?.netProfit ?? null
   };
 }
+
+/* JOY2_V57_ADMIN_UPDATE */

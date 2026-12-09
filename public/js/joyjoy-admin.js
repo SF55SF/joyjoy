@@ -10,85 +10,47 @@ if(root){
  const form=root.querySelector('form'),status=root.querySelector('[data-save-status]'),list=root.querySelector('[data-property-list]'),listStatus=root.querySelector('[data-list-status]'),save=form.querySelector('[data-save-property]');
  let current=null,sha=null,isNew=false,dirty=false,busy=false,loadId=0;
  const field=k=>form.elements.namedItem(k);
- // JOY2_V55_ADDRESS_LIMIT: validate the complete displayed address in RU/UZ/EN.
- const addressLimit=45, addressLangs=['ru','uz','en'];
- const addressFallbacks=JSON.parse(document.getElementById('joy2-v55-address-fallbacks')?.textContent||'{}');
- const districtNames={'Новый Ташкент':{uz:'Yangi Toshkent',en:'New Tashkent'},'Яшнабадский район':{uz:'Yashnobod tumani',en:'Yashnabad district'},'Миробод / Минор':{uz:'Mirobod / Minor',en:'Mirobod / Minor'}};
- const addressInput=(lang,key)=>field((lang==='ru'?'':lang+'_')+key);
- const addressValue=(lang,key)=>String(addressInput(lang,key)?.value||'').trim();
- function addressCheck(lang){
-  const baseDistrict=addressValue('ru','district'),baseAddress=addressValue('ru','address');
-  const fallback=addressFallbacks[current?.slug||field('slug').value]?.[lang]||'';
-  const district=lang==='ru'?baseDistrict:addressValue(lang,'district')||(fallback?(districtNames[baseDistrict]?.[lang]||baseDistrict):baseDistrict);
-  const address=lang==='ru'?baseAddress:addressValue(lang,'address')||fallback||baseAddress;
-  const value=[district,address].filter(Boolean).join(' · ');
-  const count=Array.from(value).length;
-  return {lang,count,ok:count<=addressLimit&&!/[\r\n\u2028\u2029]/u.test(value)};
+ // JOY2_V57_ADMIN_UI
+ form.noValidate=true;
+ const sections=[...form.querySelectorAll(':scope > fieldset')];
+ const baseSection=sections.find(x=>x.querySelector('[name="title"]'));
+ const publication=sections.find(x=>x.querySelector('[name="published"]'));
+ const contactSection=form.querySelector('[data-joy2-contact-fields]');
+ const unitSection=form.querySelector('[data-units-editor]');
+ const previewSection=form.querySelector('.jj-admin-site-preview');
+ const make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e;};
+ const tabs=make('nav','','joy57-tabs'),panels=new Map();
+ for(const [key,label] of [['base','Основное'],['units','Помещения и инвестиции'],['media','Фото и контакты']]){const b=make('button',label);b.type='button';b.dataset.tab=key;tabs.append(b);const p=make('section','','joy57-panel');p.dataset.panel=key;panels.set(key,p);form.append(p);b.onclick=()=>showTab(key);}
+ function showTab(key){for(const [k,p] of panels)p.hidden=k!==key;for(const b of tabs.children)b.setAttribute('aria-current',b.dataset.tab===key?'page':'false');}
+ form.querySelector('.jj-admin-editor-head').after(tabs);
+ panels.get('base').append(publication,baseSection);panels.get('units').append(unitSection);panels.get('media').append(contactSection,previewSection);
+ const langs=make('div','','joy57-langs');const textKeys=['title','city','district','address','description','features'];
+ const transSections=[...form.querySelectorAll('.jj-admin-translations')];
+ for(let i=0;i<transSections.length;i++){const s=transSections[i],d=make('section','','jj-admin-translations');const grid=s.querySelector('.jj-admin-fields');if(grid)d.append(grid);s.replaceWith(d);transSections[i]=d;panels.get('base').append(d);}
+ for(const lang of ['ru','uz','en']){const b=make('button',lang.toUpperCase());b.type='button';b.dataset.lang=lang;b.onclick=()=>showLang(lang);langs.append(b);}
+ baseSection.before(langs);
+ function showLang(lang){for(const b of langs.children)b.setAttribute('aria-current',b.dataset.lang===lang?'true':'false');for(const [i,s] of transSections.entries())s.hidden=lang!==['uz','en'][i];
+  for(const key of textKeys){const label=field(key)?.closest('label');if(label){label.classList.toggle('joy57-hidden-lang',lang!=='ru');if(key==='features')label.closest('details')?.classList.toggle('joy57-hidden-lang',lang!=='ru');}}const map=baseSection.querySelector('.jj-admin-geo-v35');if(map)map.classList.toggle('joy57-hidden-lang',lang!=='ru');}
+ for(const key of ['area','priceUsd']){const label=field(key).closest('label');label.hidden=true;field(key).required=false;}
+ const findInput=make('input');findInput.type='search';findInput.placeholder='Найти объект';findInput.className='joy57-search';list.before(findInput);findInput.addEventListener('input',()=>{for(const b of list.querySelectorAll('button'))b.hidden=!b.textContent.toLowerCase().includes(findInput.value.toLowerCase());});
+ const translateBaseline=new Map();let manualEdits=new Set();
+ function rememberTranslations(p){manualEdits=new Set();translateBaseline.clear();for(const lang of ['uz','en'])for(const key of textKeys){const e=field(lang+'_'+key);translateBaseline.set(lang+'_'+key,e.value);}}
+ form.addEventListener('input',e=>{if(/^(uz|en)_/.test(e.target.name||''))manualEdits.add(e.target.name);});
+ async function autoTranslations(p){
+  if(JOY2_DEV_ADMIN)return; // Local preview cannot publish or call the production translation endpoint.
+  const previous=current||{},meta={...(previous.translationAuto||{})};
+  for(const lang of ['uz','en']){const row={...(p.translations?.[lang]||{})};const marks={...(meta[lang]||{})};const texts={};
+   for(const key of textKeys){const id=lang+'_'+key,changed=JSON.stringify(p[key])!==JSON.stringify(previous[key]);const manual=manualEdits.has(id)||field(id).value!==translateBaseline.get(id);const has=key==='features'?Array.isArray(row[key])&&row[key].length>0:!!String(row[key]||'').trim();
+    if(manual){delete marks[key];continue;}if(!has||changed&&marks[key]===true){if(key==='features'?p[key]?.length:String(p[key]||'').trim()){texts[key]=p[key];}else {delete row[key];delete marks[key];}}
+   }
+   if(Object.keys(texts).length){const response=await api('/api/admin/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target:lang,texts})});for(const key of Object.keys(texts)){const v=response.translations?.[key];if(key==='features'?!Array.isArray(v)||!v.length:typeof v!=='string'||!v.trim())throw Error('Не удалось подготовить '+lang.toUpperCase()+'. Сохранение отменено.');row[key]=v;marks[key]=true;}}
+   p.translations[lang]=row;meta[lang]=marks;
+  }p.translationAuto=meta;
  }
- const addressHints=new Map();
- for(const lang of addressLangs){
-  const input=addressInput(lang,'address');if(!input)continue;
-  const hint=document.createElement('small');hint.dataset.joy2AddressLimit=lang;hint.style.display='block';hint.style.marginTop='4px';
-  input.after(hint);addressHints.set(lang,hint);
- }
- function refreshAddressLimits(){
-  const results=addressLangs.map(addressCheck);
-  for(const r of results){const hint=addressHints.get(r.lang);if(!hint)continue;
-   hint.textContent='Район + адрес: '+r.count+' / '+addressLimit+' символов'+(r.ok?'':' — сократите до одной строки');
-   hint.style.color=r.ok?'':'#a62e32';
-  }
-  return results;
- }
- function validateAddressBeforeSave(){
-  const errors=refreshAddressLimits().filter(r=>!r.ok);if(!errors.length)return true;
-  const input=addressInput(errors[0].lang,'address');
-  for(let node=input;node&&node!==form;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
-  setStatus('Сохранение невозможно: район + адрес должны содержать не более '+addressLimit+' символов и не иметь переносов строк. Проверьте '+errors.map(r=>r.lang.toUpperCase()+' ('+r.count+'/'+addressLimit+')').join(', ')+'.',true);
-  input?.focus();return false;
- }
- form.addEventListener('input',refreshAddressLimits);
- form.addEventListener('change',refreshAddressLimits);
-
- // JOY2_ADMIN_TENANCY_V13: UI fields are created once in the actual live admin form.
- const tenantSelectOptions=[['','Без статуса'],['leased','С арендаторами'],['preliminary','Предварительные условия аренды']];
- function ensureTenancyUI(){
-  if(!form)return;
-  if(!form.querySelector('[name="tenancyStatus"]')){
-   const fs=document.createElement('fieldset');fs.dataset.joy2PropertyTenancy='';
-   const legend=document.createElement('legend');legend.textContent='Арендный статус объекта';fs.append(legend);
-   const label=document.createElement('label');label.className='jj-admin-wide';
-   const title=document.createElement('span');title.textContent='Дополнительный флаг на карточке';
-   const select=document.createElement('select');select.name='tenancyStatus';
-   for(const [value,name] of tenantSelectOptions){const opt=document.createElement('option');opt.value=value;opt.textContent=name;select.append(opt);}
-   label.append(title,select);fs.append(label);
-   const target=form.querySelector('[data-investment-editor]')||form.querySelector('.jj-admin-model-preview');
-   if(target)target.before(fs);else form.append(fs);
-  }
-  if(!form.querySelector('[data-joy2-investment-unit-tenancies]')){
-   const fs=document.createElement('fieldset');fs.dataset.joy2InvestmentUnitTenancies='';fs.hidden=true;
-   const legend=document.createElement('legend');legend.textContent='Арендный статус инвестиционных помещений';fs.append(legend);
-   const content=document.createElement('div');content.dataset.joy2InvestmentUnitFields='';content.className='jj-admin-fields';fs.append(content);
-   const target=form.querySelector('[data-investment-editor]')||form.querySelector('.jj-admin-model-preview');
-   if(target)target.after(fs);else form.append(fs);
-  }
- }
- ensureTenancyUI();
- function renderUnitTenancies(p){
-  ensureTenancyUI();
-  const section=form.querySelector('[data-joy2-investment-unit-tenancies]');
-  const holder=form.querySelector('[data-joy2-investment-unit-fields]');
-  if(!section||!holder)return;
-  holder.replaceChildren();
-  const rows=(Array.isArray(p.units)?p.units:[]).map((u,i)=>({u,i})).filter(({u})=>u.investment&&u.investment.published===true);
-  section.hidden=rows.length===0;
-  for(const {u,i} of rows){
-   const label=document.createElement('label');const title=document.createElement('span');
-   title.textContent=[u.block,u.number].filter(Boolean).join(' · ')||('Помещение '+(i+1));
-   const select=document.createElement('select');select.dataset.unitTenancy=String(i);
-   for(const [value,name] of tenantSelectOptions){const opt=document.createElement('option');opt.value=value;opt.textContent=name;select.append(opt);}
-   select.value=u.tenancyStatus||'';label.append(title,select);holder.append(label);
-  }
- }
+ function revealErrors(){const first=form.querySelector('[data-joy259-invalid]');if(!first)return;const panel=first.closest('[data-panel]');if(panel)showTab(panel.dataset.panel);const m=String(first.name||'').match(/^(uz|en)_/);if(m)showLang(m[1]);else if(panel?.dataset.panel==='base')showLang('ru');first.scrollIntoView({block:'center'});first.focus?.({preventScroll:true});}
+ function moveMedia(){const box=form.querySelector('.jj-admin-v35-media');if(box&&box.parentElement!==panels.get('media'))panels.get('media').prepend(box);}
+ new MutationObserver(moveMedia).observe(form,{childList:true,subtree:true});moveMedia();
+ showTab('base');showLang('ru');
 
  const nullable=k=>field(k).value.trim()===''?null:field(k).valueAsNumber;
  const lines=k=>field(k).value.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -117,17 +79,13 @@ if(root){
   if(!p.status)p.status=null; // V259: unspecified construction stage
   for(const key of ['area','priceUsd'])p[key]=nullable(key);
   for(const key of ['lat','lng'])p[key]=nullable(key);
-  p.images=lines('images').slice(0,1);p.planImages=lines('planImages');p.features=lines('features');
+  p.images=lines('images').slice(0,1);p.planImages=current?.planImages||[];p.features=lines('features');
   p.translations={};for(const lang of ['uz','en']){const row={};for(const key of ['title','city','district','address','description','features']){const value=field(lang+'_'+key).value.trim();if(value)row[key]=key==='features'?lines(lang+'_'+key):value;}if(Object.keys(row).length)p.translations[lang]=row;}
-  p.investment={...(current.investment||{}),currency:'USD',published:field('modelPublished').checked};
-  for(const key of investmentFields)p.investment[key]=nullable(key);
-  delete p.investment.transactionCosts;delete p.investment.otherCosts; // JOY2_REMOVE_TRANSACTION_OTHER_V155
-  for(const key of ['rentBasis','asOf','sourceNote','rentCurrency'])p.investment[key]=field(key).value.trim();
-  for(const key of ['usdUzs','uzsDevaluation'])p.investment[key]=nullable(key);
-  if(field('unitsJson'))p.units=JSON.parse(field('unitsJson').value||'[]');
-  // Computed designation. An empty or invalid model never makes the object investment-grade.
-  p.insestproject=Array.isArray(p.units)&&p.units.length?p.units.some(u=>u.published!==false&&u.investment?.published===true&&validateInvestment(u.investment).length===0&&String(u.investment.sourceNote||'').trim()&&String(u.investment.asOf||'').trim()):p.investment.published===true;
-  if(Array.isArray(p.units)&&p.units.length)p.investment.published=false;
+  p.units=JSON.parse(field('unitsJson').value||'[]');
+  p.investment=current?.investment?{...current.investment,published:false}:null;
+  p.insestproject=p.units.some(u=>u.published!==false&&u.investment?.published===true&&!validateInvestment(u.investment).length);
+  if(p.units.length>1&&current?.tenancyStatus)p.legacyTenancyStatus=current.tenancyStatus;
+  p.tenancyStatus='';
   return p;
  }
  function showValidationV259(p,errors){
@@ -135,12 +93,12 @@ if(root){
   const marked=[];const mark=el=>{if(!el)return;el.setAttribute('data-joy259-invalid','');el.setAttribute('aria-invalid','true');for(let n=el.parentElement;n&&n!==form;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;marked.push(el);};
   const messages=[];
   for(const key of errors){if(key.startsWith('units.'))continue;const el=field(key.replace(/^investment\./,''));if(key==='coordinates'){mark(field('address'));continue;}if(key==='slug'&&el)el.closest('label')?.style.setProperty('display','block','important');mark(el);}
-  if(errors.some(k=>k.startsWith('units.'))){for(const [i,unit] of (p.units||[]).entries()){const problems=validateProperty({...p,units:[unit]}).filter(k=>k.startsWith('units.'));if(!problems.length)continue;const card=form.querySelector('[data-joy2-unit="'+i+'"]');messages.push('Помещение №'+(i+1)+': '+propertyErrorMessage(problems));for(const key of problems){if(key==='units.area')mark(card?.querySelector('[data-joy259-field="area"]'));else if(key==='units.price')mark(card?.querySelector('[data-joy259-field="pricePerSqm"]'));else if(key==='units.investment.incomplete'){const model=unit.investment||{};for(const k of validateInvestment(model))mark(card?.querySelector('[data-joy259-field="'+k+'"]'));if(!String(model.sourceNote||'').trim())mark(card?.querySelector('[data-joy259-field="sourceNote"]'));if(!model.asOf)mark(card?.querySelector('[data-joy259-field="asOf"]'));if(!['assumption','asking','contract'].includes(model.rentBasis))mark(card?.querySelector('[data-joy259-field="rentBasis"]'));mark(card?.querySelector('.jj-unit-admin-model'));}else mark(card);}}}
+  if(errors.some(k=>k.startsWith('units.'))){for(const [i,unit] of (p.units||[]).entries()){const problems=validateProperty({...p,units:[unit]}).filter(k=>k.startsWith('units.'));if(!problems.length)continue;const card=form.querySelector('[data-joy2-unit="'+i+'"]');messages.push('Помещение №'+(i+1)+': '+propertyErrorMessage(problems));for(const key of problems){if(key==='units.area')mark(card?.querySelector('[data-joy259-field="area"]'));else if(key==='units.price')mark(card?.querySelector('[data-joy259-field="priceUsd"]'));else if(key==='units.investment.incomplete'){const model=unit.investment||{};for(const k of validateInvestment(model))mark(card?.querySelector('[data-joy259-field="'+k+'"]'));if(!String(model.sourceNote||'').trim())mark(card?.querySelector('[data-joy259-field="sourceNote"]'));if(!model.asOf)mark(card?.querySelector('[data-joy259-field="asOf"]'));if(!['assumption','asking','contract'].includes(model.rentBasis))mark(card?.querySelector('[data-joy259-field="rentBasis"]'));mark(card?.querySelector('.jj-unit-admin-model'));}else mark(card);}}}
   setStatus(propertyErrorMessage(errors)+(messages.length?' · '+messages.join(' · '):''),true);
   const first=marked.find(el=>el.getClientRects().length>0);(first||status).scrollIntoView({block:'center',behavior:'instant'});if(first?.matches('input,select,textarea'))first.focus({preventScroll:true});
  }
  form.addEventListener('input',e=>{e.target.removeAttribute?.('data-joy259-invalid');e.target.removeAttribute?.('aria-invalid');});
- function preview(){const r=calculateInvestment(read().investment);root.querySelector('[data-admin-model-status]').textContent=r.ok?'Предпросмотр по введённым параметрам':'Для расчёта заполните все числовые параметры. Цена и площадь — больше нуля; заполняемость 0–100%.';for(const el of root.querySelectorAll('[data-admin-result]')){const k=el.dataset.adminResult;el.textContent=!r.ok?'—':k==='paybackYears'?(r[k]===null?'Не окупается':r[k].toLocaleString('ru-RU',{maximumFractionDigits:1})+' лет'):['yieldPercent','irrPercent'].includes(k)?(r[k]===null?'—':r[k].toLocaleString('ru-RU',{maximumFractionDigits:2})+'%'):r[k].toLocaleString('ru-RU',{style:'currency',currency:'USD',maximumFractionDigits:0});}}
+ function preview(){const r=calculateInvestment(read().units?.[0]?.investment);root.querySelector('[data-admin-model-status]').textContent=r.ok?'Предпросмотр по введённым параметрам':'Для расчёта заполните все числовые параметры. Цена и площадь — больше нуля; заполняемость 0–100%.';for(const el of root.querySelectorAll('[data-admin-result]')){const k=el.dataset.adminResult;el.textContent=!r.ok?'—':k==='paybackYears'?(r[k]===null?'Не окупается':r[k].toLocaleString('ru-RU',{maximumFractionDigits:1})+' лет'):['yieldPercent','irrPercent'].includes(k)?(r[k]===null?'—':r[k].toLocaleString('ru-RU',{maximumFractionDigits:2})+'%'):r[k].toLocaleString('ru-RU',{style:'currency',currency:'USD',maximumFractionDigits:0});}}
  function render(p,version,creating=false){
   form.reset();field('slug').dataset.manuallyEdited='false';current=p;sha=version;isNew=creating;
   // JOY2_CONTACTS_TELEGRAM_V2: legacy contact keys remain readable.
@@ -151,17 +109,17 @@ if(root){
   field('slug').readOnly=!creating;field('slug').closest('label')?.style.removeProperty('display');field('published').checked=p.published!==false;field('insestproject').checked=p.insestproject===true;
   for(const k of ['images','features','planImages'])field(k).value=(k==='images'?(p[k]||[]).slice(0,1):(p[k]||[])).join('\n');
   for(const lang of ['uz','en'])for(const k of ['title','city','district','address','description','features']){const value=p.translations?.[lang]?.[k];field(lang+'_'+k).value=Array.isArray(value)?value.join('\n'):value??'';}
-  if(field('unitsJson')){field('unitsJson').value=JSON.stringify(p.units||[]);window.dispatchEvent(new CustomEvent('joyjoy:units-loaded',{detail:{units:p.units||[]}}));}
+  rememberTranslations(p);if(field('unitsJson')){field('unitsJson').value=JSON.stringify(p.units||[]);window.dispatchEvent(new CustomEvent('joyjoy:units-loaded',{detail:{units:p.units||[],property:p}}));}showTab('base');showLang('ru');
   const m=p.investment||{};for(const k of investmentFields)field(k).value=m[k]??'';
   for(const k of ['rentBasis','asOf','sourceNote','rentCurrency'])field(k).value=m[k]??(k==='rentCurrency'?'USD':'');
   for(const k of ['usdUzs','uzsDevaluation'])field(k).value=m[k]??'';field('modelPublished').checked=m.published===true;showInvestment();const fx=lastFx();if(fx){field('usdUzs').value=fx.usdUzs;field('uzsDevaluation').value=fx.annualDevaluation;}
-  root.querySelector('[data-editor-title]').textContent=p.title||'Новый объект';form.hidden=false;const deleteControl=root.querySelector('[data-delete-property]');if(deleteControl)deleteControl.hidden=creating;dirty=false;refreshAddressLimits();preview();refreshMedia();refreshPlanMedia();refreshPreview();
+  root.querySelector('[data-editor-title]').textContent=p.title||'Новый объект';form.hidden=false;const deleteControl=root.querySelector('[data-delete-property]');if(deleteControl)deleteControl.hidden=creating;dirty=false;preview();refreshMedia();refreshPlanMedia();refreshPreview();
  }
  function discard(){return !dirty||window.confirm('Есть несохранённые правки. Перейти без сохранения?');}
  async function load(slug){if(busy||!discard())return;const id=++loadId;setStatus('Загружаем актуальную версию…');try{const data=await api('/api/admin/properties?slug='+encodeURIComponent(slug));if(id!==loadId)return;render(data.property,data.sha);setStatus('Загружено из GitHub. Изменения пока не сохранены.');list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.slug===slug?'true':'false'));}catch(e){setStatus(e.message,true);}}
  async function loadList(){try{const data=await api('/api/admin/properties');list.replaceChildren();for(const item of data.items){const b=document.createElement('button');b.type='button';b.textContent=item.title||item.slug;b.dataset.slug=item.slug;b.addEventListener('click',()=>load(item.slug));list.append(b);}listStatus.textContent=data.items.length+' объектов';return data.items.map(item=>item.slug);}catch(e){listStatus.textContent=e.message;return [];}}
  form.addEventListener('input',()=>{dirty=true;preview();});form.addEventListener('change',e=>{if(e.target===field('insestproject'))showInvestment();dirty=true;preview();});
- form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;if(!validateAddressBeforeSave())return;const p=read(),errors=validateProperty(p);if(errors.length){showValidationV259(p,errors);return;}busy=true;save.disabled=true;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);setStatus('Сохраняем в GitHub…');try{const data=await api('/api/admin/properties',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:p.slug,sha,create:isNew,property:p})});current=p;sha=data.sha;isNew=false;dirty=false;field('slug').readOnly=true;setStatus(JOY2_DEV_ADMIN?'Сохранено локально в этой вкладке. Cloudflare/GitHub не затронуты.':(data.unchanged?'Изменений нет.':('Сохранено в GitHub · '+data.commit.slice(0,7)+'. На сайте изменения появятся после успешной сборки и публикации Cloudflare Pages.')));await loadList();}catch(e){if(isNew)field('slug').closest('label')?.style.setProperty('display','block','important');setStatus(e.message,true);}finally{busy=false;save.disabled=false;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=false);}});
+ form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;if(form.dataset.joy57GeoPending==='1'){setStatus('Подтвердите точку и дождитесь определения адреса.',true);return;}const p=read(),errors=validateProperty(p);if(errors.length){showValidationV259(p,errors);revealErrors();return;}busy=true;form.inert=true;save.disabled=true;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);setStatus('Сохраняем…');try{await autoTranslations(p);const problems=validateProperty(p);if(problems.length)throw Error(propertyErrorMessage(problems));const data=await api('/api/admin/properties',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:p.slug,sha,create:isNew,property:p})});current=p;sha=data.sha;isNew=false;dirty=false;field('slug').readOnly=true;for(const lang of ['uz','en'])for(const k of textKeys){const v=p.translations?.[lang]?.[k];field(lang+'_'+k).value=Array.isArray(v)?v.join('\n'):v??'';}rememberTranslations(p);setStatus(JOY2_DEV_ADMIN?'Сохранено локально в этой вкладке. Cloudflare/GitHub не затронуты.':(data.unchanged?'Изменений нет.':('Сохранено в GitHub · '+data.commit.slice(0,7)+'. На сайте изменения появятся после успешной сборки и публикации Cloudflare Pages.')));await loadList();}catch(e){if(isNew)field('slug').closest('label')?.style.setProperty('display','block','important');setStatus(e.message,true);}finally{busy=false;form.inert=false;save.disabled=false;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=false);}});
  root.querySelector('[data-delete-property]').addEventListener('click',async()=>{
   if(busy||isNew||!current?.slug||!sha)return;
   const name=current.title||current.slug;
@@ -239,24 +197,13 @@ if(root){
   }state.textContent='Фотографии загружены в Joy². Нажмите «Сохранить в GitHub», чтобы добавить их в карточку.';
   }catch(e){state.textContent=e.message||'Ошибка загрузки';}finally{mediaInput.disabled=false;}
  });
- for(const button of root.querySelectorAll('[data-joy-translate]'))button.addEventListener('click',async()=>{
-  const lang=button.dataset.joyTranslate,keys=['title','city','district','address','description','features'];
-  const pending=keys.filter(k=>!field(lang+'_'+k).value.trim()&&field(k).value.trim());
-  const status=root.querySelector('[data-translate-status]');if(!pending.length){status.textContent='Все поля '+lang.toUpperCase()+' уже заполнены.';return;}
-  const texts={};for(const key of pending)texts[key]=key==='features'?lines('features'):field(key).value.trim();
-  button.disabled=true;status.textContent='Переводим '+lang.toUpperCase()+'…';
-  try{const response=await api('/api/admin/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target:lang,texts})});
-    let filled=0;for(const key of pending){const input=field(lang+'_'+key),value=response.translations?.[key];if(!input.value.trim()&&value){input.value=Array.isArray(value)?value.join('\n'):String(value);filled++;}}
-    dirty=dirty||filled>0;refreshAddressLimits();status.textContent='Заполнено полей: '+filled+'. Проверьте перевод перед сохранением.';
-  }catch(e){status.textContent=e.message||'Ошибка перевода';}finally{button.disabled=false;}
- });
  // Automatic slug generation only for new properties; never changes existing URLs.
  const slugify=value=>{const from='абвгдежзийклмнопрстуфхцчшщыэюяьъё',to=['a','b','v','g','d','e','zh','z','i','y','k','l','m','n','o','p','r','s','t','u','f','kh','ts','ch','sh','shch','y','e','yu','ya','','','yo'];return String(value||'').toLowerCase().split('').map(ch=>{const idx=from.indexOf(ch);return idx>=0?to[idx]:ch}).join('').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)};
  field('title').addEventListener('input',()=>{if(!isNew||field('slug').dataset.manuallyEdited==='true')return;const s=slugify(field('title').value);field('slug').value=s;const wrap=field('slug').closest('label');if(wrap){if(!s)wrap.style.setProperty('display','block','important');else wrap.style.removeProperty('display');}dirty=true;refreshPreview();});
  field('slug').addEventListener('input',()=>{field('slug').dataset.manuallyEdited='true';refreshPreview();});
 
- const combined=root.querySelector('[data-joy256-translate]');
- combined?.addEventListener('click',async()=>{combined.disabled=true;try{for(const lang of ['uz','en']){const b=root.querySelector('[data-joy-translate="'+lang+'"]');if(!b)continue;b.click();while(b.disabled)await new Promise(resolve=>setTimeout(resolve,100));}}finally{combined.disabled=false;}});
  const slugs=await loadList();if(slugs.length)await load(slugs[0]);
  const latest=JOY2_DEV_ADMIN?null:await loadFx();if(latest){const fx={...latest,uzsDevaluation:latest.annualDevaluation};applyFx(fx);}else if(initialFx)applyFx(initialFx);else root.querySelector('[data-fx-status]').textContent='ЦБ недоступен. Последнего курса нет: для модели с арендой в UZS необходим официальный курс.';
 }
+
+/* JOY2_V57_ADMIN_UPDATE */
