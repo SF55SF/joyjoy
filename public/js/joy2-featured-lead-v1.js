@@ -61,52 +61,45 @@ async function joy45LeadToken(form){
  const holder=document.createElement('div');form.append(holder);let widget;try{return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Verification timed out')),20000);const fail=()=>{clearTimeout(timer);reject(Error('Verification failed'));};widget=window.turnstile.render(holder,{sitekey:config.sitekey,action:'joy2_lead',execution:'execute','response-field':false,callback:token=>{clearTimeout(timer);resolve(token);},'error-callback':fail,'expired-callback':fail,'timeout-callback':fail});window.turnstile.execute(widget);});}finally{if(widget!==undefined)window.turnstile.remove(widget);holder.remove();}
 }
 
-/* JOY2_V58_TEXT_ALIGNMENT: the investment return label is a read-only reference. */
+/* JOY2_V59_CARD_ALIGNMENT: measure live text; never move the finance/status anchor. */
 (()=>{
  const scope=document.querySelector('main.jj-ref-home');if(!scope)return;
- const cardSelector='#jj-results > .jj-property-card, .jj-hero-slide-v6 > .jj-property-card';
- const refs='.jj-u-metrics > div:first-child > span, .jj-canonical-invest > div:first-child > small, .jj-match-bottom-invest > .jj-match-metric:first-child > .jj-match-metric-label';
- const areaSelectors=['.jj-property-summary .jj-area-sign > small, .jj-match-summary > .jj-match-metric:first-child > .jj-match-metric-label','.jj-property-summary .jj-area-sign > b, .jj-match-summary > .jj-match-metric:first-child > .jj-match-metric-value'];
+ const cards='#jj-results > .jj-property-card, .jj-hero-slide-v6 > .jj-property-card';
+ const refs='.jj-u-metrics > div:first-child > span, .jj-canonical-invest > div:first-child > small, .jj-match-bottom-invest > .jj-match-metric:first-child > .jj-match-metric-label, .jj-u-bottom-label, .jj-canonical-status > small, .jj-match-bottom-status .jj-match-metric-label';
+ const areaLabels='.jj-property-summary .jj-area-sign > small, .jj-match-summary > .jj-match-metric:first-child > .jj-match-metric-label';
+ const areaValues='.jj-property-summary .jj-area-sign > b, .jj-match-summary > .jj-match-metric:first-child > .jj-match-metric-value';
  const px=v=>Number.parseFloat(v)||0;
- const scale=el=>{const w=el.offsetWidth,r=el.getBoundingClientRect();return w>0&&r.width>0?r.width/w:1;};
- function start(el){
-  const box=el.getBoundingClientRect(),css=getComputedStyle(el);
-  if(el instanceof HTMLInputElement)return box.left+(px(css.borderLeftWidth)+px(css.paddingLeft))*scale(el);
-  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
-  let n;while((n=walker.nextNode())){const i=n.data.search(/\S/u);if(i<0)continue;const range=document.createRange();range.setStart(n,i);range.setEnd(n,i+1);const r=range.getBoundingClientRect();if(r.width>0)return r.left;}
-  return box.left+(px(css.borderLeftWidth)+px(css.paddingLeft))*scale(el);
+ const scale=el=>{const r=el.getBoundingClientRect();return el.offsetWidth>0&&r.width>0?r.width/el.offsetWidth:1;};
+ const put=(el,key,value)=>{if(el.style.getPropertyValue(key)!==value||el.style.getPropertyPriority(key)!=='important')el.style.setProperty(key,value,'important');};
+ const visible=el=>!!el&&el.getClientRects().length>0&&el.getBoundingClientRect().width>0;
+ function textRects(el){const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rs=[];let n;while((n=walker.nextNode())){if(!/\S/u.test(n.data))continue;const range=document.createRange();range.selectNodeContents(n);for(const r of range.getClientRects())if(r.width>0&&r.height>0)rs.push(r);}return rs;}
+ function start(el){const b=el.getBoundingClientRect(),c=getComputedStyle(el);if(el instanceof HTMLInputElement)return b.left+(px(c.borderLeftWidth)+px(c.paddingLeft))*scale(el);const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=walker.nextNode())){const i=n.data.search(/\S/u);if(i<0)continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const box=r.getBoundingClientRect();if(box.width>0)return box.left;}return b.left+(px(c.borderLeftWidth)+px(c.paddingLeft))*scale(el);}
+ function align(el,x){if(!visible(el))return;for(let i=0;i<3;i++){const diff=x-start(el);if(Math.abs(diff)<.25)return;const c=getComputedStyle(el),delta=diff/scale(el),old=px(c.paddingLeft),pad=Math.max(0,old+delta);if(Math.abs(pad-old)>.01){put(el,'padding-left',pad+'px');put(el,'padding-inline-start',pad+'px');}const remaining=delta-(pad-old);if(Math.abs(remaining)>.01){put(el,'position','relative');put(el,'left',(px(c.left)+remaining)+'px');}}}
+ function alignCity(overline,city,summary){if(!visible(city)||!visible(summary))return;const target=summary.getBoundingClientRect().right-5;for(let i=0;i<3;i++){const rs=textRects(city);if(!rs.length)return;const right=Math.max(...rs.map(r=>r.right)),diff=right-target;if(Math.abs(diff)<.25)return;const c=getComputedStyle(overline),old=px(c.paddingRight),pad=Math.max(0,old+diff/scale(overline));put(overline,'padding-right',pad+'px');put(overline,'padding-inline-end',pad+'px');const remaining=diff-(pad-old)*scale(overline);if(Math.abs(remaining)>.25){put(city,'position','relative');put(city,'left',(px(getComputedStyle(city).left)-remaining/scale(city))+'px');}}}
+ function centerTitle(card,h,area,overline){if(!visible(h)||!visible(area))return;const photo=card.querySelector('.jj-property-card-image');if(!visible(photo))return;
+  put(h,'display','flex');put(h,'align-items','center');put(h,'box-sizing','border-box');const a=h.querySelector('a');if(a){put(a,'min-width','0');put(a,'max-width','100%');}
+  const limit=h.getBoundingClientRect(),rs=textRects(a||h).filter(r=>r.bottom>limit.top&&r.top<limit.bottom);if(!rs.length)return;
+  const top=Math.min(...rs.map(r=>r.top)),bottom=Math.max(...rs.map(r=>r.bottom)),half=(bottom-top)/2;
+  const photoBottom=photo.getBoundingClientRect().bottom,areaTop=area.getBoundingClientRect().top;
+  const desired=(photoBottom+areaTop)/2;
+  const overBottom=visible(overline)?overline.getBoundingClientRect().bottom:photoBottom;
+  const low=overBottom+2+half,high=areaTop-2-half;
+  // Keep the two-line title legible: exact midpoint unless it overlaps the category or area.
+  const center=low<=high?Math.max(low,Math.min(high,desired)):(overBottom+areaTop)/2;
+  const dy=center-(top+bottom)/2;if(Math.abs(dy)>.25){put(h,'position','relative');put(h,'top',(px(getComputedStyle(h).top)+dy/scale(h))+'px');}
  }
- const put=(el,key,value)=>el.style.setProperty(key,value,'important');
- function align(el,x){
-  if(!el||!el.getClientRects().length||!el.getBoundingClientRect().width)return;
-  // Padding keeps the address ellipsis inside the card and leaves the price column fixed.
-  // A subpixel correction uses relative positioning only if the target is left of the content box.
-  for(let attempt=0;attempt<3;attempt++){
-   const diff=x-start(el);if(Math.abs(diff)<0.25)return;
-   const c=getComputedStyle(el),delta=diff/scale(el),old=px(c.paddingLeft),padding=Math.max(0,old+delta);
-   if(Math.abs(padding-old)>0.01){put(el,'padding-left',padding+'px');put(el,'padding-inline-start',padding+'px');}
-   const remaining=delta-(padding-old);
-   if(Math.abs(remaining)>0.01){const left=px(c.left);put(el,'position','relative');put(el,'left',(left+remaining)+'px');}
-  }
+ function alignCard(card){const area=card.querySelector(areaLabels),ref=card.querySelector(refs)||area;if(!visible(ref))return;const x=start(ref),main=card.querySelector('.jj-property-card-main'),summary=card.querySelector('.jj-property-summary');if(!main)return;
+  const over=main.querySelector('.jj-card-overline'),title=main.querySelector('h3'),address=main.querySelector('.jj-property-address');
+  if(over){put(over,'box-sizing','border-box');put(over,'display','flex');put(over,'justify-content','space-between');put(over,'align-items','center');align(over,x);alignCity(over,over.lastElementChild,summary);}
+  if(title){put(title,'box-sizing','border-box');put(title,'display','flex');put(title,'align-items','center');align(title,x);centerTitle(card,title,area,over);}
+  align(area,x);align(card.querySelector(areaValues),x);
+  if(address){put(address,'width','auto');put(address,'justify-self','stretch');align(address,x);}
+  // Put the decorative name icon on the right, so both text inputs start at the same reference.
+  const name=main.querySelector('.joy2-lead-form input[name="name"]');if(name){const icon=name.parentElement.querySelector('svg');if(icon)put(icon,'order','1');put(name,'order','0');put(name,'text-align','left');align(name,x);}
+  const code=main.querySelector('.joy2-manual-phone input.joy2-phone-code');if(code){put(code,'text-align','left');align(code,x);}
  }
- function alignCard(card){
-  const ref=card.querySelector(refs);if(!ref||!ref.getClientRects().length||!ref.getBoundingClientRect().width)return;
-  const x=start(ref); // Do not style, resize or move the return label or its panel.
-  for(const sel of areaSelectors)align(card.querySelector(sel),x);
-  align(card.querySelector('.jj-property-address'),x);
-  const code=card.querySelector('.joy2-manual-phone input.joy2-phone-code');
-  if(code){put(code,'text-align','left');align(code,x);}
- }
- let frame=0;const watched=new WeakSet();
- const resize=typeof ResizeObserver==='function'?new ResizeObserver(queue):null;
- function run(){frame=0;for(const card of scope.querySelectorAll(cardSelector)){
-  const main=card.querySelector('.jj-property-card-main');if(main&&!watched.has(main)){watched.add(main);resize?.observe(main);}
-  const ref=card.querySelector(refs);if(ref&&!watched.has(ref)){watched.add(ref);resize?.observe(ref);}
-  alignCard(card);
- }}
+ let frame=0;const watched=new WeakSet(),resize=typeof ResizeObserver==='function'?new ResizeObserver(queue):null;
+ function run(){frame=0;for(const card of scope.querySelectorAll(cards)){for(const el of [card.querySelector('.jj-property-card-main'),card.querySelector(refs)])if(el&&!watched.has(el)){watched.add(el);resize?.observe(el);}alignCard(card);}}
  function queue(){if(!frame)frame=requestAnimationFrame(run);}
- // Hero is cloned/rebuilt by its own pipeline; child changes and visibility changes are covered by these observers.
- new MutationObserver(queue).observe(scope,{childList:true,subtree:true});
- window.addEventListener('resize',queue,{passive:true});
- document.fonts?.ready?.then(queue);window.addEventListener('joy2:hero-ready-v52',queue);queue();
+ new MutationObserver(queue).observe(scope,{childList:true,subtree:true});window.addEventListener('resize',queue,{passive:true});window.addEventListener('pageshow',queue);document.fonts?.ready?.then(queue);window.addEventListener('joy2:hero-ready-v52',queue);queue();
 })();

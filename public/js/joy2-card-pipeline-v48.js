@@ -53,7 +53,7 @@
         : info.priceMode === 'total' ? '$' + nf.format(info.priceValue)
         : (lang === 'en' ? 'On request' : lang === 'uz' ? 'So‘rov asosida' : 'По запросу'); /* JOY2_V254_ONLY_REQUEST */
       const summary = elem('div', 'jj-property-summary jj-match-summary');
-      summary.append(metric(t.area, area), metric(t.price+(info.priceMode==='total'&&info.priceValue>0&&info.areaMin>0?' · $'+nf.format(info.priceValue/info.areaMin)+'/m²':''), price)); /* JOY2_V255_RESTORE_PRICE_LABEL */
+      summary.append(metric(t.area, area), metric(t.price, price) /* JOY2_V59_SIMPLE_PRICE_LABEL */); /* JOY2_V255_RESTORE_PRICE_LABEL */
       if(finalSlugs.has(card.dataset.slug)) {
         oldSummary.replaceWith(summary);
         card.dataset.jjMatchV1='1';

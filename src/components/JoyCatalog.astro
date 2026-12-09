@@ -208,7 +208,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedProper
      <h3><a href={base+'listing/'+encodeURIComponent(item.slug)+'/'}>{item.title}</a></h3>
      <div class="jj-property-summary jj-canonical-price-row">
       <span class="jj-area-sign"><small>{lang==='ru'?'Площадь':lang==='uz'?'Maydon':'Area'}</small><b>{cardArea(item)}</b></span>
-      <span class="jj-card-price"><small>{lang==='ru'?'Цена':lang==='uz'?'Narx':'Price'}{(()=>{const m=joyCardMatchData[index];return m.priceMode==='total'&&m.priceValue>0&&m.areaMin>0?' · $'+Math.round(m.priceValue/m.areaMin).toLocaleString('en-US')+'/m²':'';})()}</small><b>{joy2V126CardPrice(item)}</b></span>
+      <span class="jj-card-price"><small>{lang==='ru'?'Цена':lang==='uz'?'Narx':'Price'}{/* JOY2_V59_SIMPLE_PRICE_LABEL */}</small><b>{joy2V126CardPrice(item)}</b></span>
      </div>
      <div class="jj-canonical-address"><p class="jj-property-address" title={[item.district,item.address].filter(Boolean).join(' · ')||item.city}>{(()=>{const a=[item.district,item.address].filter(Boolean).join(' · ')||item.city;const chars=Array.from(a);return chars.length>45?chars.slice(0,44).join('').trimEnd()+'…':a;})()}</p></div>
      {(()=>{const financial=cardFinance(sourceListings[index]);return financial?<div class="jj-canonical-bottom jj-canonical-invest"><div><small>{lang==='ru'?'Доходность':lang==='uz'?'Daromadlilik':'Return (IRR)'}</small><strong>{cardIrr(financial.irrPercent)}</strong></div><div><small>{lang==='ru'?'Прибыль на проект':lang==='uz'?'Loyiha foydasi':'Project profit'}</small><strong>{cardMoney(financial.netProfit)}</strong></div></div>:item.status?<div class="jj-canonical-bottom jj-canonical-status"><small>{lang==='ru'?'Статус проекта':lang==='uz'?'Loyiha holati':'Project status'}</small><strong>{copy[item.status]}</strong></div>:null;})()}
@@ -302,14 +302,14 @@ document.addEventListener('click',event=>{
 <link rel="stylesheet" href="/css/joy2-card-match.css?v=13" />
 <script type="application/json" id="jj-card-match-data" set:html={JSON.stringify(joyCardMatchData).replace(/</g,'\\u003c')}></script>
 <!-- JOY2_V48_CARD_PIPELINE -->
-<script is:inline src="/js/joy2-card-pipeline-v48.js?v=48&rev=57" defer></script>
+<script is:inline src="/js/joy2-card-pipeline-v48.js?v=48&rev=59" defer></script>
 
 <script src="/js/joy2-sticky-catalog.js" defer></script>
 
 
 
 <link rel="stylesheet" href="/css/joy2-featured-lead-v1.css?v=13&rev=53.2" />
-<script is:inline src="/js/joy2-featured-lead-v1.js?v=491&rev=58" defer></script>
+<script is:inline src="/js/joy2-featured-lead-v1.js?v=491&rev=59" defer></script>
 <script src="/js/joy2-hero-investment-original-cards-v2.js?v=52.2&rev=55.1" defer></script>
 <!-- JOY2_INVEST_BUTTON_V11_INLINE -->
 <style is:global>
