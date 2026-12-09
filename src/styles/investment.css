@@ -5885,3 +5885,12 @@ html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.j
 }
 html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-property-address { padding-block:9px!important; }
 /* JOY2_V55_ONE_LINE_ADDRESS_END */
+
+
+/* JOY2_V56_RETURN_GREEN — investment return value only; keep metric labels and profit styling. */
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card .jj-canonical-invest > div:first-child > strong,
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card .jj-match-bottom-invest > .jj-match-metric:first-child > .jj-match-metric-value,
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card .jj-u-bottom > .jj-u-metrics > div:first-child > strong {
+  color:#087a28!important;
+  -webkit-text-fill-color:#087a28!important;
+}

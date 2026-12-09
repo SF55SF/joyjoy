@@ -16,10 +16,10 @@
     } catch { /* retain the old match fallback */ }
     const lang = (document.documentElement.lang || 'ru').slice(0, 2);
     const t = {
-      ru: { area: 'Площадь', price: 'Цена', status: 'Статус объекта', existing: 'Существующий', construction: 'Строящийся', irr: 'IRR', profit: 'Прибыль проекта', invest: 'Инвестиционный расчёт' },
-      uz: { area: 'Maydon', price: 'Narx', status: 'Obyekt holati', existing: 'Mavjud', construction: 'Qurilmoqda', irr: 'IRR', profit: 'Loyiha foydasi', invest: 'Investitsiya hisobi' },
-      en: { area: 'Area', price: 'Price', status: 'Property status', existing: 'Existing', construction: 'Under construction', irr: 'IRR', profit: 'Project profit', invest: 'Investment analysis' }
-    }[lang] || { area: 'Area', price: 'Price', status: 'Property status', existing: 'Existing', construction: 'Under construction', irr: 'IRR', profit: 'Project profit', invest: 'Investment analysis' };
+      ru: { area: 'Площадь', price: 'Цена', status: 'Статус объекта', existing: 'Существующий', construction: 'Строящийся', irr: 'Доходность', profit: 'Прибыль проекта', invest: 'Инвестиционный расчёт' },
+      uz: { area: 'Maydon', price: 'Narx', status: 'Obyekt holati', existing: 'Mavjud', construction: 'Qurilmoqda', irr: 'Daromadlilik', profit: 'Loyiha foydasi', invest: 'Investitsiya hisobi' },
+      en: { area: 'Area', price: 'Price', status: 'Property status', existing: 'Existing', construction: 'Under construction', irr: 'Return (IRR)', profit: 'Project profit', invest: 'Investment analysis' }
+    }[lang] || { area: 'Area', price: 'Price', status: 'Property status', existing: 'Existing', construction: 'Under construction', irr: 'Return (IRR)', profit: 'Project profit', invest: 'Investment analysis' };
     const elem = (tag, className, value) => {
       const e = document.createElement(tag);
       e.className = className;
@@ -93,11 +93,11 @@
   const models=new Map(data.map(x=>[x.slug,x]));
   const locale=document.documentElement.lang||'ru';
   const words={
-   ru:{irr:'IRR',profit:'Прибыль проекта',status:'Статус проекта',ready:'Существующий',building:'Строящийся',ribbon:'Инвестиционный расчёт'},
-   uz:{irr:'IRR',profit:'Loyiha foydasi',status:'Loyiha holati',ready:'Mavjud',building:'Qurilmoqda',ribbon:'Investitsiya hisobi'},
-   en:{irr:'IRR',profit:'Project profit',status:'Project status',ready:'Completed',building:'Under construction',ribbon:'Investment analysis'}
+   ru:{irr:'Доходность',profit:'Прибыль проекта',status:'Статус проекта',ready:'Существующий',building:'Строящийся',ribbon:'Инвестиционный расчёт'},
+   uz:{irr:'Daromadlilik',profit:'Loyiha foydasi',status:'Loyiha holati',ready:'Mavjud',building:'Qurilmoqda',ribbon:'Investitsiya hisobi'},
+   en:{irr:'Return (IRR)',profit:'Project profit',status:'Project status',ready:'Completed',building:'Under construction',ribbon:'Investment analysis'}
   }[locale]||null;
-  const t=words||{irr:'IRR',profit:'Прибыль проекта',status:'Статус проекта',ready:'Существующий',building:'Строящийся',ribbon:'Инвестиционный расчёт'};
+  const t=words||{irr:'Доходность',profit:'Прибыль проекта',status:'Статус проекта',ready:'Существующий',building:'Строящийся',ribbon:'Инвестиционный расчёт'};
   const money=v=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Math.round(v));
   const pct=v=>new Intl.NumberFormat(locale==='en'?'en-US':'ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1}).format(v)+'%';
   for(const card of grid.querySelectorAll('.jj-property-card')){
@@ -128,3 +128,5 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(mount),{once:true});else requestAnimationFrame(mount);
 })();
+
+/* JOY2_V56_RETURN_LABELS */

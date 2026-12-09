@@ -211,7 +211,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedProper
       <span class="jj-card-price"><small>{lang==='ru'?'Цена':lang==='uz'?'Narx':'Price'}</small><b>{joy2V126CardPrice(item)}</b></span>
      </div>
      <div class="jj-canonical-address"><p class="jj-property-address" title={[item.district,item.address].filter(Boolean).join(' · ')||item.city}>{[item.district,item.address].filter(Boolean).join(' · ')||item.city}</p></div>
-     {(()=>{const financial=cardFinance(sourceListings[index]);return financial?<div class="jj-canonical-bottom jj-canonical-invest"><div><small>IRR</small><strong>{cardIrr(financial.irrPercent)}</strong></div><div><small>{lang==='ru'?'Прибыль на проект':lang==='uz'?'Loyiha foydasi':'Project profit'}</small><strong>{cardMoney(financial.netProfit)}</strong></div></div>:item.status?<div class="jj-canonical-bottom jj-canonical-status"><small>{lang==='ru'?'Статус проекта':lang==='uz'?'Loyiha holati':'Project status'}</small><strong>{copy[item.status]}</strong></div>:null;})()}
+     {(()=>{const financial=cardFinance(sourceListings[index]);return financial?<div class="jj-canonical-bottom jj-canonical-invest"><div><small>{lang==='ru'?'Доходность':lang==='uz'?'Daromadlilik':'Return (IRR)'}</small><strong>{cardIrr(financial.irrPercent)}</strong></div><div><small>{lang==='ru'?'Прибыль на проект':lang==='uz'?'Loyiha foydasi':'Project profit'}</small><strong>{cardMoney(financial.netProfit)}</strong></div></div>:item.status?<div class="jj-canonical-bottom jj-canonical-status"><small>{lang==='ru'?'Статус проекта':lang==='uz'?'Loyiha holati':'Project status'}</small><strong>{copy[item.status]}</strong></div>:null;})()}
     </div>
    </article>)}
   </div>
@@ -302,7 +302,7 @@ document.addEventListener('click',event=>{
 <link rel="stylesheet" href="/css/joy2-card-match.css?v=13" />
 <script type="application/json" id="jj-card-match-data" set:html={JSON.stringify(joyCardMatchData).replace(/</g,'\\u003c')}></script>
 <!-- JOY2_V48_CARD_PIPELINE -->
-<script is:inline src="/js/joy2-card-pipeline-v48.js?v=48" defer></script>
+<script is:inline src="/js/joy2-card-pipeline-v48.js?v=48&rev=56" defer></script>
 
 <script src="/js/joy2-sticky-catalog.js" defer></script>
 
