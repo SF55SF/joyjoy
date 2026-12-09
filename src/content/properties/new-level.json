@@ -3,8 +3,8 @@
   "title": "New Level Business Center",
   "city": "Ташкент",
   "district": "Мирабадский район",
-  "address": "ул. Тараса Шевченко, 23, МСГ «Ойбек»",
-  "description": "Действующий бизнес-центр в деловой части Мирабадского района Ташкента. Продаётся целиком как готовый арендный бизнес. По данным на 25.09.2026 объект полностью занят арендаторами, действуют долгосрочные договоры аренды. Офисы с готовой отделкой, системой кондиционирования VRF, собственной парковкой и профессиональным управлением. Общая площадь по управленческой структуре здания — 4 754 м², включая 999 м² подземного уровня; кадастровая площадь требует уточнения.",
+  "address": "23, Taras Shevchenko Street, Mirabad District",
+  "description": "Действующий бизнес-центр в деловой части Мирабадского района Ташкента. Продаётся целиком как готовый арендный бизнес. По данным на 25.09.2026 объект полностью занят арендаторами, действуют долгосрочные договоры аренды. Офисы с готовой отделкой, системой кондиционирования VRF, собственной парковкой и профессиональным управлением. Общая площадь по управленческой структуре здания - 4 754 м², включая 999 м² подземного паркинга; кадастровая площадь требует уточнения.",
   "area": 4754,
   "priceUsd": 12000000,
   "type": "office",
@@ -14,7 +14,7 @@
   ],
   "features": [
     "Продажа здания целиком",
-    "5 надземных этажей и уровень −1",
+    "5 надземных этажей и подземный и наземный паркинг",
     "Площадь по управленческой структуре — 4 754 м² (не кадастровая)",
     "40 парковочных мест, включая 16 на подземном уровне",
     "Заполняемость 100% по данным на 25.09.2026",
@@ -51,13 +51,14 @@
         "asOf": "2026-09-25",
         "sourceNote": "Источник: презентация New Level Business Center, 25.09.2026, стр. 5–7; цена покупки 12 млн USD задана пользователем. Валовые поступления 100 364 USD/мес. при полной заполняемости; приведены к USD по 11 800 UZS/USD. Ставка 100 364 / 4 754 — эквивалент на общую площадь по управленческой структуре, не договорная ставка и не подтверждённая GLA; включает сопутствующие поступления. OPEX 10 000 USD/мес. Исторический налог на имущество и землю 2 650 USD/мес. не добавлен в OPEX, поскольку модель отдельно рассчитывает налог на имущество покупателя; налог на землю отдельно не выделен и не смоделирован. Сценарий: 8 лет, Exit Cap Rate 12%, индексация 6,86% годовых в USD (стандартный прогнозный сценарий JOY²), CAPEX и ремонт 0 (допущения, не подтверждённые договором). USD — расчётный эквивалент, фактическая валюта договоров не подтверждена.",
         "rentCurrency": "USD",
-        "usdUzs": 11800,
-        "uzsDevaluation": null,
+        "usdUzs": 12101.96,
+        "uzsDevaluation": 2.4741249746732508,
         "propertyTaxRate": 1.5,
         "profitTaxRate": 15,
         "mezzanineArea": 0,
         "mezzanineRent": 0
-      }
+      },
+      "capex": 0
     }
   ],
   "published": true,
@@ -70,28 +71,10 @@
     "telegram": ""
   },
   "sourceUrl": "",
-  "lat": null,
-  "lng": null,
+  "lat": 41.2960118,
+  "lng": 69.2825721,
   "planImages": [],
   "translations": {
-    "en": {
-      "title": "New Level Business Center",
-      "city": "Tashkent",
-      "district": "Mirabad district",
-      "address": "23 Taras Shevchenko Street, Oybek mahalla",
-      "description": "An operational business centre in the business district of Mirabad, Tashkent, offered for sale as an entire income-producing property. As of 25 September 2026, the building was fully occupied under long-term leases. The offices feature completed fit-out, VRF air conditioning, on-site parking and professional property management. The reported floor areas total 4,754 m², including 999 m² at basement level; cadastral area requires confirmation.",
-      "features": [
-        "Entire building for sale",
-        "5 above-ground floors and basement level −1",
-        "Reported floor area: 4,754 m² (management figures, not cadastral area)",
-        "40 parking spaces, including 16 underground",
-        "100% occupancy as of 25 September 2026",
-        "Completed office fit-out",
-        "VRF air conditioning",
-        "Reception, coffee area and storage space",
-        "24/7 management and security"
-      ]
-    },
     "uz": {
       "title": "New Level Business Center",
       "city": "Toshkent",
@@ -108,6 +91,24 @@
         "VRF konditsioner tizimi",
         "Resepshen, qahva zonasi va ombor xonalari",
         "24/7 boshqaruv va xavfsizlik"
+      ]
+    },
+    "en": {
+      "title": "New Level Business Center",
+      "city": "Tashkent",
+      "district": "Mirabad district",
+      "address": "23 Taras Shevchenko Street, Oybek mahalla",
+      "description": "An operational business centre in the business district of Mirabad, Tashkent, offered for sale as an entire income-producing property. As of 25 September 2026, the building was fully occupied under long-term leases. The offices feature completed fit-out, VRF air conditioning, on-site parking and professional property management. The reported floor areas total 4,754 m², including 999 m² at basement level; cadastral area requires confirmation.",
+      "features": [
+        "Entire building for sale",
+        "5 above-ground floors and basement level −1",
+        "Reported floor area: 4,754 m² (management figures, not cadastral area)",
+        "40 parking spaces, including 16 underground",
+        "100% occupancy as of 25 September 2026",
+        "Completed office fit-out",
+        "VRF air conditioning",
+        "Reception, coffee area and storage space",
+        "24/7 management and security"
       ]
     }
   },
@@ -128,7 +129,7 @@
     "asOf": "",
     "sourceNote": "",
     "rentCurrency": "USD",
-    "usdUzs": 12084.47,
-    "uzsDevaluation": 2.4705819693299995
+    "usdUzs": 12101.96,
+    "uzsDevaluation": 2.4741249746732508
   }
 }
