@@ -69,7 +69,7 @@
         "published": true,
         "currency": "USD",
         "rentCurrency": "USD",
-        "purchasePrice": 100000000,
+        "purchasePrice": 10000000,
         "fitOutCosts": 0,
         "capex": 0,
         "lettableArea": 3891,
