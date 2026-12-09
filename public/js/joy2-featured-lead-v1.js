@@ -94,8 +94,7 @@ async function joy45LeadToken(form){
   if(title){put(title,'box-sizing','border-box');put(title,'display','flex');put(title,'align-items','center');align(title,x);centerTitle(card,title,area,over);}
   align(area,x);align(card.querySelector(areaValues),x);
   if(address){put(address,'width','auto');put(address,'justify-self','stretch');align(address,x);}
-  // Put the decorative name icon on the right, so both text inputs start at the same reference.
-  const name=main.querySelector('.joy2-lead-form input[name="name"]');if(name){const icon=name.parentElement.querySelector('svg');if(icon)put(icon,'order','1');put(name,'order','0');put(name,'text-align','left');align(name,x);}
+  /* JOY2_V61_ORIGINAL_LEAD_FORM */ // Name field keeps the original SVG-first layout.
   const code=main.querySelector('.joy2-manual-phone input.joy2-phone-code');if(code){put(code,'text-align','left');align(code,x);}
  }
  let frame=0;const watched=new WeakSet(),resize=typeof ResizeObserver==='function'?new ResizeObserver(queue):null;

@@ -36,9 +36,15 @@ const pct=(n:number|null)=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleStr
 const stored=Array.isArray(p.units)?p.units:[];
 const rawUnits=stored.length?stored.filter((u:any)=>u.published!==false):[{id:'whole-property',floor:'—',area:p.area,pricePerSqm:p.priceUsd!=null&&p.area>0?p.priceUsd/p.area:null,investment:p.investment,published:p.published!==false}];
 const units=rawUnits.map((u:any,i:number)=>{const m=u.investment;const eligible=m?.published===true&&hasPublishedUnitInvestment(u);const r=eligible?calculatePropertyInvestment(m,u.area,p.city):null;return {u,i,m,r:r?.ok?r:null};});
-const tenancyText=(v:any)=>v==='leased'?(lang==='ru'?'Готовый арендный бизнес':lang==='uz'?'Tayyor ijara biznesi':'Income-producing property'):v==='preliminary'?(lang==='ru'?'Предварительные условия аренды':lang==='uz'?'Dastlabki ijara shartlari':'Preliminary lease terms'):'';
-const tenancyFor=(u:any)=>tenancyText(u.tenancyStatus??(units.length===1?p.tenancyStatus:''));
-const initialTenancy=units.length===1?tenancyFor(units[0].u):'';
+// JOY2_V62_DETAIL_TENANCY: explicit leased status only; unclassified models are indicative.
+const tenancyText=(v:any)=>v==='leased'?(lang==='ru'?'С арендаторами':lang==='uz'?'Ijarachilar bilan':'With tenants'):v==='preliminary'?(lang==='ru'?'Предварительный расчёт':lang==='uz'?'Dastlabki hisob-kitob':'Preliminary calculation'):'';
+const tenancyFor=(x:any)=>{
+ const own=x.u.tenancyStatus, inherited=units.length===1?p.tenancyStatus:'';
+ const status=['leased','preliminary'].includes(own)?own:['leased','preliminary'].includes(inherited)?inherited:x.r?'preliminary':'';
+ return tenancyText(status);
+};
+const initialUnit=units.find((x:any)=>!!tenancyFor(x));
+const initialTenancy=initialUnit?tenancyFor(initialUnit):'';
 const hasCalc=units.some((x:any)=>!!x.r);
 const modelUnits=units.filter((x:any)=>!!x.r);
 function params(x:any){const m=x.m,r=x.r;const rentUnit=(m.rentCurrency||'USD')+'/m²/'+(lang==='ru'?'мес.':lang==='uz'?'oy':'mo.');return [[c.purchase,dollar(m.purchasePrice)],[fin.initial,dollar(r.totalInvestment)],[c.sale,dollar(r.salePrice)],[fin.net,dollar(r.annualNet)],[c.area,num(m.lettableArea)+' m²'],...(m.mezzanineArea>0?[[c.mezz,num(m.mezzanineArea)+' m²']]:[]),[c.rent,num(m.monthlyRent)+' '+rentUnit],...(m.mezzanineArea>0?[[c.mezzRent,num(m.mezzanineRent)+' '+rentUnit]]:[]),[c.occ,pct(m.occupancy)],[m.rentCurrency==='UZS'?fin.growthUZS:fin.growthUSD,pct(m.annualRentGrowth)],...(m.rentCurrency==='UZS'?[[fin.fxRate,num(m.usdUzs)],[fin.devaluation,pct(m.uzsDevaluation)]]:[]),[c.hold,num(r.holdYears)+' '+c.years],[c.cap,pct(m.exitCapRate)],...(m.fitOutCosts>0?[[c.fit,dollar(m.fitOutCosts)]]:[]),...(m.capex>0?[[c.capex,dollar(m.capex)]]:[]),...(m.annualExpenses>0?[[c.expense,dollar(m.annualExpenses)]]:[])];}
@@ -95,7 +101,7 @@ const pdfMeta=JSON.stringify({title:listing.title,address:[listing.city,address]
       <div class="j2sp-status"><span>{c.status} —</span><span>{listing.status?c[listing.status]:c.unknown}</span></div>
       <section class="j2sp-section"><h2>{c.units} ({units.length})</h2>
       {units.length?<table class="j2sp-table" data-calc={hasCalc?'yes':'no'}><thead><tr><th>{c.floor}</th><th>{c.area}</th><th>{c.rate}</th><th>{c.price}</th>{hasCalc&&<th>{c.calc}</th>}</tr></thead><tbody>
-        {units.map((x:any)=><tr class:list={{'j2sp-invest-row':!!x.r}} data-j2sp-row={x.i} data-joy57-tenancy-text={tenancyFor(x.u)}><td><button type="button" class="joy57-select-unit" data-joy57-unit={x.i}>{x.u.floor||'—'}</button></td><td>{num(x.u.area)} m²</td><td>{money(x.u.pricePerSqm)}</td><td>{money(x.u.priceUsd??Number(x.u.area)*Number(x.u.pricePerSqm))}</td>{hasCalc&&<td>{x.r&&<button type="button" class="j2sp-open" data-j2sp-open={x.i} aria-pressed="false">{c.open}</button>}</td>}</tr>)}
+        {units.map((x:any)=><tr class:list={{'j2sp-invest-row':!!x.r}} data-j2sp-row={x.i} data-joy57-tenancy-text={tenancyFor(x)}><td><button type="button" class="joy57-select-unit" data-joy57-unit={x.i}>{x.u.floor||'—'}</button></td><td>{num(x.u.area)} m²</td><td>{money(x.u.pricePerSqm)}</td><td>{money(x.u.priceUsd??Number(x.u.area)*Number(x.u.pricePerSqm))}</td>{hasCalc&&<td>{x.r&&<button type="button" class="j2sp-open" data-j2sp-open={x.i} aria-pressed="false">{c.open}</button>}</td>}</tr>)}
       </tbody></table>:<p>{c.noUnits}</p>}
       </section>
       {(name||phone||telegram)&&<section class="j2sp-broker"><small>{c.broker}</small>{name&&<h2>{name}</h2>}{phone&&(phoneLink?<a class="j2sp-phone" href={phoneLink}>{phone}</a>:<span class="j2sp-phone">{phone}</span>)}<div class="j2sp-actions">{phoneLink&&<a class="j2sp-contact" href={phoneLink}>{c.contact}</a>}{telegram&&<a class="j2sp-telegram" href={telegram} target="_blank" rel="noopener noreferrer">Telegram</a>}</div></section>}
@@ -106,7 +112,7 @@ const pdfMeta=JSON.stringify({title:listing.title,address:[listing.city,address]
   </aside>
 </main>
 <script type="application/json" id="joy2-pdf-object-data" set:html={pdfMeta}></script>
-<script src="/js/joy2-detail-split-v20.js?v=24&rev=57" defer></script>
+<script src="/js/joy2-detail-split-v20.js?v=24&rev=62" defer></script>
 <script src="/js/joy2-investment-print.js?v=38" defer></script>
 {hasMap&&<><script type="application/json" id="jj-map-data" set:html={JSON.stringify(mapData).replace(/</g,'\\u003c')}></script><script type="application/json" id="jj-i18n-data" set:html={JSON.stringify({noCoords:extra.noMap,price:c.request,detail:c.desc,mapMissing:extra.noMap,mapFailed:extra.mapFailed})}></script><script src="/js/joyjoy-maplibre.js?v=46" defer></script></>}
 

@@ -129,3 +129,11 @@ html body main.joy2-home-video-v25 > .jj-ref-hero > .jj-hero-stage-v6[data-joy2-
 html body main.joy2-home-video-v25 > .jj-ref-hero > .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form {
  grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important;margin-block:6px 2px!important;gap:8px!important;
 }
+
+/* JOY2_V61_ORIGINAL_LEAD_FORM */
+/* Original V58 values, explicit text fill to neutralize generic site-wide input styles. */
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form label.joy2-lead-field{gap:10px!important;padding:0 12px!important;color:#46505d!important;}
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form label.joy2-lead-field > svg{order:0!important;color:#46505d!important;opacity:1!important;margin:0!important;flex:0 0 19px!important;width:19px!important;height:19px!important;}
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form label.joy2-lead-field > input[name="name"]{order:1!important;padding:0!important;text-align:left!important;}
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form .joy2-lead-field input{color:#1c2229!important;-webkit-text-fill-color:#1c2229!important;}
+html body main.jj-ref-home .jj-hero-stage-v6[data-joy2-lead] .joy2-featured-lead-card .joy2-lead-form .joy2-lead-field input::placeholder{color:#66707c!important;-webkit-text-fill-color:#66707c!important;opacity:1!important;}
