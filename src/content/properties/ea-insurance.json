@@ -11,7 +11,7 @@
   "area": 3891,
   "priceUsd": 10000000,
   "images": [
-    "https://api.cmwp.uz/storage/projects/previews/XEWPucaGYCBDeiahf8B0YPlpQ6vzaswETgQwOPG8.webp"
+    "/images/joyjoy/ea-insurance-b9f72cb4-de66-44db-a9f1-2808948b10ae.jpg"
   ],
   "description": "Офисное здание рядом с Алайским рынком, продаётся целиком. В здании предусмотрены рабочие пространства, подземный паркинг и ресторанная зона.",
   "features": [
@@ -25,5 +25,68 @@
   "order": 0,
   "published": true,
   "showCatalog": true,
-  "insestproject": false
+  "insestproject": true,
+  "contacts": {
+    "name": "Санжар",
+    "phone": "+998 50 590 60 59",
+    "telegram": "@sanjar_saymatov_cmwp"
+  },
+  "planImages": [],
+  "translations": {},
+  "investment": {
+    "currency": "USD",
+    "published": false,
+    "purchasePrice": null,
+    "fitOutCosts": null,
+    "lettableArea": null,
+    "monthlyRent": null,
+    "occupancy": null,
+    "annualExpenses": null,
+    "capex": null,
+    "holdYears": null,
+    "exitCapRate": null,
+    "annualRentGrowth": null,
+    "rentBasis": "",
+    "asOf": "",
+    "sourceNote": "",
+    "rentCurrency": "USD",
+    "usdUzs": 12101.96,
+    "uzsDevaluation": 2.4741249746732508
+  },
+  "units": [
+    {
+      "id": "unit-34a693ff-251",
+      "block": "",
+      "floor": "-1 - 6",
+      "number": "",
+      "area": 3891,
+      "pricePerSqm": 2570.0334,
+      "capex": 0,
+      "published": true,
+      "images": [],
+      "rentalStatusText": "",
+      "investment": {
+        "published": true,
+        "currency": "USD",
+        "rentCurrency": "USD",
+        "purchasePrice": 100000000,
+        "fitOutCosts": 0,
+        "capex": 0,
+        "lettableArea": 3891,
+        "monthlyRent": 25,
+        "mezzanineArea": 0,
+        "mezzanineRent": 0,
+        "occupancy": 100,
+        "annualExpenses": 0,
+        "propertyTaxRate": 0,
+        "profitTaxRate": 12,
+        "holdYears": 8,
+        "exitCapRate": 12,
+        "annualRentGrowth": 9,
+        "rentBasis": "assumption",
+        "asOf": "2026-12-09",
+        "sourceNote": "Средневзвешенная ставка аренды в соседних объектах"
+      }
+    }
+  ]
 }
