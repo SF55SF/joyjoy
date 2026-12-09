@@ -3,7 +3,7 @@
   "title": "ЖК «Казахстан»",
   "city": "Ташкент",
   "district": "Миробод / Минор",
-  "address": "проспект Амира Темура, 86",
+  "address": "Kazakhstan Complex, 86, Amir Timur Avenue, Yunusabad district",
   "type": "retail",
   "status": "existing",
   "area": 256,
@@ -99,8 +99,8 @@
     "telegram": "@akhaitov"
   },
   "sourceUrl": "",
-  "lat": null,
-  "lng": null,
+  "lat": 41.328767,
+  "lng": 69.2828301,
   "planImages": [],
   "investment": {
     "currency": "USD",
