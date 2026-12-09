@@ -60,3 +60,53 @@ async function joy45LeadToken(form){
  if(!window.turnstile){if(!window.joy45TurnstileLoading)window.joy45TurnstileLoading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;const timer=setTimeout(()=>{s.remove();reject(Error('Verification timed out'));},12000);s.onload=()=>{clearTimeout(timer);window.turnstile?resolve():reject(Error('Verification unavailable'));};s.onerror=()=>{clearTimeout(timer);s.remove();reject(Error('Verification unavailable'));};document.head.append(s);}).catch(e=>{window.joy45TurnstileLoading=null;throw e;});await window.joy45TurnstileLoading;}
  const holder=document.createElement('div');form.append(holder);let widget;try{return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Verification timed out')),20000);const fail=()=>{clearTimeout(timer);reject(Error('Verification failed'));};widget=window.turnstile.render(holder,{sitekey:config.sitekey,action:'joy2_lead',execution:'execute','response-field':false,callback:token=>{clearTimeout(timer);resolve(token);},'error-callback':fail,'expired-callback':fail,'timeout-callback':fail});window.turnstile.execute(widget);});}finally{if(widget!==undefined)window.turnstile.remove(widget);holder.remove();}
 }
+
+/* JOY2_V58_TEXT_ALIGNMENT: the investment return label is a read-only reference. */
+(()=>{
+ const scope=document.querySelector('main.jj-ref-home');if(!scope)return;
+ const cardSelector='#jj-results > .jj-property-card, .jj-hero-slide-v6 > .jj-property-card';
+ const refs='.jj-u-metrics > div:first-child > span, .jj-canonical-invest > div:first-child > small, .jj-match-bottom-invest > .jj-match-metric:first-child > .jj-match-metric-label';
+ const areaSelectors=['.jj-property-summary .jj-area-sign > small, .jj-match-summary > .jj-match-metric:first-child > .jj-match-metric-label','.jj-property-summary .jj-area-sign > b, .jj-match-summary > .jj-match-metric:first-child > .jj-match-metric-value'];
+ const px=v=>Number.parseFloat(v)||0;
+ const scale=el=>{const w=el.offsetWidth,r=el.getBoundingClientRect();return w>0&&r.width>0?r.width/w:1;};
+ function start(el){
+  const box=el.getBoundingClientRect(),css=getComputedStyle(el);
+  if(el instanceof HTMLInputElement)return box.left+(px(css.borderLeftWidth)+px(css.paddingLeft))*scale(el);
+  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  let n;while((n=walker.nextNode())){const i=n.data.search(/\S/u);if(i<0)continue;const range=document.createRange();range.setStart(n,i);range.setEnd(n,i+1);const r=range.getBoundingClientRect();if(r.width>0)return r.left;}
+  return box.left+(px(css.borderLeftWidth)+px(css.paddingLeft))*scale(el);
+ }
+ const put=(el,key,value)=>el.style.setProperty(key,value,'important');
+ function align(el,x){
+  if(!el||!el.getClientRects().length||!el.getBoundingClientRect().width)return;
+  // Padding keeps the address ellipsis inside the card and leaves the price column fixed.
+  // A subpixel correction uses relative positioning only if the target is left of the content box.
+  for(let attempt=0;attempt<3;attempt++){
+   const diff=x-start(el);if(Math.abs(diff)<0.25)return;
+   const c=getComputedStyle(el),delta=diff/scale(el),old=px(c.paddingLeft),padding=Math.max(0,old+delta);
+   if(Math.abs(padding-old)>0.01){put(el,'padding-left',padding+'px');put(el,'padding-inline-start',padding+'px');}
+   const remaining=delta-(padding-old);
+   if(Math.abs(remaining)>0.01){const left=px(c.left);put(el,'position','relative');put(el,'left',(left+remaining)+'px');}
+  }
+ }
+ function alignCard(card){
+  const ref=card.querySelector(refs);if(!ref||!ref.getClientRects().length||!ref.getBoundingClientRect().width)return;
+  const x=start(ref); // Do not style, resize or move the return label or its panel.
+  for(const sel of areaSelectors)align(card.querySelector(sel),x);
+  align(card.querySelector('.jj-property-address'),x);
+  const code=card.querySelector('.joy2-manual-phone input.joy2-phone-code');
+  if(code){put(code,'text-align','left');align(code,x);}
+ }
+ let frame=0;const watched=new WeakSet();
+ const resize=typeof ResizeObserver==='function'?new ResizeObserver(queue):null;
+ function run(){frame=0;for(const card of scope.querySelectorAll(cardSelector)){
+  const main=card.querySelector('.jj-property-card-main');if(main&&!watched.has(main)){watched.add(main);resize?.observe(main);}
+  const ref=card.querySelector(refs);if(ref&&!watched.has(ref)){watched.add(ref);resize?.observe(ref);}
+  alignCard(card);
+ }}
+ function queue(){if(!frame)frame=requestAnimationFrame(run);}
+ // Hero is cloned/rebuilt by its own pipeline; child changes and visibility changes are covered by these observers.
+ new MutationObserver(queue).observe(scope,{childList:true,subtree:true});
+ window.addEventListener('resize',queue,{passive:true});
+ document.fonts?.ready?.then(queue);window.addEventListener('joy2:hero-ready-v52',queue);queue();
+})();
