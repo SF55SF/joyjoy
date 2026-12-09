@@ -49,7 +49,7 @@
         "annualExpenses": 0,
         "holdYears": 8,
         "exitCapRate": 12,
-        "annualRentGrowth": 10,
+        "annualRentGrowth": 9,
         "rentCurrency": "USD",
         "rentBasis": "assumption",
         "asOf": "2026-11-15",
