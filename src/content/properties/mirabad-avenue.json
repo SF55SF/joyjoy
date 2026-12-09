@@ -1,0 +1,114 @@
+{
+  "slug": "mirabad-avenue",
+  "title": "Мирабад 350 кв.м.",
+  "city": "Ташкент",
+  "district": "Мирабадский район",
+  "address": "ул. Мирабадская",
+  "lat": null,
+  "lng": null,
+  "type": "office",
+  "status": "existing",
+  "area": 350,
+  "priceUsd": 1225000,
+  "images": [
+    "/images/joyjoy/mirabad-avenue.jpg"
+  ],
+  "description": "Офис площадью 350 м² в жилом комплексе Mirabad Avenue. Единое пространство на трёх уровнях (-1, 1 и 2 этажи) с готовой премиальной отделкой, открытыми планировками и инженерными системами. Три входа, включая вход со двора комплекса, три санузла, кухонная зона и лестница между уровнями. ЖК расположен на Мирабадской улице, между улицами Шота Руставели и Нукусской.",
+  "features": [
+    "Три уровня: -1, 1 и 2 этажи",
+    "Премиальная отделка",
+    "Три входа и три санузла",
+    "Свободная планировка",
+    "Кухонная зона",
+    "Кондиционирование и вентиляция",
+    "Радиаторное отопление",
+    "LED-освещение",
+    "Отдельная электрощитовая"
+  ],
+  "published": true,
+  "showCatalog": true,
+  "insestproject": true,
+  "contacts": {
+    "name": "",
+    "phone": "",
+    "telegram": ""
+  },
+  "planImages": [],
+  "translations": {
+    "uz": {
+      "title": "Mirobod 350 m²",
+      "city": "Toshkent",
+      "district": "Mirobod tumani",
+      "address": "Mirobod ko‘chasi",
+      "description": "Mirabad Avenue turar joy majmuasida 350 m² ofis. Uch darajadagi (-1, 1 va 2-qavatlar) yagona makon, premium darajadagi tayyor pardoz, ochiq reja va muhandislik tizimlari. Uchta kirish, jumladan majmua hovlisidan kirish, uchta sanuzel, oshxona zonasi va qavatlarni bog‘lovchi zinapoya mavjud. Majmua Mirobod ko‘chasida, Shota Rustaveli va Nukus ko‘chalari oralig‘ida joylashgan.",
+      "features": [
+        "Uch daraja: -1, 1 va 2-qavatlar",
+        "Premium pardoz",
+        "Uchta kirish va uchta sanuzel",
+        "Erkin rejalashtirish",
+        "Oshxona zonasi",
+        "Konditsioner va ventilyatsiya tizimlari",
+        "Radiatorli isitish",
+        "LED yoritish",
+        "Alohida elektr taqsimlash xonasi"
+      ]
+    },
+    "en": {
+      "title": "Mirabad 350 m²",
+      "city": "Tashkent",
+      "district": "Mirabad district",
+      "address": "Mirabad Street",
+      "description": "A 350 m² office in the Mirabad Avenue residential complex. A single three-level space (basement, first and second floors) with completed premium fit-out, open layouts and building services. Three entrances, including courtyard access, three restrooms, a kitchenette area and an internal staircase connecting the levels. The complex is on Mirabad Street, between Shota Rustaveli and Nukus streets.",
+      "features": [
+        "Three levels: -1, 1 and 2",
+        "Premium fit-out",
+        "Three entrances and three restrooms",
+        "Open-plan layout",
+        "Kitchenette area",
+        "Air conditioning and ventilation",
+        "Radiator heating",
+        "LED lighting",
+        "Separate electrical switchgear room"
+      ]
+    }
+  },
+  "investment": null,
+  "tenancyStatus": "",
+  "units": [
+    {
+      "id": "unit-mirabad-avenue-350",
+      "block": "",
+      "floor": "-1, 1, 2",
+      "number": "",
+      "area": 350,
+      "priceUsd": 1225000,
+      "pricePerSqm": 3500,
+      "capex": 0,
+      "published": true,
+      "images": [],
+      "rentalStatusText": "",
+      "tenancyStatus": "",
+      "investment": {
+        "published": true,
+        "currency": "USD",
+        "rentCurrency": "USD",
+        "purchasePrice": 1225000,
+        "fitOutCosts": 0,
+        "capex": 0,
+        "lettableArea": 350,
+        "monthlyRent": 30,
+        "mezzanineArea": 0,
+        "mezzanineRent": 0,
+        "occupancy": 100,
+        "annualExpenses": 0,
+        "holdYears": 8,
+        "exitCapRate": 12,
+        "annualRentGrowth": 6.86,
+        "rentBasis": "assumption",
+        "asOf": "2026-12-09",
+        "sourceNote": "Расчётная арендная ставка. В модели приняты 100% заполняемости, вся площадь как арендуемая, нулевые дополнительные расходы и CAPEX до уточнения. Договор аренды не подтверждён."
+      }
+    }
+  ],
+  "order": 1796664332766
+}
