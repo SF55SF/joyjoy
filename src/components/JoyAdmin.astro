@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {allListings as joy2DevListings} from '../data/listings';
+import { localizeListing } from '../data/listing-translations';
+const joy2AddressFallbacks=Object.fromEntries(joy2DevListings.map(p=>{
+ const base={...p,district:'',address:'',city:'',translations:{}};
+ return [p.slug,{uz:localizeListing(base,'uz').address,en:localizeListing(base,'en').address}] as const;
+}).filter(([,v])=>v.uz||v.en));
 // JOY2_LOCAL_ADMIN_PREVIEW_V34
 const fields=[['title','Название'],['city','Город'],['district','Район'],['address','Адрес'],['area','Общая площадь объекта, м²'],['priceUsd','Цена всего объекта, $ — пусто: по запросу'],['lat','Широта'],['lng','Долгота']];
 const financial=[['purchasePrice','Цена покупки, $'],['fitOutCosts','Ремонт и подготовка, $'],['lettableArea','Сдаваемая площадь, м²'],['monthlyRent','Аренда, за м² в месяц (USD или UZS)'],['occupancy','Заполняемость, %'],['annualExpenses','Все годовые расходы, $'],['capex','CAPEX — дополнительные капитальные затраты в начале, $'],['holdYears','Срок владения, лет'],['exitCapRate','Cap Rate продажи, %'],['annualRentGrowth','Индексация аренды, % в год']];
@@ -10,6 +15,7 @@ const financial=[['purchasePrice','Цена покупки, $'],['fitOutCosts','
  <header class="jj-admin-top"><a href="/" aria-label="Joy squared"><img src="/joy2-logo.svg" width="102" height="44" alt="Joy²" /></a><strong>Объекты и инвестиции</strong><a href="/">На сайт</a>{!import.meta.env.DEV && <button type="button" data-admin-logout>Выйти</button>}</header>
  {import.meta.env.DEV && <p class="joy2-dev-admin-banner" role="status">Режим редактирования интерфейса · Cloudflare/GitHub отключены · изменения сохраняются только в этой вкладке</p>}
 {import.meta.env.DEV && <script type="application/json" id="joy2-dev-admin-seed" set:html={JSON.stringify(joy2DevListings).replace(/</g,"\\u003c")} />}
+<script type="application/json" id="joy2-v55-address-fallbacks" set:html={JSON.stringify(joy2AddressFallbacks).replace(/</g,"\\u003c")} />
 <div class="jj-admin-layout"><aside><div class="jj-admin-list-head"><h1>Объекты</h1><button type="button" data-new-property>Добавить</button></div><nav data-property-list aria-label="Объекты"></nav><p data-list-status role="status">Загружаем объекты…</p></aside>
  <main><p class="jj-admin-save-status" data-save-status role="status">{import.meta.env.DEV ? "Локальный режим: сохранение только в текущей вкладке, без Cloudflare и GitHub." : "Для сохранения нужен работающий Cloudflare Pages API и доступ к репозиторию JoyJoy."}</p>
  <form data-property-editor hidden><header class="jj-admin-editor-head"><div><p class="jj-investment-kicker">JoyJoy / Редактор</p><h2 data-editor-title>Объект</h2></div><div class="jj-admin-editor-actions"><button type="button" data-delete-property class="jj-admin-danger">Удалить весь объект</button><button type="submit" class="jj-admin-primary" data-save-property>{import.meta.env.DEV ? "Сохранить локально" : "Сохранить в GitHub"}</button></div></header>
@@ -24,7 +30,7 @@ const financial=[['purchasePrice','Цена покупки, $'],['fitOutCosts','
  <details class="jj-admin-site-preview joy256-details"><summary>Предпросмотр объекта на Joy²</summary><p>Показывает опубликованную версию после сборки и деплоя. Несохранённые изменения не видны.</p><div class="jj-admin-preview-links"><a data-joy-preview-ru href="/" target="_blank" rel="noopener">RU</a><a data-joy-preview-uz href="/uz/" target="_blank" rel="noopener">UZ</a><a data-joy-preview-en href="/en/" target="_blank" rel="noopener">EN</a></div><iframe data-joy-preview-frame title="Предпросмотр объекта Joy²" loading="lazy"></iframe></details>
  <section class="jj-admin-model-preview" hidden style="display:none !important"><h3>Предпросмотр расчёта</h3><p data-admin-model-status role="status"></p><dl class="jj-investment-results">{[['irrPercent','IRR, % годовых'],['totalInvestment','Всего вложений'],['annualRent','Доход от аренды в 1-й год'],['annualNet','NOI 1-го года'],['salePrice','Продажа в конце срока, $']].map(([key,label])=><div><dt>{label}</dt><dd data-admin-result={key}>—</dd></div>)}</dl><p class="jj-model-note">Покупка в год 0; CAPEX учитывается в первоначальных вложениях. Продажа в конце срока по годовой аренде за последний год владения до налога на прибыль / Exit Cap Rate. IRR — годовая доходность в %. Без кредитного плеча и налогов, не включённых в годовые расходы.</p></section>
  </form></main></div>
-</div><script src="/js/joyjoy-admin.js?v=split20" type="module"></script><script src="/js/joyjoy-units-admin.js?v=259" type="module"></script>
+</div><script src="/js/joyjoy-admin.js?v=55" type="module"></script><script src="/js/joyjoy-units-admin.js?v=259" type="module"></script>
 <style is:global>
 [data-joyjoy-admin] [data-joy259-invalid]{outline:2px solid #b00020!important;outline-offset:2px!important;border-radius:4px;}
 .joy256-slug{display:none!important}.joy256-slug:focus-within{display:block!important}.joy256-details summary{cursor:pointer;font-weight:700;padding:10px 0}.joy256-details[open]>summary{margin-bottom:8px}.joy256-details .jj-admin-fields{margin-top:8px}.jj-admin-translation-tools [data-joy-translate]{display:none!important}

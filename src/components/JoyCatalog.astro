@@ -210,7 +210,7 @@ const joy2UnifiedCardDataV1 = sourceListings.map(p=>{const r=bestPublishedProper
       <span class="jj-area-sign"><small>{lang==='ru'?'Площадь':lang==='uz'?'Maydon':'Area'}</small><b>{cardArea(item)}</b></span>
       <span class="jj-card-price"><small>{lang==='ru'?'Цена':lang==='uz'?'Narx':'Price'}</small><b>{joy2V126CardPrice(item)}</b></span>
      </div>
-     <div class="jj-canonical-address"><p class="jj-property-address">{[item.district,item.address].filter(Boolean).join(' · ')||item.city}</p></div>
+     <div class="jj-canonical-address"><p class="jj-property-address" title={[item.district,item.address].filter(Boolean).join(' · ')||item.city}>{[item.district,item.address].filter(Boolean).join(' · ')||item.city}</p></div>
      {(()=>{const financial=cardFinance(sourceListings[index]);return financial?<div class="jj-canonical-bottom jj-canonical-invest"><div><small>IRR</small><strong>{cardIrr(financial.irrPercent)}</strong></div><div><small>{lang==='ru'?'Прибыль на проект':lang==='uz'?'Loyiha foydasi':'Project profit'}</small><strong>{cardMoney(financial.netProfit)}</strong></div></div>:item.status?<div class="jj-canonical-bottom jj-canonical-status"><small>{lang==='ru'?'Статус проекта':lang==='uz'?'Loyiha holati':'Project status'}</small><strong>{copy[item.status]}</strong></div>:null;})()}
     </div>
    </article>)}
@@ -310,7 +310,7 @@ document.addEventListener('click',event=>{
 
 <link rel="stylesheet" href="/css/joy2-featured-lead-v1.css?v=13&rev=53.2" />
 <script is:inline src="/js/joy2-featured-lead-v1.js?v=491" defer></script>
-<script src="/js/joy2-hero-investment-original-cards-v2.js?v=52.2" defer></script>
+<script src="/js/joy2-hero-investment-original-cards-v2.js?v=52.2&rev=55.1" defer></script>
 <!-- JOY2_INVEST_BUTTON_V11_INLINE -->
 <style is:global>
 html body main.jj-ref-home #joy2-hero-invest-cta-v11,html body main.jj-ref-home #joy2-hero-invest-cta-v11:hover{background:#fff!important;background-image:linear-gradient(#FAF6F2,#FAF6F2)!important;color:#101112!important;box-shadow:0 12px 19px #737b8c2e,0 2px 3px #fff9!important;}

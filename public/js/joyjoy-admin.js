@@ -10,6 +10,45 @@ if(root){
  const form=root.querySelector('form'),status=root.querySelector('[data-save-status]'),list=root.querySelector('[data-property-list]'),listStatus=root.querySelector('[data-list-status]'),save=form.querySelector('[data-save-property]');
  let current=null,sha=null,isNew=false,dirty=false,busy=false,loadId=0;
  const field=k=>form.elements.namedItem(k);
+ // JOY2_V55_ADDRESS_LIMIT: validate the complete displayed address in RU/UZ/EN.
+ const addressLimit=45, addressLangs=['ru','uz','en'];
+ const addressFallbacks=JSON.parse(document.getElementById('joy2-v55-address-fallbacks')?.textContent||'{}');
+ const districtNames={'Новый Ташкент':{uz:'Yangi Toshkent',en:'New Tashkent'},'Яшнабадский район':{uz:'Yashnobod tumani',en:'Yashnabad district'},'Миробод / Минор':{uz:'Mirobod / Minor',en:'Mirobod / Minor'}};
+ const addressInput=(lang,key)=>field((lang==='ru'?'':lang+'_')+key);
+ const addressValue=(lang,key)=>String(addressInput(lang,key)?.value||'').trim();
+ function addressCheck(lang){
+  const baseDistrict=addressValue('ru','district'),baseAddress=addressValue('ru','address');
+  const fallback=addressFallbacks[current?.slug||field('slug').value]?.[lang]||'';
+  const district=lang==='ru'?baseDistrict:addressValue(lang,'district')||(fallback?(districtNames[baseDistrict]?.[lang]||baseDistrict):baseDistrict);
+  const address=lang==='ru'?baseAddress:addressValue(lang,'address')||fallback||baseAddress;
+  const value=[district,address].filter(Boolean).join(' · ');
+  const count=Array.from(value).length;
+  return {lang,count,ok:count<=addressLimit&&!/[\r\n\u2028\u2029]/u.test(value)};
+ }
+ const addressHints=new Map();
+ for(const lang of addressLangs){
+  const input=addressInput(lang,'address');if(!input)continue;
+  const hint=document.createElement('small');hint.dataset.joy2AddressLimit=lang;hint.style.display='block';hint.style.marginTop='4px';
+  input.after(hint);addressHints.set(lang,hint);
+ }
+ function refreshAddressLimits(){
+  const results=addressLangs.map(addressCheck);
+  for(const r of results){const hint=addressHints.get(r.lang);if(!hint)continue;
+   hint.textContent='Район + адрес: '+r.count+' / '+addressLimit+' символов'+(r.ok?'':' — сократите до одной строки');
+   hint.style.color=r.ok?'':'#a62e32';
+  }
+  return results;
+ }
+ function validateAddressBeforeSave(){
+  const errors=refreshAddressLimits().filter(r=>!r.ok);if(!errors.length)return true;
+  const input=addressInput(errors[0].lang,'address');
+  for(let node=input;node&&node!==form;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+  setStatus('Сохранение невозможно: район + адрес должны содержать не более '+addressLimit+' символов и не иметь переносов строк. Проверьте '+errors.map(r=>r.lang.toUpperCase()+' ('+r.count+'/'+addressLimit+')').join(', ')+'.',true);
+  input?.focus();return false;
+ }
+ form.addEventListener('input',refreshAddressLimits);
+ form.addEventListener('change',refreshAddressLimits);
+
  // JOY2_ADMIN_TENANCY_V13: UI fields are created once in the actual live admin form.
  const tenantSelectOptions=[['','Без статуса'],['leased','С арендаторами'],['preliminary','Предварительные условия аренды']];
  function ensureTenancyUI(){
@@ -116,13 +155,13 @@ if(root){
   const m=p.investment||{};for(const k of investmentFields)field(k).value=m[k]??'';
   for(const k of ['rentBasis','asOf','sourceNote','rentCurrency'])field(k).value=m[k]??(k==='rentCurrency'?'USD':'');
   for(const k of ['usdUzs','uzsDevaluation'])field(k).value=m[k]??'';field('modelPublished').checked=m.published===true;showInvestment();const fx=lastFx();if(fx){field('usdUzs').value=fx.usdUzs;field('uzsDevaluation').value=fx.annualDevaluation;}
-  root.querySelector('[data-editor-title]').textContent=p.title||'Новый объект';form.hidden=false;const deleteControl=root.querySelector('[data-delete-property]');if(deleteControl)deleteControl.hidden=creating;dirty=false;preview();refreshMedia();refreshPlanMedia();refreshPreview();
+  root.querySelector('[data-editor-title]').textContent=p.title||'Новый объект';form.hidden=false;const deleteControl=root.querySelector('[data-delete-property]');if(deleteControl)deleteControl.hidden=creating;dirty=false;refreshAddressLimits();preview();refreshMedia();refreshPlanMedia();refreshPreview();
  }
  function discard(){return !dirty||window.confirm('Есть несохранённые правки. Перейти без сохранения?');}
  async function load(slug){if(busy||!discard())return;const id=++loadId;setStatus('Загружаем актуальную версию…');try{const data=await api('/api/admin/properties?slug='+encodeURIComponent(slug));if(id!==loadId)return;render(data.property,data.sha);setStatus('Загружено из GitHub. Изменения пока не сохранены.');list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.slug===slug?'true':'false'));}catch(e){setStatus(e.message,true);}}
  async function loadList(){try{const data=await api('/api/admin/properties');list.replaceChildren();for(const item of data.items){const b=document.createElement('button');b.type='button';b.textContent=item.title||item.slug;b.dataset.slug=item.slug;b.addEventListener('click',()=>load(item.slug));list.append(b);}listStatus.textContent=data.items.length+' объектов';return data.items.map(item=>item.slug);}catch(e){listStatus.textContent=e.message;return [];}}
  form.addEventListener('input',()=>{dirty=true;preview();});form.addEventListener('change',e=>{if(e.target===field('insestproject'))showInvestment();dirty=true;preview();});
- form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const p=read(),errors=validateProperty(p);if(errors.length){showValidationV259(p,errors);return;}busy=true;save.disabled=true;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);setStatus('Сохраняем в GitHub…');try{const data=await api('/api/admin/properties',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:p.slug,sha,create:isNew,property:p})});current=p;sha=data.sha;isNew=false;dirty=false;field('slug').readOnly=true;setStatus(JOY2_DEV_ADMIN?'Сохранено локально в этой вкладке. Cloudflare/GitHub не затронуты.':(data.unchanged?'Изменений нет.':('Сохранено в GitHub · '+data.commit.slice(0,7)+'. На сайте изменения появятся после успешной сборки и публикации Cloudflare Pages.')));await loadList();}catch(e){if(isNew)field('slug').closest('label')?.style.setProperty('display','block','important');setStatus(e.message,true);}finally{busy=false;save.disabled=false;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=false);}});
+ form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;if(!validateAddressBeforeSave())return;const p=read(),errors=validateProperty(p);if(errors.length){showValidationV259(p,errors);return;}busy=true;save.disabled=true;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=true);setStatus('Сохраняем в GitHub…');try{const data=await api('/api/admin/properties',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:p.slug,sha,create:isNew,property:p})});current=p;sha=data.sha;isNew=false;dirty=false;field('slug').readOnly=true;setStatus(JOY2_DEV_ADMIN?'Сохранено локально в этой вкладке. Cloudflare/GitHub не затронуты.':(data.unchanged?'Изменений нет.':('Сохранено в GitHub · '+data.commit.slice(0,7)+'. На сайте изменения появятся после успешной сборки и публикации Cloudflare Pages.')));await loadList();}catch(e){if(isNew)field('slug').closest('label')?.style.setProperty('display','block','important');setStatus(e.message,true);}finally{busy=false;save.disabled=false;form.querySelectorAll('input,textarea,select').forEach(el=>el.disabled=false);}});
  root.querySelector('[data-delete-property]').addEventListener('click',async()=>{
   if(busy||isNew||!current?.slug||!sha)return;
   const name=current.title||current.slug;
@@ -208,7 +247,7 @@ if(root){
   button.disabled=true;status.textContent='Переводим '+lang.toUpperCase()+'…';
   try{const response=await api('/api/admin/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target:lang,texts})});
     let filled=0;for(const key of pending){const input=field(lang+'_'+key),value=response.translations?.[key];if(!input.value.trim()&&value){input.value=Array.isArray(value)?value.join('\n'):String(value);filled++;}}
-    dirty=dirty||filled>0;status.textContent='Заполнено полей: '+filled+'. Проверьте перевод перед сохранением.';
+    dirty=dirty||filled>0;refreshAddressLimits();status.textContent='Заполнено полей: '+filled+'. Проверьте перевод перед сохранением.';
   }catch(e){status.textContent=e.message||'Ошибка перевода';}finally{button.disabled=false;}
  });
  // Automatic slug generation only for new properties; never changes existing URLs.

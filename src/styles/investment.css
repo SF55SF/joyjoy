@@ -5721,3 +5721,167 @@ html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25{position:fixed!im
  html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25[data-joy53-mobile-hidden]{visibility:hidden!important;}
  html body:has(>main.joy2-home-video-v25)>.joy2-video-layer-v25[data-joy53-mobile-hidden]>video{visibility:hidden!important;}
 }
+
+
+/* JOY2_V54_COMPACT_CARDS_BEGIN — common catalogue/Hero density; images and typography untouched. */
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(20px,auto) auto minmax(48px,auto) auto minmax(62px,auto)!important;
+  grid-auto-rows:auto!important;
+  align-content:start!important;
+  align-items:stretch!important;
+  row-gap:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding-block:12px!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-card-overline{
+  grid-row:1!important;
+  min-height:20px!important;
+  height:auto!important;
+  max-height:none!important;
+  margin-block:0!important;
+  padding-block:0!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > h3{
+  grid-row:2!important;
+  box-sizing:border-box!important;
+  height:2lh!important;
+  min-height:2lh!important;
+  max-height:2lh!important;
+  margin-block:0!important;
+  padding-block:0!important;
+  overflow:hidden!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > h3 a{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  line-clamp:2!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:2lh!important;
+  overflow:hidden!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-property-summary{
+  grid-row:3!important;
+  box-sizing:border-box!important;
+  height:auto!important;
+  min-height:48px!important;
+  max-height:none!important;
+  margin-block:0!important;
+  padding-block:0 4px!important;
+  align-self:stretch!important;
+  align-items:center!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-property-summary > :is(.jj-area-sign,.jj-card-price,.jj-match-metric){
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  row-gap:2px!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-property-summary :is(b,.jj-match-metric-value){
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-property-summary :is(small,.jj-match-metric-label){
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin-block:0!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > :is(.jj-canonical-address,.jj-property-address){
+  grid-row:4!important;
+  box-sizing:border-box!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin-block:0!important;
+  padding-block:0!important;
+  align-self:stretch!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main .jj-property-address{
+  box-sizing:border-box!important;
+  display:block!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  overflow:hidden!important;
+  overflow-wrap:normal!important;
+  -webkit-line-clamp:unset!important;
+  line-clamp:none!important;
+  height:1lh!important;
+  min-height:1lh!important;
+  max-height:1lh!important;
+  margin-block:0!important;
+  padding-block:0!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-canonical-address{
+  padding-block:4px!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-property-address{
+  box-sizing:content-box!important;
+  padding-block:4px!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > :is(.jj-canonical-bottom,.jj-match-bottom,.jj-u-bottom){
+  grid-row:5!important;
+  box-sizing:border-box!important;
+  height:auto!important;
+  min-height:62px!important;
+  max-height:none!important;
+  margin-block:0!important;
+  padding-block:6px!important;
+  align-self:stretch!important;
+  align-content:center!important;
+  row-gap:2px!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > :is(.jj-canonical-bottom,.jj-match-bottom,.jj-u-bottom) :is(.jj-match-metric,.jj-u-metrics > div){
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  row-gap:2px!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > :is(.jj-canonical-bottom,.jj-match-bottom,.jj-u-bottom) :is(small,.jj-match-metric-label,.jj-u-bottom-label){
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin-block:0!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > :is(.jj-canonical-bottom,.jj-match-bottom,.jj-u-bottom) :is(strong,.jj-match-metric-value){
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+html body main.jj-ref-home > .jj-ref-hero .jj-hero-stage-v6 .jj-hero-slide-v6 > .jj-property-card{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+}
+html body main.jj-ref-home #catalog-results #jj-results{
+  align-items:stretch!important;
+}
+/* JOY2_V54_COMPACT_CARDS_END */
+
+
+/* JOY2_V55_ONE_LINE_ADDRESS_BEGIN: only catalogue and Hero address geometry. */
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-canonical-address {
+ display:block!important; box-sizing:border-box!important; width:100%!important; min-width:0!important; max-width:100%!important;
+ height:auto!important; min-height:0!important; max-height:none!important;
+ block-size:auto!important; min-block-size:0!important; max-block-size:none!important;
+ margin:0!important; padding:9px 0!important; align-self:start!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main .jj-property-address {
+ display:block!important; box-sizing:content-box!important; width:100%!important; min-width:0!important; max-width:100%!important;
+ line-height:1.4!important; height:1.4em!important; min-height:1.4em!important; max-height:1.4em!important;
+ block-size:1.4em!important; min-block-size:1.4em!important; max-block-size:1.4em!important;
+ margin:0!important; padding:0!important; white-space:nowrap!important; overflow:hidden!important; text-overflow:ellipsis!important;
+ overflow-wrap:normal!important; word-break:normal!important; -webkit-line-clamp:unset!important; line-clamp:none!important; align-self:start!important;
+}
+html body main.jj-ref-home :is(#catalog-results,.jj-ref-hero) :is(#jj-results,.jj-hero-slide-v6) > .jj-property-card > .jj-property-card-main > .jj-property-address { padding-block:9px!important; }
+/* JOY2_V55_ONE_LINE_ADDRESS_END */

@@ -215,8 +215,10 @@
         element.style.setProperty('grid-column','1 / -1','important');
       }
       address.style.setProperty('display','block','important');
-      address.style.setProperty('white-space','normal','important');
-      address.style.setProperty('overflow-wrap','break-word','important');
+      address.style.setProperty('white-space','nowrap','important');
+      address.style.setProperty('overflow-wrap','normal','important');
+      address.style.setProperty('text-overflow','ellipsis','important');
+      address.style.setProperty('overflow','hidden','important');
       address.style.setProperty('transform','none','important');
       address.style.setProperty('translate','none','important');
     }
