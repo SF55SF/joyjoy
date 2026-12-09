@@ -32,7 +32,34 @@
     "telegram": "@sanjar_saymatov_cmwp"
   },
   "planImages": [],
-  "translations": {},
+  "translations": {
+    "uz": {
+      "title": "EA sug'urtasi",
+      "city": "Toshkent",
+      "address": "st. Abdulla Qodiriy, 3a",
+      "description": "Alay bozori yonida ofis binosi to'liq sotiladi. Binoda ish joylari, yer osti avtoturargohi va restoran maydoni mavjud.",
+      "features": [
+        "Butun bino",
+        "B+ sinfi",
+        "2019",
+        "Shiftlar 3 m",
+        "Er osti to'xtash joyi"
+      ]
+    },
+    "en": {
+      "title": "EA Insurance",
+      "city": "Tashkent",
+      "address": "st. Abdulla Kadyri, 3a",
+      "description": "Office building next to the Alai market, for sale entirely. The building provides workspaces, underground parking and a restaurant area.",
+      "features": [
+        "Entire building",
+        "Class B+",
+        "2019",
+        "Ceilings 3 m",
+        "Underground parking"
+      ]
+    }
+  },
   "investment": {
     "currency": "USD",
     "published": false,
@@ -60,7 +87,7 @@
       "floor": "-1 - 6",
       "number": "",
       "area": 3891,
-      "pricePerSqm": 2570.0334,
+      "pricePerSqm": 2570.0334104343356,
       "capex": 0,
       "published": true,
       "images": [],
@@ -88,7 +115,26 @@
         "sourceNote": "Средневзвешенная ставка аренды в соседних объектах",
         "usdUzs": 12101.96,
         "uzsDevaluation": 2.4741249746732508
-      }
+      },
+      "priceUsd": 10000000,
+      "tenancyStatus": "preliminary"
     }
-  ]
+  ],
+  "tenancyStatus": "",
+  "translationAuto": {
+    "uz": {
+      "title": true,
+      "city": true,
+      "address": true,
+      "description": true,
+      "features": true
+    },
+    "en": {
+      "title": true,
+      "city": true,
+      "address": true,
+      "description": true,
+      "features": true
+    }
+  }
 }
